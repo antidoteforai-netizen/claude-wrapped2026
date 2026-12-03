@@ -357,7 +357,12 @@ body.perso .mode.perso { display: block; }
 /* entrée du hero : chaque mot du titre se pose, puis l'éventail arrive en vol depuis l'extérieur et se range ; rien de tout cela si le mouvement est réduit */
 .mot-entree { display: inline-block; opacity: 0; transform: translateY(.6em) rotate(2deg); animation: pose var(--d-900) var(--ease-out-expo) forwards; animation-delay: calc(var(--i) * 90ms); }
 @keyframes pose { to { opacity: 1; transform: none; } }
-.fan .mini-card { animation: vol var(--d-1200) var(--spring) both; animation-delay: calc(300ms + var(--k) * 120ms); }
+.fan .mini-card { animation: vol var(--d-1200) var(--spring) backwards; animation-delay: calc(300ms + var(--k) * 120ms); }
+/* emprunts aux blocs hero de beste.dev : une ombre de contact sous l'éventail, et la carte survolée qui se soulève pendant que son ombre grandit */
+.fan::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 4%; height: 3rem; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(23, 20, 18, .18), rgba(23, 20, 18, 0) 70%); pointer-events: none; }
+.fan .mini-card { pointer-events: auto; transition: transform var(--d-500) var(--spring), box-shadow var(--d-500) var(--ease-out-quart); }
+.fan .mini-card:hover { transform: rotate(var(--r)) translateY(-14px); box-shadow: 0 24px 40px rgba(23, 20, 18, .18); z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .fan .mini-card { transition: none; } .fan .mini-card:hover { transform: rotate(var(--r)); } }
 @keyframes vol { from { opacity: 0; transform: translate(40vw, 30vh) rotate(calc(var(--r) + 40deg)) scale(.7); } to { opacity: 1; transform: rotate(var(--r)); } }
 /* une carte s'incline sous la souris, comme un objet qu'on tient */
 .card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--d-350) var(--ease-out-quart); }
