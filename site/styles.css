@@ -1570,3 +1570,10 @@ body.vitrine .hero { min-height: 100svh; }
 @media (max-width: 699px) { .hero .row { align-items: stretch; width: min(100%, 20rem); margin-inline: auto; gap: 12px; } .hero .row .btn { width: 100%; } }
 /* sur les sections vert vif, le bouton vert du bandeau se fondrait dans le fond : il passe en encre, texte vert */
 .nav.vif .btn:not(.outline) { background: #0F1513; background-image: none; color: #68F12B; }
+
+/* la pastille des titres arrive avec un rebond (2026-12-03) : elle part petite et redressée, puis se pose penchée quand son titre entre à l'écran,
+   un quart de seconde après les mots, sur une courbe qui dépasse légèrement sa cible ; immobile sous mouvement réduit */
+@media (prefers-reduced-motion: no-preference) {
+  .h2.reveal em { transform: rotate(6deg) scale(.6); opacity: 0; transition: transform .7s cubic-bezier(.34, 1.56, .64, 1) .25s, opacity .3s var(--ease-sig) .25s; }
+  .h2.reveal.in em { transform: rotate(-2.5deg) scale(1); opacity: 1; }
+}
