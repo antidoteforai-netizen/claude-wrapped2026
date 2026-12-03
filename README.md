@@ -1,0 +1,64 @@
+# Wrap Claude 2026
+
+Ton année avec Claude, en chiffres mesurés et en treize cartes à partager : heures, projets, profil, rythme, skills et serveurs MCP, un flop assumé, des conseils pour ce que tu n'utilises pas encore, et un export PNG ou PDF des cartes au format story. Rien ne quitte ton ordinateur.
+
+Démo avec mes propres chiffres : [opaline.design/ressources/claudewrapped](https://opaline.design/ressources/claudewrapped/). English summary at the end.
+
+![aperçu de la page](docs/apercu.png)
+
+## Deux façons de faire le tien
+
+### Sans code, avec Claude
+
+1. Ouvre la [page en ligne](https://opaline.design/ressources/claudewrapped/) et clique sur « Créer mon wrap ».
+2. Copie le prompt d'interview (il est aussi dans [`site/prompt-wrap.md`](site/prompt-wrap.md)) et colle-le dans une nouvelle conversation Claude, sur claude.ai ou dans Claude Code.
+3. Réponds à ses questions. Il te rend un bloc JSON : colle-le dans la boîte, et ta page s'affiche.
+
+Le bloc est gardé dans le stockage local de ton navigateur, sur ton appareil. Il n'est envoyé nulle part, et un clic sur « Revenir à l'exemple » l'efface.
+
+### Avec Claude Code, mesuré sur tes transcripts
+
+```bash
+git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 ~/.claude/skills/claude-wrapped2026
+python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026
+cd ~/.claude/skills/claude-wrapped2026/site && python3 -m http.server 5190 --bind 127.0.0.1
+```
+
+Puis ouvre `http://127.0.0.1:5190/`. Python 3.9 ou plus, aucune dépendance. Dans une session Claude Code, `/claude-wrapped2026` fait la même chose et te montre le tableau de contrôle avant la mise en forme. Le fichier `AGENTS.md` décrit la marche à suivre pour un agent qui ne lit pas les skills Claude Code.
+
+## Ce qui est mesuré par le script
+
+| Donnée | Source | Limite |
+|---|---|---|
+| Heures | horodatages des messages, sessions parallèles fusionnées, pauses de plus de 10 min coupées | seulement les transcripts encore sur le disque |
+| Projets, mois | tokens par dossier de travail et par mois | les dollars restent à 0 sans grille de prix |
+| Profil | sept familles d'outils, noms de la doc Claude Code | les hooks et la mémoire ne se mesurent pas |
+| Rythme | jour et heure de pic, plus longue session, série de jours, répartition par heure | heure locale (`--fuseau`) |
+| Skills, agents, MCP, CLI | appels d'outils | les commandes hors liste ne sont pas classées |
+
+Claude Code purge les transcripts plus anciens que `cleanupPeriodDays` (30 jours par défaut). Pour un vrai wrap l'an prochain, passe cette valeur à 400 dans `~/.claude/settings.json` : la page le rappelle, avec un prompt prêt à copier.
+
+## Le fichier de données
+
+Tout est dans `site/data.json` : le script l'écrit, le prompt d'interview en produit un équivalent, et la page le lit. Chaque section est optionnelle : une clé absente masque la section correspondante au lieu de casser la page. Les textes (verdict, titre de l'année, conseils, prompts) sont des brouillons à réécrire à ta façon ; les chiffres ne bougent pas. Le `data.json` du dépôt est mon propre wrap, qui sert d'exemple.
+
+## Héberger la page ailleurs
+
+Le dossier `site/` est statique : copie-le tel quel sur n'importe quel hébergeur de fichiers. La page ne marche pas en `file://` (elle lit `data.json` et `prompt-wrap.md` en `fetch`), il lui faut un serveur, même local.
+
+## Design
+
+Ossature du design system Wildcard (pilules de 38 px, cadre de page, rayons, Geist), palette propre à la page, graisse 800 pour les grands chiffres, aucune bibliothèque. Le slider des cartes suit le pointeur et repart à sa vitesse (ressort), les animations respectent `prefers-reduced-motion`, les cartes se parcourent au clavier, et l'export PNG se fait dans le navigateur.
+
+## Vie privée et indépendance
+
+- Le script lit `~/.claude/projects` et écrit un seul fichier, `site/data.json`. Le serveur n'écoute que sur `127.0.0.1`.
+- La page en ligne ne collecte rien : pas de formulaire envoyé, pas de mesure d'audience, et le wrap collé reste dans le stockage local du navigateur.
+- Relis `data.json` avant de partager une carte : le premier prompt de l'année y figure en clair.
+- Projet personnel d'[Opaline Mustière](https://opaline.design), sans lien ni partenariat avec Anthropic, qui édite Claude. « Claude » est une marque d'Anthropic.
+
+Licence MIT.
+
+## English
+
+A yearly recap of your time with Claude: hours, projects, profile, rhythm, and thirteen story-sized cards to export as PNG or PDF. Two paths: paste the interview prompt from `site/prompt-wrap.md` into a new Claude conversation and paste the JSON it returns into the page, or run `scripts/analyse.py` on your local Claude Code transcripts. Nothing leaves your machine: the page stores your data in your browser's local storage only, collects nothing, and this is a personal project with no affiliation to Anthropic. MIT licensed.

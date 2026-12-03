@@ -1,0 +1,494 @@
+"use strict";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s);
+const fr = (n, d = 0) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+/* Illustrations SVG dessinées ici : trait de 2,4, orange pour l'accent */
+const ink = "#0B1926", clay = "#4F4FC8";
+const S = (body, stroke = ink) => `<svg viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const LOGOS = {
+  batisseur: S(`<path d="M10 54V10h8v36h36v8z"/><path d="M18 20h6M18 28h8M18 36h6"/><circle cx="46" cy="22" r="7" fill="${clay}"/>`),
+  explorateur: S(`<circle cx="32" cy="32" r="22"/><path d="M32 10v6M32 48v6M10 32h6M48 32h6"/><path d="M40 24l-6 14-10 2 6-14z" fill="${clay}"/>`),
+  orchestrateur: S(`<circle cx="32" cy="12" r="6" fill="${clay}"/><circle cx="12" cy="48" r="6"/><circle cx="52" cy="48" r="6"/><path d="M29 17L15 43M35 17l14 26M18 48h28"/>`),
+  connecte: S(`<path d="M22 6v14M42 6v14"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="${clay}"/><path d="M32 48v10"/>`),
+  planificateur: S(`<rect x="8" y="12" width="48" height="42" rx="6"/><path d="M8 24h48M20 8v8M44 8v8"/><path d="M18 36h10M18 44h20"/><circle cx="46" cy="40" r="5" fill="${clay}"/>`),
+  automatise: S(`<path d="M42 8a24 24 0 1 0 14 30A19 19 0 0 1 42 8z" fill="${clay}"/><path d="M50 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`),
+  parallele: S(`<path d="M10 54V30c0-6 6-10 12-10h20c6 0 12 4 12 10v24" stroke-dasharray="3 6"/><path d="M22 54V10M42 54V10" stroke-dasharray="3 6"/>`)
+};
+/* Icônes de section, même trait, sur la grille 24 */
+const I = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  clock: I(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
+  profil: I(`<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>`),
+  dossier: I(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`),
+  calendrier: I(`<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="16" cy="15" r="1.6" fill="${clay}" stroke="none"/>`),
+  drapeau: I(`<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>`),
+  boite: I(`<path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8M12 12v8"/>`),
+  prise: I(`<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>`),
+  metronome: I(`<path d="M9 3h6l3 18H6z"/><path d="M12 15L17 6"/><circle cx="12" cy="15" r="1.4" fill="${clay}" stroke="none"/>`),
+  etiquette: I(`<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4" fill="${clay}" stroke="none"/>`),
+  fleche: I(`<path d="M4 12h15M13 6l6 6-6 6"/>`),
+  cartes: I(`<rect x="7" y="3" width="12" height="18" rx="2"/><path d="M4 7v12"/>`),
+  jour: I(`<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>`),
+  heure: I(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
+  longue: I(`<path d="M3 12h18M15 8l4 4-4 4"/>`),
+  serie: I(`<path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/>`),
+  mcp: I(`<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>`),
+  outil: I(`<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>`),
+  terminal: I(`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>`),
+  skill: I(`<path d="M12 3l2.5 6 6.5.5-5 4 1.6 6.5L12 16.5 6.4 20l1.6-6.5-5-4L9.5 9z"/>`),
+  agent: I(`<circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 8.5L6.5 15M13.5 8.5l4 6.5M8 18h8"/>`)
+};
+const STICKERS = {
+  star: `<svg viewBox="0 0 80 80" fill="${clay}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M40 4l8 22 22-8-14 20 18 14-24 2 2 24-12-20-14 18-2-24L2 40l22-6-8-22 22 12z"/></svg>`,
+  heart: `<svg viewBox="0 0 80 80" fill="#CDFE00" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M40 70C10 50 6 30 20 18c10-8 18-2 20 6 2-8 10-14 20-6 14 12 10 32-20 52z"/><circle cx="30" cy="36" r="3" fill="${ink}"/><circle cx="48" cy="36" r="3" fill="${ink}"/></svg>`,
+  bolt: `<svg viewBox="0 0 80 80" fill="#0055FF" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M46 4L14 46h20l-6 30 38-46H46z"/></svg>`
+};
+const MARK = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>`;
+
+/* Révélations et compteurs */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll("[data-count]").forEach(count);
+    if (e.target.hasAttribute("data-count")) count(e.target);
+    io.unobserve(e.target);
+  });
+}, { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
+function count(el) {
+  if (el.dataset.done) return;
+  el.dataset.done = "1";
+  const to = parseFloat(el.dataset.count), d = +(el.dataset.dec || 0);
+  if (reduce) { el.textContent = fr(to, d); return; }
+  const t0 = performance.now(), dur = 1800;
+  const tick = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = fr(to * e, d); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+const observe = () => document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+/* Parallax : chaque élément data-speed glisse à sa vitesse, jamais si l'animation est réduite */
+function parallax() {
+  const bar = $("#progress");
+  const items = reduce ? [] : [...document.querySelectorAll("[data-speed]")].map((el) => ({ el, s: +el.dataset.speed, base: el.style.transform || "" }));
+  let ticking = false;
+  const run = () => {
+    const vh = innerHeight;
+    items.forEach(({ el, s, base }) => {
+      const r = el.parentElement.getBoundingClientRect();
+      el.style.transform = `${base} translate3d(0, ${((r.top + r.height / 2 - vh / 2) * s).toFixed(1)}px, 0)`;
+    });
+    bar.style.transform = `scaleX(${Math.min(1, scrollY / (document.body.scrollHeight - vh))})`;
+    /* filet de sécurité : tout ce qui est déjà passé au-dessus du bas de l'écran se montre, même après un saut d'ancre */
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < vh) { el.classList.add("in"); el.querySelectorAll("[data-count]").forEach(count); if (el.hasAttribute("data-count")) count(el); } });
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
+  addEventListener("resize", run);
+  run();
+}
+
+/* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page */
+const copyBtn = (prompt, nom, label = "Copier le prompt pour ouvrir ce chantier", cls = "") => prompt ? `<span class="copie"><button class="btn copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
+/* Wildcard « Copy prompt button » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
+const fondu = (b, texte) => new Promise((res) => { const l = b.querySelector(".lbl"); if (reduce) { l.textContent = texte; return res(); } b.classList.add("fondu"); setTimeout(() => { l.textContent = texte; b.classList.remove("fondu"); res(); }, 350); });
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest(".copier-prompt");
+  if (!b || b.dataset.busy) return;
+  const etat = b.nextElementSibling;
+  try {
+    await navigator.clipboard.writeText(b.dataset.prompt);
+    b.dataset.busy = "1"; b.classList.add("balaye");
+    await fondu(b, "Copié");
+    etat.textContent = `Prompt « ${b.dataset.nom} » copié : colle-le dans une nouvelle session Claude Code.`;
+    setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
+  }
+  catch { etat.textContent = "Copie refusée par le navigateur : sélectionne le texte ci-dessous."; etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
+});
+
+/* Liste classée avec trait proportionnel */
+const list = (titre, icon, arr) => {
+  const max = Math.max(...arr.map((x) => x.n));
+  return `<div class="list"><h3>${titre}</h3><ol>${arr.map((x) => `<li><span>${esc(x.nom)}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`).join("")}</ol></div>`;
+};
+
+/* Source des données : le wrap collé par la personne (gardé dans son navigateur seulement), sinon l'exemple data.json */
+const CLE = "wrap-claude-2026";
+const lireStock = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch { return null; } };
+const stock = lireStock();
+document.body.classList.toggle("perso", !!stock);
+/* Chaque section est optionnelle : si sa donnée manque ou casse, la section disparaît au lieu de casser la page */
+const cacher = (id) => { const s = document.getElementById(id); if (s) s.hidden = true; };
+const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
+const txt = (s, d = "") => (s == null ? d : String(s));
+
+(stock ? Promise.resolve(stock) : fetch("data.json").then((r) => r.json())).then((D) => {
+  const lib = txt(D.periode && D.periode.libelle, "cette année");
+  const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
+  $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
+
+  let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
+  /* heures */
+  essaie("heures", () => {
+    const c = $("#c-heures"); est = h.estimation && h.estimation.retenue; HH = est || h.total;
+    if (HH == null) throw new Error("pas d'heures");
+    c.dataset.count = HH; c.dataset.dec = est ? 0 : (HH % 1 ? 1 : 0);
+    if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `heures estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}. Mesurées sur les transcripts restants : ${fr(h.total, 1)} h.`; }
+    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.valeur_api_dollars, 0, "dollars de valeur API estimée"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
+    $("#stats-heures").innerHTML = stats.map(([n, d, l]) => `<div class="stat"><b data-count="${n}" data-dec="${d}">0</b><span>${l}</span></div>`).join("");
+    $("#note-heures").innerHTML = `<b>Ce qui limite ce chiffre.</b> ${esc(txt(D.limite_generale))} ${esc(txt(h.limite))} ${h.methode ? `Méthode de mesure : ${esc(h.methode.toLowerCase())}` : ""}${est ? ` Estimation : ${esc(txt(h.estimation.methode))} ${esc(txt(h.estimation.limite))}` : ""}${copyBtn(h.prompt, "Garder tes transcripts", "Copier le prompt qui règle la purge", "sm")}`;
+  });
+
+  /* profil */
+  essaie("profil", () => {
+  if (!p.titre || !p.types) throw new Error("pas de profil");
+  $("#profil-titre").textContent = p.titre.toLowerCase();
+  $("#profil-verdict").textContent = txt(p.verdict);
+  $("#profil-niveau").innerHTML = Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("") + `<span>ton profil de vibe coder, niveau ${p.niveau} sur ${p.sur || 5}${p.second ? ` · second profil ${esc(p.second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  /* Une liste classée, du profil le plus actif au jamais utilisé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
+  $("#types").innerHTML = p.types.map((t, i) => `
+    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" style="--d:${i * 0.06}s">
+      ${LOGOS[t.id] || LOGOS.batisseur}
+      <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
+      <span class="pill">${t.verrouille ? "jamais utilisé" : t.actif ? "ton profil" : "en retrait"}</span>
+      <span class="n">${fr(t.appels)} <small>appels</small></span>
+      ${t.conseil ? `<div class="conseil">
+        <p class="enjeu"><b>L'enjeu.</b> ${esc(t.conseil.enjeu)}</p>
+        <p class="geste"><b>Le geste.</b> ${esc(t.conseil.geste)}</p>
+        ${copyBtn(t.conseil.prompt, t.nom)}
+      </div>` : ""}
+    </li>`).join("");
+  $("#note-profil").innerHTML = p.prompts ? `<b>${fr(p.prompts)} prompts pour ${fr(p.appels_outils)} appels d'outils</b>, soit environ ${p.ratio_outils_par_prompt} appels par prompt. ${esc(txt(p.limite))}` : esc(txt(p.limite));
+  /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
+  if (p.niveau_5) $("#niveau5").textContent = p.niveau_5; else $(".monter").hidden = true;
+  });
+
+  /* projets */
+  essaie("projets", () => {
+  if (!P.top5 || !P.top5.length) throw new Error("pas de projets");
+  /* le poids d'un projet : des tokens quand ils sont mesurés, sinon des heures déclarées */
+  const poids = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures != null ? x.heures : 0);
+  const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
+  const max = Math.max(...P.top5.map(poids)) || 1;
+  $("#projets .h2").textContent = `${["un", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length} projet${P.top5.length > 1 ? "s" : ""}, toute ton année`;
+  $("#rank").innerHTML = P.top5.map((x, i) => `
+    <li class="reveal" style="--d:${i * 0.08}s;--w:${(poids(x) / max).toFixed(3)}">
+      <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
+      <span class="role">${[x.role, x.jours != null ? `${x.jours} jours actifs` : "", x.dollars ? `${fr(x.dollars)} $ estimés` : ""].filter(Boolean).map(esc).join(" · ")}</span>
+      <div class="bar" aria-hidden="true"><i></i></div></li>`).join("");
+  const shots = P.top5.filter((x) => x.image).slice(0, 3);
+  $("#shots").innerHTML = shots.map((x, i) => `
+    <figure class="shot ${"abc"[i]} reveal" style="--d:${i * 0.1}s">
+      <img src="${esc(x.image)}" alt="Capture de ${esc(x.nom)}" loading="lazy" width="1200" height="630">
+      <figcaption><b>${esc(x.nom)}</b><span>${esc(x.legende || "")}</span></figcaption></figure>`).join("");
+  if (!shots.length) $(".projets-grid").style.gridTemplateColumns = "1fr";
+  $("#note-projets").innerHTML = `<b>Classement par tokens.</b> ${P.part_atelier != null ? `${P.part_atelier} % de tes tokens vont à l'outillage${P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : ""} et ${P.part_portfolio} % au produit${P.libelle_produit ? ` (${esc(P.libelle_produit)})` : ""}. ` : ""}${esc(txt(P.limite))}${copyBtn(P.prompt, "Atelier et livrables", "Copier le prompt qui relie l'atelier aux livrables", "sm")}`;
+  });
+
+  /* mois */
+  essaie("mois", () => {
+  M = (D.mois && D.mois.classement) || [];
+  if (M.length < 2) throw new Error("pas de mois");
+  $("#podium").innerHTML = M.slice(0, 3).map((m, i) => `
+    <div class="step reveal" style="--d:${i * 0.12}s"><h3>${esc(m.mois.toLowerCase())}</h3>
+    <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
+    <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
+  $("#mois h2").textContent = `${M[0].mois.split(" ")[0].toLowerCase()} a gagné, ${M[1].mois.split(" ")[0].toLowerCase()} l'a suivi`;
+  $("#note-mois").innerHTML = `<b>Classement par tokens.</b> ${esc(txt(D.mois.limite))}`;
+  });
+
+  /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé */
+  const tint = ["#5CFF85", "#9595DE", "#D4D5D7", "#FFB7AB", "#C0E2FF", "#F4F4F9"];
+  essaie("aboutis", () => {
+  A = D.aboutis;
+  if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
+  $("#aboutis-titre").textContent = `${A.categories[0].n} publiés sur ${A.total} projets`;
+  $("#aboutis-viz").innerHTML = `
+    <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
+      ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
+    <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><h3>${c.n}<span><i class="sw" style="background:${tint[i % tint.length]}"></i>${esc(c.nom.toLowerCase())}</span></h3><p>${esc(txt(c.projets))}</p>${c.id === "pause" ? copyBtn(A.prompt_pause, "Projets en pause", "Copier le prompt qui trie les projets en pause", "sm") : ""}</div>`).join("")}</div>`;
+  $("#note-aboutis").innerHTML = `<b>Critère.</b> Les statuts viennent du registre de projets. ${esc(txt(A.limite))}`;
+  });
+
+  /* skills, agents et compteurs */
+  essaie("outils", () => {
+  const S = D.skills || {}, G = D.agents || {}, Cp = D.compteurs;
+  const lignes = Cp ? (Cp.lignes || [["skills installés", Cp.skills], ["cas de garde-fous", Cp.cas_garde_fous], ["actions refusées", Cp.actions_refusees], ["décisions écrites", Cp.decisions], ["nuits de l'agent", Cp.nuits_agent], ["idées au parking", Cp.idees_parking]]).filter((l) => l[1] != null) : [];
+  const blocs = [S.top && S.top.length ? list("Skills", "skill", S.top) : "", G.top && G.top.length ? list("Agents", "agent", G.top) : "", lignes.length ? `<div class="list"><h3>${esc(Cp.titre || "Ce que ton registre compte")}</h3><ol>${lignes.map(([l, n]) => `<li><span>${esc(l)}</span><b>${fr(n)}</b></li>`).join("")}</ol></div>` : ""].filter(Boolean);
+  if (!blocs.length) throw new Error("pas d'outils");
+  $("#cols").innerHTML = blocs.join("");
+  $("#note-outils").innerHTML = `<b>D'où ça vient.</b> ${[S.source, G.source, Cp && Cp.source].filter(Boolean).map((s) => esc(s)).join(", et ")}.`;
+  });
+
+  /* connexions */
+  essaie("connexions", () => {
+  const X = D.connexions;
+  if (!X) throw new Error("pas de connexions");
+  const blocs = [X.mcp && X.mcp.length ? list("Serveurs MCP", "mcp", X.mcp) : "", X.outils && X.outils.length ? list("Outils intégrés", "outil", X.outils) : "", X.cli && X.cli.length ? list("Ligne de commande", "terminal", X.cli) : ""].filter(Boolean);
+  if (!blocs.length) throw new Error("connexions vides");
+  $("#cols-cx").innerHTML = blocs.join("");
+  $("#note-cx").innerHTML = `${X.total_mcp != null ? `<b>${fr(X.total_mcp)} appels MCP au total.</b> ` : ""}${esc(txt(X.source))}. ${esc(txt(X.limite))}`;
+  });
+
+  /* rythme */
+  essaie("rythme", () => {
+  if (!R.jour_semaine) throw new Error("pas de rythme");
+  $("#rythme h2").textContent = `tu travailles surtout le ${R.jour_semaine}${R.heure_pic ? `, vers ${R.heure_pic.heure}` : ""}`;
+  const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
+  $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--d:${i * 0.08}s"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  $("#note-rythme").innerHTML = `<b>Limite.</b> ${esc(txt(R.limite))}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
+  });
+
+  /* titre de l'année */
+  essaie("titre", () => {
+  T = D.titre_annee;
+  if (!T || !T.titre) { T = null; throw new Error("pas de titre"); }
+  $("#titre-annee").textContent = `« ${T.titre} »`;
+  $("#titre-legende").textContent = `Si ton année était un titre de projet, ce serait celui-là. ${txt(T.legende)}`;
+  $("#fiche").innerHTML = (T.fiche || []).map((f) => `<div><dt>${esc(f.champ)}</dt><dd>${esc(f.valeur)}</dd></div>`).join("");
+  $("#note-titre").innerHTML = `<b>D'où ça vient.</b> ${esc(txt(T.source))}.`;
+  });
+
+  /* conclusion : chaque colonne n'apparaît que si elle a du contenu */
+  essaie("conclusion", () => {
+  const C = D.conclusion;
+  if (!C) throw new Error("pas de conclusion");
+  const col = (id, ok) => { const el = $("#" + id).closest(".ccl"); if (!ok) el.hidden = true; return ok; };
+  const n = [
+    col("ccl-place", C.mettre_en_place && C.mettre_en_place.length) && ($("#ccl-place").innerHTML = C.mettre_en_place.map((x) => `<li><div><h4>${esc(x.titre)}</h4><p class="g">${md(txt(x.texte))}</p>${copyBtn(x.prompt, x.titre, "Copier le prompt", "sm")}</div></li>`).join("")),
+    col("ccl-fixes", C.objectifs_fixes && C.objectifs_fixes.length) && ($("#ccl-fixes").innerHTML = C.objectifs_fixes.map((o) => `<li><span class="p">${esc(o.projet)}</span><span class="t">${esc(o.texte)}</span><span class="e">${[o.echeance, o.sert_a ? `sert à : ${o.sert_a}` : ""].filter(Boolean).map(esc).join(" · ")}</span>${copyBtn(o.prompt, o.projet, "Copier le prompt", "sm")}</li>`).join("")),
+    col("ccl-definir", C.objectifs_a_definir && C.objectifs_a_definir.length) && (($("#ccl-note").textContent = txt(C.a_definir_note)), ($("#ccl-definir").innerHTML = C.objectifs_a_definir.map((x) => `<li><span>${esc(x.nom)}</span>${copyBtn(x.prompt, x.nom, "Cadrer", "sm")}</li>`).join(""))),
+    col("ccl-reco", C.recommandations && C.recommandations.length) && ($("#ccl-reco").innerHTML = C.recommandations.map((x) => `<li><div><h4>${esc(x.titre)}</h4><p class="g">${md(txt(x.texte))}</p>${copyBtn(x.prompt, x.titre, "Copier le prompt", "sm")}</div></li>`).join(""))
+  ].filter(Boolean).length;
+  if (!n) throw new Error("conclusion vide");
+  $("#note-ccl").innerHTML = `<b>Sources.</b> ${esc(txt(C.source))}.`;
+  });
+
+  /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe */
+  const top = (P.top5 || [])[0] || {};
+  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt;
+  const hd = () => `<header><span>wrap claude 2026</span>${MARK}</header>`;
+  const ft = (cat) => `<footer><span>${esc(D.periode.libelle)}</span><span>${esc(cat)}</span></footer>`;
+  const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
+  const calendrier = () => {
+    const set = new Set(K.jours_actifs), mois = [[7, "juil"], [8, "août"], [9, "sept"], [10, "oct"], [11, "nov"], [12, "déc"]];
+    return `<div class="cal" role="img" aria-label="${K.n} jours actifs de juillet à décembre">${mois.map(([m, l]) => { const nb = new Date(2026, m, 0).getDate(); return `<div class="cal-m"><span>${l}</span><div class="cal-g">${Array.from({ length: nb }, (_, i) => `<i class="${set.has(`2026-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`) ? "on" : ""}"></i>`).join("")}</div></div>`; }).join("")}</div>`;
+  };
+  const hph = R.heures_par_heure ? Object.entries(R.heures_par_heure).map(([h, v]) => [+h % 6 === 0 ? `${h} h` : "", v, +h === 14]) : null;
+  /* le plus gros succès : le projet publié désigné dans data.json, avec ses chiffres pris dans le top 5 */
+  const SU = D.succes || null, suP = SU && (P.top5 || []).find((x) => x.nom === SU.projet) || {};
+  const lettres = (p.types || []).filter((t) => t.actif).map((t) => `<div class="tile"><b>${t.nom[0]}</b><span>${esc(t.nom)}</span></div>`).join("");
+  const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
+  const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const defs = [
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">prêt·e à voir ton année ?</p></div>${shape("star")}` }),
+    () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "où ça a commencé", cls: "dark", body: `<div class="body"><p class="t">Tout a commencé le ${esc(PP.date.split(",")[0])}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
+    () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
+    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}</div>${shape("disc")}` }),
+    () => (besoin(K && K.jours_actifs && K.n, "calendrier"), { cat: "présence", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${calendrier()}${K.serie_max ? `<p class="s">${K.serie_max} d'affilée, record.</p>` : ""}</div>` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("star")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "lime", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("star")}` }),
+    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} a tout pris.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${bars(P.top5.map((x, i) => [x.nom.split("-")[0].slice(0, 8), x.tokens_milliards != null ? x.tokens_milliards : (x.heures || 0), i === 0]), "five")}</div>` }),
+    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${esc(R.jour_pic.date)}, tout donné.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, 1)} h</b><span>mesurées</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}${R.jour_record_tokens ? `<div class="box light"><b>${esc(R.jour_record_tokens.date)}</b><span>record tokens</span></div>${R.jour_record_tokens.dollars ? `<div class="box dark"><b>${fr(R.jour_record_tokens.dollars)} $</b><span>ce jour-là</span></div>` : ""}` : ""}</div></div>` }),
+    () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} à ${esc(R.heure_pic.heure.replace(" ", ""))}, personne ne t'arrête.</p>${bars(hph, "hours")}</div>` }),
+    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || "projets en pause.")}</p><p class="s">${esc(F.conseil || "Archive ou date, mais choisis.")}</p></div>${shape("ring")}` }),
+    () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
+    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
+  ];
+  const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
+  const slider = $("#slider");
+  slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
+  /* quiz */
+  slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
+  /* thèmes de la carte finale */
+  const themes = [["dark", "nuit"], ["clay", "corail"], ["lime", "vert"], ["sky", "indigo"]];
+  const finale = slider.querySelector(".card.final");
+  /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
+  const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
+  $("#themes").setAttribute("role", "radiogroup");
+  $("#themes").innerHTML = themes.map(([c, l], i) => `<button type="button" role="radio" class="sw-btn ${c}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="case" style="color:${c === "dark" || c === "sky" ? "#FFFFFF" : "var(--gray-950)"}">${coche}</span><span>${l}</span></button>`).join("");
+  const choisir = (b) => { const i = [...b.parentElement.children].indexOf(b); finale.className = `card final ${themes[i][0]}`; $("#themes").querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); b.focus(); };
+  $("#themes").addEventListener("click", (e) => { const b = e.target.closest(".sw-btn"); if (b) choisir(b); });
+  $("#themes").addEventListener("keydown", (e) => { const bs = [...$("#themes").children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisir(bs[(i + 1) % bs.length]); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); choisir(bs[(i - 1 + bs.length) % bs.length]); } });
+  /* frappe du premier prompt, segments de progression, lecture automatique */
+  const typeIn = slider.querySelector(".type-in");
+  const typer = () => { if (!typeIn || typeIn.dataset.done) return; typeIn.dataset.done = "1"; const t = typeIn.dataset.text; if (reduce) { typeIn.textContent = t; return; } let i = 0; const tick = () => { typeIn.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, 28); }; tick(); };
+  const segs = $("#segs");
+  segs.innerHTML = cards.map((_, i) => `<span class="seg" aria-hidden="true"><i></i></span>`).join("");
+  const dots = $("#dots"), items = [...slider.children];
+  dots.innerHTML = items.map((_, i) => `<button type="button" role="tab" aria-selected="${i === 0}" aria-label="Carte ${i + 1}"></button>`).join("");
+  /* L'index est l'état de référence : un appui pendant un défilement en cours ne se perd pas */
+  let idx = 0, timer = 0;
+  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); segs.querySelectorAll(".seg").forEach((sg, j) => sg.className = `seg ${j < idx ? "done" : j === idx ? "now" : ""}`); if (idx === 1) typer(); };
+  /* Le défilement piloté est un ressort sur scrollLeft : il part toujours de la position affichée, hérite de la vitesse en cours,
+     et se laisse reprendre à tout instant (une flèche, un point ou la souris pendant le mouvement ne font que changer la cible). */
+  const padL = () => parseFloat(getComputedStyle(slider).paddingLeft);
+  const leftOf = (i) => items[i].offsetLeft - slider.offsetLeft - padL();
+  const maxScroll = () => slider.scrollWidth - slider.clientWidth;
+  const nearest = (x) => { x = Math.max(0, Math.min(maxScroll(), x)); let best = 0, d = 1e9; items.forEach((_, i) => { const e = Math.abs(leftOf(i) - x); if (e < d) { d = e; best = i; } }); return best; };
+  let anim = null;
+  const vitesse = () => (anim ? anim.vel() : 0);
+  const stopAnim = () => { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } };
+  const springTo = (to, v0 = 0, damping = 1, response = 0.4, done) => {
+    stopAnim();
+    to = Math.max(0, Math.min(maxScroll(), to));
+    if (reduce) { slider.scrollLeft = to; if (done) done(); return; }
+    slider.classList.add("libre");
+    const k = Math.pow((2 * Math.PI) / response, 2), c = 2 * damping * Math.sqrt(k);
+    let x = slider.scrollLeft, v = v0, last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.064, (now - last) / 1000); last = now;
+      const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+      for (let i = 0; i < n; i++) { v += (-k * (x - to) - c * v) * h; x += v * h; }
+      slider.scrollLeft = x;
+      if (Math.abs(x - to) < 0.5 && Math.abs(v) < 20) { slider.scrollLeft = to; anim = null; slider.classList.remove("libre"); if (done) done(); return; }
+      anim.raf = requestAnimationFrame(tick);
+    };
+    anim = { raf: requestAnimationFrame(tick), vel: () => v };
+  };
+  const goTo = (i, v0 = vitesse(), bounce = false) => { idx = Math.max(0, Math.min(items.length - 1, i)); paint(); springTo(leftOf(idx), v0, bounce ? 0.85 : 1, 0.4); };
+  const current = () => { const l = slider.getBoundingClientRect().left + parseFloat(getComputedStyle(slider).paddingLeft); let best = 0, d = 1e9; items.forEach((el, i) => { const x = Math.abs(el.getBoundingClientRect().left - l); if (x < d) { d = x; best = i; } }); return best; };
+  const sync = () => { clearTimeout(timer); timer = setTimeout(() => { const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2; idx = atEnd ? Math.max(idx, current()) : current(); paint(); }, 140); };
+  slider.addEventListener("scroll", sync, { passive: true });
+  $("#prev").addEventListener("click", () => goTo(idx - 1));
+  $("#next").addEventListener("click", () => goTo(idx + 1));
+  dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => goTo(i)));
+  /* lecture automatique : 7 s par carte, pause au survol, au focus, sur le bouton, et jamais si l'animation est réduite */
+  let auto = !reduce, timerAuto = 0;
+  const lecteur = $("#lecture");
+  const arme = () => { clearTimeout(timerAuto); if (!auto) return; timerAuto = setTimeout(() => { if (idx < items.length - 1) { goTo(idx + 1); arme(); } else { auto = false; lecteur.textContent = "Rejouer"; lecteur.setAttribute("aria-pressed", "false"); } }, 7000); };
+  const majLecteur = () => { lecteur.textContent = auto ? "Pause" : "Lecture"; lecteur.setAttribute("aria-pressed", String(auto)); segs.classList.toggle("paused", !auto); };
+  lecteur.addEventListener("click", () => { if (!auto && idx === items.length - 1) goTo(0); auto = !auto; majLecteur(); arme(); });
+  slider.addEventListener("pointerenter", () => clearTimeout(timerAuto)); slider.addEventListener("pointerleave", arme);
+  slider.addEventListener("focusin", () => clearTimeout(timerAuto)); slider.addEventListener("focusout", arme);
+  const ioSlider = new IntersectionObserver((en) => { if (en[0].isIntersecting) { majLecteur(); arme(); } else clearTimeout(timerAuto); }, { threshold: 0.4 });
+  ioSlider.observe(slider);
+  if (reduce) { lecteur.hidden = true; }
+  slider.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); goTo(idx + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); goTo(idx - 1); } if (e.key === "Home") { e.preventDefault(); goTo(0); } if (e.key === "End") { e.preventDefault(); goTo(items.length - 1); } });
+
+  /* Glisser à la souris : le doigt et les cartes bougent ensemble, l'élan est projeté pour choisir la carte d'arrivée,
+     puis le ressort reprend à la vitesse du lâcher. Au doigt et au trackpad, c'est la physique native du défilement qui joue. */
+  let drag = null;
+  const rubber = (over, dim = 400, c = 0.55) => (over * dim * c) / (dim + c * over);
+  slider.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const v0 = vitesse(); stopAnim();
+    drag = { id: e.pointerId, x0: e.clientX, s0: slider.scrollLeft, v0, hist: [[performance.now(), e.clientX]], moved: false };
+    clearTimeout(timerAuto);
+  });
+  slider.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.moved) { if (Math.abs(dx) < 6) return; drag.moved = true; slider.setPointerCapture(drag.id); slider.classList.add("libre"); }
+    let s = drag.s0 - dx, over = 0, sens = 0; const mx = maxScroll();
+    if (s < 0) { over = -s; sens = 1; s = 0; } else if (s > mx) { over = s - mx; sens = -1; s = mx; }
+    slider.scrollLeft = s;
+    slider.style.transform = over ? `translateX(${(sens * rubber(over)).toFixed(1)}px)` : "";
+    drag.hist.push([performance.now(), e.clientX]); if (drag.hist.length > 6) drag.hist.shift();
+  });
+  const finDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.moved) { arme(); return; }
+    const [t0, x0] = d.hist[0], [t1, x1] = d.hist[d.hist.length - 1];
+    const v = t1 > t0 ? -(x1 - x0) / ((t1 - t0) / 1000) : 0;
+    if (slider.style.transform) { const from = slider.style.transform; slider.style.transform = ""; if (!reduce) slider.animate([{ transform: from }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }); }
+    const projection = slider.scrollLeft + ((v / 1000) * 0.998) / (1 - 0.998);
+    idx = nearest(projection); paint();
+    springTo(leftOf(idx), v, Math.abs(v) > 300 ? 0.85 : 1, 0.4, arme);
+  };
+  slider.addEventListener("pointerup", finDrag);
+  slider.addEventListener("pointercancel", finDrag);
+  slider.addEventListener("lostpointercapture", (e) => { if (drag && e.pointerId === drag.id) finDrag(e); });
+
+  /* Export PNG : la carte est dessinée dans un SVG (foreignObject) avec les polices embarquées, puis rendue sur un canvas 1080 × 1920 */
+  const W = 360, H = 640, SCALE = 3, XH = "http://www.w3.org/1999/xhtml";
+  let exportCss = null;
+  const etat = (m) => { $("#copie-etat").textContent = m; };
+  const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+  async function cssPourExport() {
+    if (exportCss) return exportCss;
+    const polices = [["Geist", "fonts/geist.woff2", "100 900"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900"]];
+    const faces = await Promise.all(polices.map(async ([f, u, w]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w}}`));
+    const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
+    exportCss = faces.join("") + feuille;
+    return exportCss;
+  }
+  async function carteEnPng(card) {
+    const racine = document.createElementNS(XH, "div");
+    racine.setAttribute("xmlns", XH);
+    racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:Geist,sans-serif`;
+    const style = document.createElementNS(XH, "style");
+    style.textContent = await cssPourExport();
+    const clone = card.cloneNode(true);
+    clone.style.cssText = `width:${W}px;height:${H}px;aspect-ratio:auto;box-shadow:none;margin:0;border:0;border-radius:0`;
+    racine.append(style, clone);
+    const xml = new XMLSerializer().serializeToString(racine);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+    /* data: plutôt que blob: — Chrome marque le canvas comme souillé avec un blob SVG qui contient un foreignObject */
+    const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rendu SVG refusé")); img.src = url; });
+    const c = document.createElement("canvas");
+    c.width = W * SCALE; c.height = H * SCALE;
+    const ctx = c.getContext("2d");
+    ctx.scale(SCALE, SCALE); ctx.drawImage(img, 0, 0);
+    return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), "image/png"));
+  }
+  const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  const nomCarte = (i) => `wrap-claude-2026-${String(i + 1).padStart(2, "0")}.png`;
+  const echec = (e) => etat(`Export PNG impossible dans ce navigateur (${e.message}). Passe par « Enregistrer en PDF », ou ouvre la page dans Chrome.`);
+  window.__carteEnPng = carteEnPng;
+  $("#png-one").addEventListener("click", async () => {
+    etat(`Préparation de la carte ${idx + 1}…`);
+    try { telecharger(await carteEnPng(items[idx]), nomCarte(idx)); etat(`Carte ${idx + 1} enregistrée en PNG.`); } catch (e) { echec(e); }
+  });
+  $("#png-all").addEventListener("click", async () => {
+    try {
+      for (let i = 0; i < items.length; i++) { etat(`Carte ${i + 1} sur ${items.length}…`); telecharger(await carteEnPng(items[i]), nomCarte(i)); await new Promise((r) => setTimeout(r, 350)); }
+      etat(`Les ${items.length} cartes sont enregistrées en PNG. Si le navigateur demande l'autorisation des téléchargements multiples, accepte-la puis relance.`);
+    } catch (e) { echec(e); }
+  });
+  $("#pdf").addEventListener("click", () => { etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); window.print(); });
+
+  $("#copier").addEventListener("click", async () => {
+    const resume = [`Wrap Claude 2026 (${lib})`, HH ? `${est ? "≈" : ""}${fr(HH, est ? 0 : 1)} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""].filter(Boolean).join("\n");
+    try { await navigator.clipboard.writeText(resume); $("#copie-etat").textContent = "Résumé copié."; }
+    catch { $("#copie-etat").textContent = "Copie impossible dans ce navigateur : fais une capture de la carte."; }
+  });
+
+  /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
+  $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%">${k.body}</div>`).join("");
+  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local). Rien n'est envoyé, rien n'est collecté." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
+  /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
+  const dlg = $("#creer");
+  document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { dlg.showModal(); }));
+  $("#creer-fermer").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  $("#effacer").addEventListener("click", () => { localStorage.removeItem(CLE); location.reload(); });
+  let promptTexte = null;
+  const chargerPrompt = async () => promptTexte || (promptTexte = await (await fetch("prompt-wrap.md")).text());
+  $("#copier-interview").addEventListener("click", async () => {
+    const b = $("#copier-interview"), e = $("#etat-interview");
+    try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Prompt copié. Colle-le dans une nouvelle conversation Claude, réponds à ses questions, puis colle ici le bloc JSON qu'il te rend."; }
+    catch { e.textContent = "La copie a été refusée : ouvre prompt-wrap.md dans un nouvel onglet et copie son contenu."; }
+  });
+  $("#coller").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const zone = $("#json"), err = $("#erreur-json");
+    let d; const brut = zone.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    try { d = JSON.parse(brut); } catch (x) { err.textContent = `Ce n'est pas encore du JSON valide (${x.message}). Copie tout le bloc rendu par Claude, accolades comprises.`; zone.focus(); return; }
+    if (!d || typeof d !== "object" || !d.periode) { err.textContent = "Il manque au moins la période (periode.libelle). Redemande à Claude de rendre le bloc complet."; zone.focus(); return; }
+    localStorage.setItem(CLE, JSON.stringify(d));
+    location.hash = "#debut"; location.reload();
+  });
+  /* sources et limites repliées : la page montre le chiffre, le détail reste à portée */
+  document.querySelectorAll("p.note[id^=note-]").forEach((n) => { const d = document.createElement("details"); d.className = "note reveal"; d.innerHTML = `<summary>Source et limite</summary><div>${n.innerHTML}</div>`; n.replaceWith(d); });
+  observe(); parallax(); paint();
+}).catch((err) => {
+  console.error(err);
+  const manque = location.protocol === "file:" ? "data.json ne se charge pas en ouvrant le fichier directement : lance la page avec le serveur local." : `Une erreur empêche l'affichage des données : ${err.message}`;
+  $("main").insertAdjacentHTML("afterbegin", `<p class="wrap note" style="padding-top:8rem">${esc(manque)}</p>`);
+});

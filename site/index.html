@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrap Claude 2026 : ton année avec Claude, en chiffres mesurés et en cartes à partager</title>
+<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, treize cartes à exporter. Tes chiffres restent dans ton navigateur, rien n'est collecté. Projet indépendant, sans lien avec Anthropic.">
+<meta property="og:title" content="Wrap Claude 2026">
+<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en treize cartes à partager. Rien n'est collecté.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234F4FC8' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="#debut" aria-label="Wrap Claude 2026, retour en haut">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="#4F4FC8" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>
+    Wrap Claude 2026
+  </a>
+  <a class="btn outline" href="#cartes">Mes cartes</a>
+</header>
+
+<main id="contenu">
+  <section class="hero" id="debut">
+    <div class="fan hide-sm" id="fan" data-speed="-.1" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 class="display">ton année<br>avec claude</h1>
+      <div class="row">
+        <p class="lede" id="periode">Mesuré sur ta machine. Rien d'inventé.</p>
+        <a class="btn" href="#heures">Voir mon année ↓</a>
+        <button class="btn outline" type="button" data-ouvrir-creer>Créer mon wrap</button>
+      </div>
+      <p class="mode exemple">Tu regardes l'exemple d'Opaline. Ton wrap à toi se calcule sur ta machine et reste dans ton navigateur : rien n'est collecté, et ce projet n'a aucun lien avec Anthropic.</p>
+      <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
+    </div>
+  </section>
+
+  <section id="heures">
+    <div class="wrap">
+      <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
+      <p class="lede reveal" style="margin-top:2rem;--d:.1s">avec Claude, sessions parallèles fusionnées et pauses de plus de dix minutes coupées.</p>
+      <div class="stats reveal" id="stats-heures"></div>
+      <p class="note reveal" id="note-heures"></p>
+    </div>
+  </section>
+
+  <section class="profil" id="profil">
+    <div class="wrap">
+      <h2 class="h2 reveal" id="profil-titre"></h2>
+      <p class="verdict reveal" id="profil-verdict"></p>
+      <div class="level reveal" id="profil-niveau"></div>
+      <ol class="types" id="types"></ol>
+      <p class="note reveal" id="note-profil"></p>
+      <div class="monter reveal">
+        <h3 class="h3">pour monter d'un niveau</h3>
+        <p class="lede" id="niveau5"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projets">
+    <div class="wrap">
+      <h2 class="h2 reveal">cinq projets, toute ton année</h2>
+      <div class="projets-grid">
+        <ol class="rank" id="rank"></ol>
+        <div class="shots" id="shots" aria-label="Captures de tes projets"></div>
+      </div>
+      <p class="note reveal" id="note-projets"></p>
+    </div>
+  </section>
+
+  <section class="mois" id="mois">
+    <div class="wrap">
+      <h2 class="h2 reveal">octobre a gagné, novembre l'a suivi</h2>
+      <div class="podium" id="podium"></div>
+      <p class="note reveal" id="note-mois"></p>
+    </div>
+  </section>
+
+  <section id="aboutis">
+    <div class="wrap">
+      <h2 class="h2 reveal" id="aboutis-titre"></h2>
+      <div class="reveal" id="aboutis-viz"></div>
+      <p class="note reveal" id="note-aboutis"></p>
+    </div>
+  </section>
+
+  <section id="outils">
+    <div class="wrap">
+      <h2 class="h2 reveal">ce que tu relances le plus</h2>
+      <div class="cols reveal" id="cols"></div>
+      <p class="note reveal" id="note-outils"></p>
+    </div>
+  </section>
+
+  <section class="connexions" id="connexions">
+    <div class="wrap">
+      <h2 class="h2 reveal">tes branchements : MCP, outils, terminal</h2>
+      <div class="cols reveal" id="cols-cx"></div>
+      <p class="note reveal" id="note-cx"></p>
+    </div>
+  </section>
+
+  <section class="rythme" id="rythme">
+    <div class="wrap">
+      <h2 class="h2 reveal">tu travailles surtout le jeudi, vers 14 h</h2>
+      <div class="rgrid" id="rgrid"></div>
+      <p class="note reveal" id="note-rythme"></p>
+    </div>
+  </section>
+
+  <section class="titre" id="titre">
+    <div class="wrap">
+      <h2 class="display reveal" id="titre-annee"></h2>
+      <div class="fiche-grid">
+        <p class="lede reveal" id="titre-legende"></p>
+        <dl class="fiche reveal" id="fiche"></dl>
+      </div>
+      <p class="note reveal" id="note-titre"></p>
+    </div>
+  </section>
+
+  <section class="conclusion" id="conclusion">
+    <div class="wrap">
+      <h2 class="h2 reveal">et maintenant</h2>
+      <div class="ccl-grid">
+        <div class="ccl reveal"><h3 class="h3">à mettre en place</h3><ol class="steps" id="ccl-place"></ol></div>
+        <div class="ccl reveal" style="--d:.08s"><h3 class="h3">objectifs déjà fixés</h3><ul class="objs" id="ccl-fixes"></ul></div>
+        <div class="ccl reveal" style="--d:.16s"><h3 class="h3">objectifs à définir</h3><p class="lede" id="ccl-note"></p><ul class="chips" id="ccl-definir"></ul></div>
+        <div class="ccl reveal" style="--d:.24s"><h3 class="h3">recommandations</h3><ol class="steps" id="ccl-reco"></ol></div>
+      </div>
+      <p class="note reveal" id="note-ccl"></p>
+    </div>
+  </section>
+
+  <section class="cartes" id="cartes" aria-labelledby="cartes-titre">
+    <div class="wrap">
+      <h2 class="h2 reveal" id="cartes-titre">tes cartes à partager</h2>
+      <p class="lede reveal" style="margin-top:1.5rem">Treize cartes, une idée chacune, au format d'une story.</p>
+    </div>
+    <div class="wrap player">
+      <div class="segs" id="segs" aria-hidden="true"></div>
+      <button class="btn outline sm-ghost" id="lecture" type="button" aria-pressed="true">Pause</button>
+    </div>
+    <div class="slider-wrap">
+      <button class="arrow prev" id="prev" type="button" aria-label="Carte précédente" aria-keyshortcuts="ArrowLeft">←</button>
+      <div class="slider" id="slider" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Cartes du wrap"></div>
+      <button class="arrow next" id="next" type="button" aria-label="Carte suivante" aria-keyshortcuts="ArrowRight">→</button>
+    </div>
+    <div class="wrap">
+      <div class="dots" id="dots" role="tablist" aria-label="Aller à une carte"></div>
+      <div class="themes-row"><span class="k">Couleur de la carte finale</span><div class="themes" id="themes" role="group" aria-label="Thème de la carte finale"></div></div>
+      <div class="actions">
+        <button class="btn" id="png-one" type="button">Cette carte en PNG</button>
+        <button class="btn outline" id="png-all" type="button">Toutes les cartes en PNG</button>
+        <button class="btn outline" id="pdf" type="button">Enregistrer en PDF</button>
+        <button class="btn outline" id="copier" type="button">Copier le résumé</button>
+        <a class="btn outline" href="#debut">Revoir depuis le début ↑</a>
+      </div>
+      <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
+      <p class="note">Les PNG sortent en 1080 × 1920, le format d'une story. Le PDF s'enregistre depuis la boîte d'impression, avec « Enregistrer au format PDF » comme destination et les graphismes d'arrière-plan activés.</p>
+    </div>
+  </section>
+
+  <section class="creer-section" id="creer-mon-wrap">
+    <div class="wrap">
+      <h2 class="h2 reveal">fais le tien</h2>
+      <p class="lede reveal">Deux chemins, zéro serveur : tout se passe sur ta machine et dans ton navigateur.</p>
+      <div class="chemins reveal">
+        <article class="chemin">
+          <h3 class="h3">Avec Claude Code</h3>
+          <p>Un script lit tes transcripts en local et écrit le fichier de données ; la page le lit, et rien ne sort de l'ordinateur.</p>
+          <pre><code>git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 ~/.claude/skills/claude-wrapped2026
+python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</code></pre>
+          <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Le dépôt sur GitHub</a>
+        </article>
+        <article class="chemin">
+          <h3 class="h3">Sans code, avec Claude</h3>
+          <p>Copie le prompt, colle-le dans une nouvelle conversation Claude : il te pose une dizaine de questions sur ton année, puis te rend un bloc de données à coller ici.</p>
+          <button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button>
+        </article>
+      </div>
+      <p class="note reveal">Aucune donnée n'est collectée : ton wrap est gardé dans le stockage local de ton navigateur, sur ton appareil, et tu peux l'effacer d'un clic. Projet personnel d'Opaline Mustière, indépendant, sans partenariat ni lien avec Anthropic.</p>
+    </div>
+  </section>
+</main>
+
+<dialog class="creer" id="creer" aria-labelledby="creer-titre">
+  <form class="creer-form" id="coller" method="dialog">
+    <header class="creer-head">
+      <h2 class="h3" id="creer-titre">Créer mon wrap</h2>
+      <button class="btn outline sm-ghost" id="creer-fermer" type="button" aria-label="Fermer">Fermer</button>
+    </header>
+    <ol class="etapes">
+      <li><b>Copie le prompt d'interview.</b> <button class="btn outline sm-ghost" id="copier-interview" type="button">Copier le prompt</button> <span class="etat" id="etat-interview" role="status" aria-live="polite"></span></li>
+      <li><b>Colle-le dans une nouvelle conversation Claude</b> (claude.ai ou Claude Code) et réponds à ses questions. Il te rend un bloc de données.</li>
+      <li><label for="json"><b>Colle ici ce bloc</b>, accolades comprises.</label>
+        <textarea id="json" rows="8" spellcheck="false" placeholder='{ "periode": { "libelle": "..." }, ... }' aria-describedby="erreur-json confid"></textarea>
+        <p class="erreur" id="erreur-json" role="alert"></p></li>
+    </ol>
+    <p class="note" id="confid">Le bloc reste dans ton navigateur (stockage local) et n'est envoyé nulle part. Ce site ne collecte rien et n'a aucun lien avec Anthropic.</p>
+    <div class="actions"><button class="btn" type="submit">Afficher mon wrap</button></div>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>wrap claude 2026</p>
+    <small id="pied"></small>
+    <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a>. Aucune donnée collectée. Aucun lien avec Anthropic, qui édite Claude.</small>
+  </div>
+</footer>
+<script src="app.js?v=6"></script>
+</body>
+</html>

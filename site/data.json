@@ -1,0 +1,666 @@
+{
+  "_lisezmoi": "Toutes les valeurs de la landing viennent de ce fichier : corrige-les ici, la page se met à jour au rechargement. 'source' dit d'où vient chaque bloc, 'limite' dit ce qui n'est pas mesurable.",
+  "periode": {
+    "du": "2026-07-02",
+    "au": "2026-12-02",
+    "libelle": "2 juillet → 2 décembre 2026"
+  },
+  "limite_generale": "Claude Code supprime les transcripts de plus de 14 jours (réglage cleanupPeriodDays = 14). Les heures viennent donc surtout de novembre, alors que les tokens et les coûts viennent du registre du Cockpit, qui couvre toute la période.",
+  "heures": {
+    "total": 20.7,
+    "methode": "Sessions parallèles et sous-agents fusionnés, pauses de plus de 10 minutes coupées.",
+    "somme_brute": 24.7,
+    "tokens_milliards": 10.24,
+    "jours_actifs": 47,
+    "valeur_api_dollars": 4153,
+    "source": "transcripts ~/.claude/projects (heures) et cout-par-projet-registre.json du Cockpit (tokens, jours, coût)",
+    "limite": "Les 20,7 h mesurées ne couvrent que les transcripts encore sur le disque (purge à 14 jours) : juillet en partie, novembre, décembre. Les heures de juillet à octobre sont non mesurables (transcripts purgés) hors 5,3 h de juillet. La valeur API est une estimation de ccusage, pas ce que tu as payé.",
+    "prompt": "Mon réglage cleanupPeriodDays vaut 14 dans ~/.claude/settings.json, donc Claude Code supprime mes transcripts après deux semaines et mon wrap annuel n'a presque que les heures de novembre. Explique-moi en une phrase ce que ce réglage fait et ce que je perds, puis ouvre le fichier, passe la valeur à 400 sans toucher au reste, montre-moi le diff avant d'écrire, et dis-moi comment vérifier dans quinze jours que les anciens transcripts sont toujours là.",
+    "estimation": {
+      "retenue": 120,
+      "basse": 62,
+      "haute": 124,
+      "methode": "41 207 messages comptés par stats-cache.json du 2 juillet au 15 septembre, rejoués à ta densité mesurée de novembre (459 messages par heure), plus octobre déduit des tokens du registre au rythme de novembre (296 M par heure), plus novembre et décembre mesurés. La borne basse multiplie 48 jours actifs par 1,3 h mesurée par jour.",
+      "limite": "C'est une extrapolation : change « retenue » si tu connais mieux ton année."
+    }
+  },
+  "profil": {
+    "titre": "Bâtisseur-Explorateur",
+    "niveau": 4,
+    "sur": 5,
+    "second": "Connecté",
+    "badge": "Architecte du harnais",
+    "verdict": "Tu confies à Claude des chantiers entiers, puis tu construis la salle de contrôle qui le surveille.",
+    "ratio_outils_par_prompt": 24,
+    "prompts": 242,
+    "appels_outils": 5784,
+    "source": "appels d'outils comptés dans les transcripts, noms alignés sur la doc officielle de Claude Code (code.claude.com/docs)",
+    "limite": "Les hooks, la mémoire et le mode non interactif ne laissent pas de trace fiable dans un transcript : le badge Architecte du harnais vient du Cockpit (3 562 cas de garde-fous, 114 décisions, 14 nuits de l'agent).",
+    "types": [
+      {
+        "id": "batisseur",
+        "nom": "Bâtisseur",
+        "outils": "Edit, Write, Bash",
+        "appels": 3164,
+        "actif": true
+      },
+      {
+        "id": "explorateur",
+        "nom": "Explorateur",
+        "outils": "Read, Grep, Glob, WebFetch, WebSearch",
+        "appels": 1611,
+        "actif": true
+      },
+      {
+        "id": "connecte",
+        "nom": "Connecté",
+        "outils": "serveurs MCP",
+        "appels": 617,
+        "actif": true
+      },
+      {
+        "id": "orchestrateur",
+        "nom": "Orchestrateur",
+        "outils": "Agent, Skill",
+        "appels": 145,
+        "actif": false,
+        "conseil": {
+          "enjeu": "Un sous-agent, c'est un collègue à qui tu confies une tâche sans qu'il encombre ta conversation. Tu en appelles 50, mais presque toujours le généraliste, alors que tes agents spécialisés (business, coach) restent à 1 et 0 appel.",
+          "geste": "Appeler l'agent qui sait déjà, plutôt qu'un généraliste qui repart de zéro.",
+          "prompt": "Je veux mieux utiliser les sous-agents et les skills de Claude Code dans Antidote OS. Mesure d'abord : sur mes transcripts dans ~/.claude/projects, j'ai 50 appels à l'agent général pour 1 appel à l'agent business et 2 au lecteur web. Explique-moi en mots simples, avec une métaphore, ce qu'un sous-agent spécialisé change par rapport au généraliste, puis liste mes agents disponibles (dossier .claude/agents et agents globaux) avec, pour chacun, la situation exacte où il devrait être appelé. Propose ensuite un plan en trois étapes avec un « Fini quand : » vérifiable pour chacune, par exemple « l'agent business a tourné une fois cette semaine et son classement est à jour ». Attends mon accord avant d'exécuter la première étape."
+        }
+      },
+      {
+        "id": "planificateur",
+        "nom": "Planificateur",
+        "outils": "mode plan, tâches",
+        "appels": 46,
+        "actif": false,
+        "conseil": {
+          "enjeu": "Le mode plan, c'est le croquis avant la maçonnerie. Tu l'ouvres 46 fois pour 5 784 appels d'outils, et le rapport insights du 2026-11-03 compte 22 frictions « code bogué » et 12 « mauvaise piste » sur 50 sessions, le plus souvent après un plan sauté.",
+          "geste": "Ouvrir le mode plan avant tout chantier de plus d'une heure, et faire valider le « Fini quand : » avant la première ligne de code.",
+          "prompt": "Je veux prendre l'habitude du mode plan dans Claude Code avant tout chantier de plus d'une heure. Explique-moi en mots simples, avec une métaphore, ce que le mode plan change par rapport à coder tout de suite, et pourquoi mes frictions mesurées (22 fois du code bogué et 12 fois une mauvaise piste sur 50 sessions, rapport insights du 2026-11-03) viennent souvent d'un plan absent. Lis ensuite ma mémoire de projet (.claude/memory/STATE.md et BACKLOG.json du projet principal du moment) et choisis le prochain chantier de plus d'une heure. Pour celui-là : entre en mode plan, écris le plan en étapes courtes avec un « Fini quand : » vérifiable, et attends ma validation avant de toucher au code."
+        }
+      },
+      {
+        "id": "automatise",
+        "nom": "Automatisé",
+        "outils": "Cron, ScheduleWakeup, Monitor",
+        "appels": 17,
+        "actif": false,
+        "conseil": {
+          "enjeu": "Une boucle, c'est un minuteur de cuisine : tu lances, tu vaques, ça te rappelle. 17 appels en cinq mois, alors que tu relances à la main la veille Politik, la régénération du Cockpit et la copie des posts vers Notion.",
+          "geste": "Confier à /loop et à /schedule ce que tu relances à la main, et nourrir l'agent de nuit de cartes vérifiables par des tests.",
+          "prompt": "Je veux automatiser ce que je relance à la main avec Claude Code. Explique-moi en mots simples, avec une métaphore, la différence entre /loop (une boucle dans la session), /schedule (une tâche planifiée dans le cloud) et mon agent de nuit (LaunchAgent com.vibeflow.nuit). Liste ensuite, à partir de mes fichiers (00_HQ/routines.json, 30_HARNAIS/nuit/nuit.config.json, le JOURNAL.md de Politik et de machine-contenu), les trois gestes que je refais le plus souvent à la main. Pour chacun, dis lequel des trois mécanismes convient, le risque s'il tourne sans moi, et un « Fini quand : » vérifiable. Mets en place seulement le premier, le moins risqué, après mon accord, et montre-moi la preuve qu'il a tourné une fois."
+        }
+      },
+      {
+        "id": "parallele",
+        "nom": "Parallèle",
+        "outils": "worktrees",
+        "appels": 0,
+        "actif": false,
+        "verrouille": true,
+        "conseil": {
+          "enjeu": "Un worktree, c'est une deuxième copie du chantier dans une pièce à part : deux sessions travaillent en même temps sans se marcher dessus. Tu n'en as ouvert aucun en cinq mois, et ta session du 2026-12-02 a dû partager son dossier avec une autre.",
+          "geste": "Lancer claude --worktree dès qu'une deuxième session touche le même dépôt, comme ta décision du 2026-11-17 le demande.",
+          "prompt": "Je n'ai jamais utilisé les worktrees avec Claude Code (0 appel en cinq mois) alors que ma règle du 2026-11-17 (DECISIONS.md racine, « une session, une copie de travail et une branche ») le demande dès qu'une deuxième session touche le même dépôt. Explique-moi en mots simples, avec une métaphore, ce qu'est un worktree Git, ce que change l'option claude --worktree et les outils EnterWorktree et ExitWorktree, et quels pièges m'attendent (dossier Bacs, branches à fusionner, node_modules). Vérifie ensuite dans mon dépôt ~/Desktop/CLAUDE/Projets s'il reste des worktrees ouverts (git worktree list) et ce que fait le hook 30_HARNAIS/sessions/pancarte.mjs. Propose un exercice de dix minutes dans un dossier jetable, avec un « Fini quand : » vérifiable, puis guide-moi pas à pas quand je dis go."
+        }
+      }
+    ],
+    "niveau_5": "Le niveau 5 se gagne sur ce qui sort, pas sur ce qui tourne : plus de 2 projets publiés sur 25, et les quatre familles en retrait ci-dessus mises au travail.",
+    "ameliorer": [
+      {
+        "famille": "Parallèle",
+        "mesure": "0 worktree en cinq mois, alors que ta session d'aujourd'hui a dû partager son dossier avec une autre",
+        "geste": "Lance `claude --worktree` dès qu'une deuxième session touche le même dépôt, et le pancarte n'aura plus rien à signaler."
+      },
+      {
+        "famille": "Planificateur",
+        "mesure": "46 appels de plan et de tâches pour 5 784 appels d'outils, et le rapport insights du 2026-11-03 compte 22 frictions « code bogué » et 12 « mauvaise piste » sur 50 sessions",
+        "geste": "Ouvre le mode plan avant tout chantier de plus d'une heure, et fais valider le `Fini quand :` avant la première ligne de code."
+      },
+      {
+        "famille": "Automatisé",
+        "mesure": "17 appels de boucles et de réveils, et l'agent de nuit a tourné 11 nuits sur 14",
+        "geste": "Confie à `/loop` et à `/schedule` ce que tu relances à la main : la veille Politik, la régénération du Cockpit, la copie des posts vers Notion."
+      },
+      {
+        "famille": "Orchestrateur",
+        "mesure": "50 sous-agents généralistes pour 1 agent business et 2 lecteurs web",
+        "geste": "Appelle l'agent `business` tous les quatorze jours comme ta règle le prévoit, et le `coach` au début des longues sessions, au lieu d'un généraliste qui repart de zéro."
+      }
+    ]
+  },
+  "projets": {
+    "top5": [
+      {
+        "nom": "Antidote OS",
+        "role": "ton atelier",
+        "tokens_milliards": 3.18,
+        "dollars": 1381,
+        "jours": 32,
+        "image": "img/antidote-os.jpg",
+        "legende": "Le Cockpit d'Antidote OS, page Projets"
+      },
+      {
+        "nom": "RECO-PORTFOLIO",
+        "role": "ton produit",
+        "tokens_milliards": 2.65,
+        "dollars": 1011,
+        "jours": 32,
+        "image": "img/portfolio.jpg",
+        "legende": "opaline.design, l'image de partage"
+      },
+      {
+        "nom": "Cockpit",
+        "role": "ton atelier",
+        "tokens_milliards": 2.25,
+        "dollars": 930,
+        "jours": 26
+      },
+      {
+        "nom": "Politik",
+        "role": "ton produit public",
+        "tokens_milliards": 0.55,
+        "dollars": 151,
+        "jours": 7,
+        "image": "img/politik.jpg",
+        "legende": "Politik, l'accueil"
+      },
+      {
+        "nom": "anneau-mac",
+        "role": "ton expérience",
+        "tokens_milliards": 0.41,
+        "dollars": 156,
+        "jours": 3
+      }
+    ],
+    "part_atelier": 53,
+    "part_portfolio": 26,
+    "source": "cout-par-projet-registre.json du Cockpit, classé par tokens ; parts calculées sur 10,24 Md",
+    "limite": "Les heures par projet sont non mesurables : 19,1 h sur 24,7 h se passent dans la racine Projets, donc une session ne dit pas quel projet elle sert. Les tokens les remplacent.",
+    "prompt": "53 % de mes tokens Claude vont à l'outillage (Antidote OS et le Cockpit) contre 26 % à mon portfolio, d'après cout-par-projet-registre.json du Cockpit. Ma règle du 2026-11-17 dit que tout ajout à Antidote OS cite le livrable qu'il débloque. Lis le BACKLOG.json d'Antidote OS et du Cockpit, et pour chaque carte ouverte dis quel livrable visible (fiche, page en ligne, offre, post) elle sert, ou marque-la « sans livrable ». Propose ensuite de mettre en pause les cartes sans livrable, et attends mon accord avant de modifier quoi que ce soit."
+  },
+  "mois": {
+    "classement": [
+      {
+        "rang": 1,
+        "mois": "Octobre 2026",
+        "tokens_milliards": 5.74,
+        "jours": 21,
+        "dollars": 2035
+      },
+      {
+        "rang": 2,
+        "mois": "Novembre 2026",
+        "tokens_milliards": 4.44,
+        "jours": 18,
+        "dollars": 2114
+      },
+      {
+        "rang": 3,
+        "mois": "Juillet 2026",
+        "tokens_milliards": 0.055,
+        "jours": 5,
+        "dollars": 0
+      }
+    ],
+    "source": "cout-par-projet-registre.json du Cockpit",
+    "limite": "Août, septembre et décembre comptent presque pour rien dans le registre. Juillet affiche 0 $ parce que le registre n'avait pas encore de prix à cette date."
+  },
+  "aboutis": {
+    "total": 25,
+    "categories": [
+      {
+        "id": "publie",
+        "nom": "Publiés",
+        "n": 2,
+        "projets": "RECO-PORTFOLIO, Politik"
+      },
+      {
+        "id": "en-cours",
+        "nom": "En cours",
+        "n": 6,
+        "projets": "alien-design-experimentations, anneau-mac, ava_chat_AI, machine-contenu, motion-video, tokens-split"
+      },
+      {
+        "id": "archive",
+        "nom": "Archivés",
+        "n": 4,
+        "projets": "Brand-my-portfolio, notions_CAPSULE, perception-first-design, typeform-contacts-sheets"
+      },
+      {
+        "id": "pause",
+        "nom": "En pause",
+        "n": 10,
+        "projets": "dont 9 sans activité depuis plus de 30 jours"
+      },
+      {
+        "id": "idee",
+        "nom": "Idées",
+        "n": 2,
+        "projets": "CORTEX, studio-france"
+      },
+      {
+        "id": "non-classe",
+        "nom": "Non classé",
+        "n": 1,
+        "projets": "design-system-wildcard"
+      }
+    ],
+    "source": "00_HQ/projets.json (statuts du registre) et cockpit-data.json",
+    "limite": "« Publié » vient du registre et de ta mémoire de projet : l'adresse en ligne de chacun reste à contrôler avant partage.",
+    "prompt_pause": "J'ai 10 projets en pause sur 25 dans 00_HQ/projets.json, dont 9 sans activité depuis plus de trente jours. Pour chacun, lis son STATE.md et son dernier JOURNAL.md s'ils existent, et classe-le en trois piles : à archiver avec /ship (plus rien à en tirer), à redater (un objectif et une échéance tiennent en une phrase), à laisser en pause (une raison précise). Donne-moi le tableau, sans rien modifier, puis quand je dis go, traite la pile « à archiver » un projet à la fois."
+  },
+  "skills": {
+    "top": [
+      {
+        "nom": "relire",
+        "n": 23
+      },
+      {
+        "nom": "voix-opaline",
+        "n": 11
+      },
+      {
+        "nom": "humanizer",
+        "n": 9
+      },
+      {
+        "nom": "relecture-anti-ia",
+        "n": 9
+      },
+      {
+        "nom": "ui-ux-design-system",
+        "n": 4
+      }
+    ],
+    "source": "appels de l'outil Skill dans les transcripts conservés (novembre surtout)"
+  },
+  "agents": {
+    "top": [
+      {
+        "nom": "general-purpose",
+        "n": 50
+      },
+      {
+        "nom": "web-fetch",
+        "n": 2
+      },
+      {
+        "nom": "business",
+        "n": 1
+      }
+    ],
+    "source": "appels de l'outil Agent dans les transcripts conservés"
+  },
+  "connexions": {
+    "mcp": [
+      {
+        "nom": "Playwright (navigateur)",
+        "n": 295
+      },
+      {
+        "nom": "Airtable",
+        "n": 124
+      },
+      {
+        "nom": "Notion",
+        "n": 71
+      },
+      {
+        "nom": "marked",
+        "n": 48
+      },
+      {
+        "nom": "Claude Browser",
+        "n": 24
+      },
+      {
+        "nom": "Are.na",
+        "n": 16
+      },
+      {
+        "nom": "Claude Docs",
+        "n": 15
+      }
+    ],
+    "outils": [
+      {
+        "nom": "Bash",
+        "n": 2370
+      },
+      {
+        "nom": "Read",
+        "n": 748
+      },
+      {
+        "nom": "WebFetch",
+        "n": 595
+      },
+      {
+        "nom": "Edit",
+        "n": 479
+      },
+      {
+        "nom": "Write",
+        "n": 315
+      },
+      {
+        "nom": "WebSearch",
+        "n": 264
+      },
+      {
+        "nom": "ToolSearch",
+        "n": 103
+      }
+    ],
+    "cli": [
+      {
+        "nom": "node",
+        "n": 587
+      },
+      {
+        "nom": "python3",
+        "n": 405
+      },
+      {
+        "nom": "pnpm",
+        "n": 52
+      },
+      {
+        "nom": "curl",
+        "n": 33
+      },
+      {
+        "nom": "base",
+        "n": 23
+      },
+      {
+        "nom": "npx",
+        "n": 21
+      },
+      {
+        "nom": "claude",
+        "n": 10
+      },
+      {
+        "nom": "gh",
+        "n": 8
+      }
+    ],
+    "total_mcp": 617,
+    "source": "préfixes mcp__ et premier mot de chaque commande Bash dans les transcripts conservés ; Airtable et la seconde connexion Notion sont reconnues à leurs outils (create_field, notion-update-page)",
+    "limite": "grep, cat, sed et ls (1 020 appels) sont des lectures de fichiers et ne sont pas classés comme des outils de ligne de commande ; 1 171 commandes n'ont pas pu être rangées."
+  },
+  "rythme": {
+    "jour_pic": {
+      "date": "19 novembre",
+      "heures": 5.2
+    },
+    "heure_pic": {
+      "heure": "14 h",
+      "note": "avec 2,5 h cumulées"
+    },
+    "plus_longue": {
+      "duree": "2 h 16",
+      "quand": "le 19 novembre, de 14 h 34 à 16 h 50"
+    },
+    "serie": {
+      "jours": 8,
+      "fin": "17 octobre",
+      "sur_jours_actifs": 48,
+      "note": "série calculée sur le calendrier complet, pas seulement sur les transcripts de novembre"
+    },
+    "jour_semaine": "jeudi",
+    "jour_record_tokens": {
+      "date": "30 octobre",
+      "dollars": 581
+    },
+    "source": "transcripts conservés, heure de Paris",
+    "limite": "Mesures de novembre seulement, puisque les anciens transcripts sont purgés.",
+    "heures_par_heure": {
+      "0": 0.36,
+      "1": 0.55,
+      "2": 0.74,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0.1,
+      "8": 0.03,
+      "9": 0.63,
+      "10": 2.06,
+      "11": 1.24,
+      "12": 0.84,
+      "13": 1.49,
+      "14": 2.51,
+      "15": 1.76,
+      "16": 2.25,
+      "17": 1.8,
+      "18": 1.06,
+      "19": 0.31,
+      "20": 0.58,
+      "21": 0.13,
+      "22": 1.54,
+      "23": 0.65
+    }
+  },
+  "titre_annee": {
+    "titre": "l'atelier avant la commande",
+    "legende": "53 % de tes tokens ont servi à construire Antidote OS et le Cockpit, les outils qui surveillent tes projets, contre 26 % pour le portfolio qui te cherche un CDI. L'atelier est magnifique, et c'est lui qui a rendu le portfolio possible.",
+    "fiche": [
+      {
+        "champ": "Statut",
+        "valeur": "en cours, 2 livrables publiés"
+      },
+      {
+        "champ": "Client",
+        "valeur": "toi, et personne d'autre pour l'instant"
+      },
+      {
+        "champ": "Stack dominante",
+        "valeur": ".mjs (84 fichiers), .md (68), .json (49)"
+      },
+      {
+        "champ": "Budget consommé",
+        "valeur": "5,43 Md de tokens pour l'atelier, 2,65 Md pour le produit"
+      },
+      {
+        "champ": "Prochaine étape",
+        "valeur": "faire passer la part du produit au-dessus de celle de l'atelier d'ici le prochain wrap"
+      }
+    ],
+    "source": "parts calculées sur le registre du Cockpit ; extensions comptées sur les 273 fichiers écrits dans les transcripts conservés"
+  },
+  "conclusion": {
+    "mettre_en_place": [
+      {
+        "titre": "Garder tes transcripts",
+        "texte": "Passe `cleanupPeriodDays` de 14 à 400 dans `~/.claude/settings.json`, sinon le wrap 2027 n'aura, lui aussi, que ses deux dernières semaines d'heures.",
+        "prompt": "Mon réglage cleanupPeriodDays vaut 14 dans ~/.claude/settings.json, donc Claude Code supprime mes transcripts après deux semaines et mon wrap annuel n'a presque que les heures de novembre. Explique-moi en une phrase ce que ce réglage fait et ce que je perds, puis ouvre le fichier, passe la valeur à 400 sans toucher au reste, montre-moi le diff avant d'écrire, et dis-moi comment vérifier dans quinze jours que les anciens transcripts sont toujours là."
+      },
+      {
+        "titre": "Une session, une copie de travail",
+        "texte": "Un worktree par session parallèle, et zéro conflit de dossier.",
+        "prompt": "Je n'ai jamais utilisé les worktrees avec Claude Code (0 appel en cinq mois) alors que ma règle du 2026-11-17 (DECISIONS.md racine, « une session, une copie de travail et une branche ») le demande dès qu'une deuxième session touche le même dépôt. Explique-moi en mots simples, avec une métaphore, ce qu'est un worktree Git, ce que change l'option claude --worktree et les outils EnterWorktree et ExitWorktree, et quels pièges m'attendent (dossier Bacs, branches à fusionner, node_modules). Vérifie ensuite dans mon dépôt ~/Desktop/CLAUDE/Projets s'il reste des worktrees ouverts (git worktree list) et ce que fait le hook 30_HARNAIS/sessions/pancarte.mjs. Propose un exercice de dix minutes dans un dossier jetable, avec un « Fini quand : » vérifiable, puis guide-moi pas à pas quand je dis go."
+      },
+      {
+        "titre": "Le plan avant le code",
+        "texte": "Le mode plan pour tout chantier de plus d'une heure, parce que le code bogué et la mauvaise piste font 34 des 50 frictions mesurées.",
+        "prompt": "Je veux prendre l'habitude du mode plan dans Claude Code avant tout chantier de plus d'une heure. Explique-moi en mots simples, avec une métaphore, ce que le mode plan change par rapport à coder tout de suite, et pourquoi mes frictions mesurées (22 fois du code bogué et 12 fois une mauvaise piste sur 50 sessions, rapport insights du 2026-11-03) viennent souvent d'un plan absent. Lis ensuite ma mémoire de projet (.claude/memory/STATE.md et BACKLOG.json du projet principal du moment) et choisis le prochain chantier de plus d'une heure. Pour celui-là : entre en mode plan, écris le plan en étapes courtes avec un « Fini quand : » vérifiable, et attends ma validation avant de toucher au code."
+      },
+      {
+        "titre": "Les boucles pour les relances",
+        "texte": "`/loop` et `/schedule` pour ce que tu relances à la main, et l'agent de nuit nourri de cartes vérifiables par des tests.",
+        "prompt": "Je veux automatiser ce que je relance à la main avec Claude Code. Explique-moi en mots simples, avec une métaphore, la différence entre /loop (une boucle dans la session), /schedule (une tâche planifiée dans le cloud) et mon agent de nuit (LaunchAgent com.vibeflow.nuit). Liste ensuite, à partir de mes fichiers (00_HQ/routines.json, 30_HARNAIS/nuit/nuit.config.json, le JOURNAL.md de Politik et de machine-contenu), les trois gestes que je refais le plus souvent à la main. Pour chacun, dis lequel des trois mécanismes convient, le risque s'il tourne sans moi, et un « Fini quand : » vérifiable. Mets en place seulement le premier, le moins risqué, après mon accord, et montre-moi la preuve qu'il a tourné une fois."
+      }
+    ],
+    "objectifs_fixes": [
+      {
+        "projet": "RECO-PORTFOLIO",
+        "texte": "3 fiches prêtes pour un entretien",
+        "echeance": "échéance 2026-11-15, à passer en revue",
+        "sert_a": "CDI, mission par le réseau, offre d'audit",
+        "prompt": "L'objectif de RECO-PORTFOLIO dans 00_HQ/projets.json (« 3 fiches prêtes pour un entretien », échéance 2026-11-15) est dépassé. Vérifie sur opaline.design et dans le STATE.md du projet combien de fiches sont réellement prêtes et montrées, dis-moi si l'objectif est atteint, et propose soit de le clore avec la preuve, soit de le redater avec une nouvelle échéance et un « Fini quand : » vérifiable. Mets à jour projets.json seulement après mon accord."
+      },
+      {
+        "projet": "machine-contenu",
+        "texte": "un post programmé dans Notion se publie sans toi, et un commentaire du mot-clé crée une fiche de contact",
+        "echeance": "sans date dans le registre",
+        "sert_a": "offre d'audit",
+        "prompt": "L'objectif de machine-contenu dans 00_HQ/projets.json n'a pas d'échéance. Lis son STATE.md et son BACKLOG.json, estime en jours ce qu'il reste pour qu'un post programmé dans Notion se publie sans moi, propose une date réaliste et la première étape de moins d'une heure, puis écris l'échéance dans projets.json après mon accord."
+      },
+      {
+        "projet": "Règle du 2026-10-27",
+        "texte": "postuler chaque jour jusqu'au CDI, suivi dans Notion",
+        "echeance": "en cours",
+        "sert_a": "CDI"
+      }
+    ],
+    "objectifs_a_definir": [
+      {
+        "nom": "alien-design-experimentations",
+        "prompt": "Le projet alien-design-experimentations est actif dans 00_HQ/projets.json sans objectif daté ni revenu promis (champ sert_a vide), ce que ma règle du 2026-11-17 interdit. Lis son STATE.md, son JOURNAL.md et son BACKLOG.json, résume en trois lignes où il en est, puis propose deux options : un objectif en une phrase avec une échéance et ce qu'il rapporte (CDI, mission, offre, apprentissage), ou la mise en pause avec la raison. Je choisis, et tu écris ensuite dans projets.json."
+      },
+      {
+        "nom": "anneau-mac",
+        "prompt": "Le projet anneau-mac est actif dans 00_HQ/projets.json sans objectif daté ni revenu promis (champ sert_a vide), ce que ma règle du 2026-11-17 interdit. Lis son STATE.md, son JOURNAL.md et son BACKLOG.json, résume en trois lignes où il en est, puis propose deux options : un objectif en une phrase avec une échéance et ce qu'il rapporte (CDI, mission, offre, apprentissage), ou la mise en pause avec la raison. Je choisis, et tu écris ensuite dans projets.json."
+      },
+      {
+        "nom": "ava_chat_AI",
+        "prompt": "Le projet ava_chat_AI est actif dans 00_HQ/projets.json sans objectif daté ni revenu promis (champ sert_a vide), ce que ma règle du 2026-11-17 interdit. Lis son STATE.md, son JOURNAL.md et son BACKLOG.json, résume en trois lignes où il en est, puis propose deux options : un objectif en une phrase avec une échéance et ce qu'il rapporte (CDI, mission, offre, apprentissage), ou la mise en pause avec la raison. Je choisis, et tu écris ensuite dans projets.json."
+      },
+      {
+        "nom": "motion-video",
+        "prompt": "Le projet motion-video est actif dans 00_HQ/projets.json sans objectif daté ni revenu promis (champ sert_a vide), ce que ma règle du 2026-11-17 interdit. Lis son STATE.md, son JOURNAL.md et son BACKLOG.json, résume en trois lignes où il en est, puis propose deux options : un objectif en une phrase avec une échéance et ce qu'il rapporte (CDI, mission, offre, apprentissage), ou la mise en pause avec la raison. Je choisis, et tu écris ensuite dans projets.json."
+      },
+      {
+        "nom": "tokens-split",
+        "prompt": "Le projet tokens-split est actif dans 00_HQ/projets.json sans objectif daté ni revenu promis (champ sert_a vide), ce que ma règle du 2026-11-17 interdit. Lis son STATE.md, son JOURNAL.md et son BACKLOG.json, résume en trois lignes où il en est, puis propose deux options : un objectif en une phrase avec une échéance et ce qu'il rapporte (CDI, mission, offre, apprentissage), ou la mise en pause avec la raison. Je choisis, et tu écris ensuite dans projets.json."
+      }
+    ],
+    "a_definir_note": "Cinq projets actifs sans objectif daté ni revenu promis. Ta règle du 2026-11-17 dit de les cadrer ou de les mettre en pause avant d'y retravailler.",
+    "recommandations": [
+      {
+        "titre": "Argent, dans l'ordre de ton agent business",
+        "texte": "Le CDI Senior Product Designer d'abord, la mission ponctuelle par ton réseau ensuite, puis l'offre « audit et refonte UI d'un produit lancé avec Claude Code », la seule qui peut encaisser avant la fin de l'année avec ton avant-après du Cockpit comme preuve.",
+        "prompt": "Relance l'agent business d'Antidote OS (.claude/agents/business.md) : son dernier classement dans 00_HQ/business/opportunites.md date du 2026-10-27 et ma règle demande une relecture tous les quatorze jours. Fais-lui refaire le classement avec ce qui a changé depuis (fiches publiées, offre d'audit, machine-contenu), puis donne-moi le geste commercial de la semaine avec son critère vérifiable. Ne nomme aucun client et n'envoie rien."
+      },
+      {
+        "titre": "Productivité",
+        "texte": "Dix projets en pause sur vingt-cinq, dont neuf sans activité depuis plus de trente jours : archive-les avec `/ship` ou donne-leur une date, et garde deux chantiers ouverts au plus, comme ta discipline de méthode le demande.",
+        "prompt": "J'ai 10 projets en pause sur 25 dans 00_HQ/projets.json, dont 9 sans activité depuis plus de trente jours. Pour chacun, lis son STATE.md et son dernier JOURNAL.md s'ils existent, et classe-le en trois piles : à archiver avec /ship (plus rien à en tirer), à redater (un objectif et une échéance tiennent en une phrase), à laisser en pause (une raison précise). Donne-moi le tableau, sans rien modifier, puis quand je dis go, traite la pile « à archiver » un projet à la fois."
+      },
+      {
+        "titre": "Montrer plutôt qu'outiller",
+        "texte": "Chaque heure sur Antidote OS doit citer le livrable qu'elle débloque. Le prochain wrap se juge sur le nombre de projets en ligne et montrés à quelqu'un.",
+        "prompt": "53 % de mes tokens Claude vont à l'outillage (Antidote OS et le Cockpit) contre 26 % à mon portfolio, d'après cout-par-projet-registre.json du Cockpit. Ma règle du 2026-11-17 dit que tout ajout à Antidote OS cite le livrable qu'il débloque. Lis le BACKLOG.json d'Antidote OS et du Cockpit, et pour chaque carte ouverte dis quel livrable visible (fiche, page en ligne, offre, post) elle sert, ou marque-la « sans livrable ». Propose ensuite de mettre en pause les cartes sans livrable, et attends mon accord avant de modifier quoi que ce soit."
+      }
+    ],
+    "source": "00_HQ/projets.json (objectifs, sert_a), 00_HQ/business/opportunites.md (classement du 2026-10-27), insights.json du Cockpit (rapport du 2026-11-03), CLAUDE.md racine (règles du 2026-10-27 et du 2026-11-17)"
+  },
+  "compteurs": {
+    "cas_garde_fous": 3562,
+    "actions_refusees": 162,
+    "decisions": 114,
+    "nuits_agent": 14,
+    "corrections_nuit": 25,
+    "idees_parking": 74,
+    "skills": 91,
+    "commits": 292,
+    "fichiers_ecrits": 273,
+    "source": "cockpit-data.json (harnais, nuitHistorique, parking, skillsAndAgents) et git log depuis le 2026-01-01"
+  },
+  "calendrier": {
+    "jours_actifs": [
+      "2026-07-02",
+      "2026-07-03",
+      "2026-07-15",
+      "2026-07-28",
+      "2026-07-29",
+      "2026-08-11",
+      "2026-09-28",
+      "2026-10-03",
+      "2026-10-10",
+      "2026-10-11",
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-14",
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-17",
+      "2026-10-19",
+      "2026-10-20",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-24",
+      "2026-10-25",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-10-31",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-06",
+      "2026-11-07",
+      "2026-11-08",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-13",
+      "2026-11-14",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-12-01",
+      "2026-12-02"
+    ],
+    "n": 48,
+    "serie_max": 8,
+    "serie_fin": "2026-10-17",
+    "source": "jours présents dans cout-par-projet-registre.json du Cockpit, plus les jours des transcripts conservés",
+    "limite": "Un jour compte dès qu'un token ou un message y est enregistré ; le registre ne retient pas les jours sans coût."
+  },
+  "premier_prompt": {
+    "date": "2 juillet 2026, 10 h 26",
+    "texte": "Voici un exercice que je dois faire avec AirTable.",
+    "contexte": "un exercice Airtable pour La Capsule, dans ton dossier iCloud de l'époque",
+    "source": "premier message humain du plus ancien transcript conservé",
+    "limite": "« Premier » veut dire premier transcript encore présent sur le disque, pas forcément ton tout premier prompt de l'année."
+  },
+  "quiz": {
+    "question": "Combien d'heures avec Claude cette année ?",
+    "choix": [
+      40,
+      120,
+      360
+    ],
+    "bonne": 120,
+    "bravo": "Dans le mille, tu te connais.",
+    "rate": "Raté : environ 120 h, estimées parce que Claude Code a purgé tes transcripts."
+  },
+  "succes": {
+    "titre": "Ton plus gros succès",
+    "projet": "RECO-PORTFOLIO",
+    "quoi": "opaline.design en ligne",
+    "texte": "Le portfolio est publié et c'est lui qui porte ta recherche de CDI.",
+    "source": "00_HQ/projets.json (statut publié) et le registre du Cockpit pour les chiffres",
+    "limite": "« Plus gros succès » est un choix éditorial : le projet publié qui a reçu le plus de travail. Change le champ projet ici pour en désigner un autre."
+  },
+  "flop": {
+    "titre": "Ton flop de l'année",
+    "n": 10,
+    "texte": "projets en pause, dont 9 sans activité depuis plus de trente jours",
+    "verdict": "Claude dit : archive ou date, mais choisis.",
+    "source": "00_HQ/projets.json"
+  }
+}
