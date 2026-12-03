@@ -169,7 +169,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* Une liste classée, du profil le plus actif au jamais utilisé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
   $("#types").innerHTML = p.types.map((t, i) => `
     <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" style="--d:${i * 0.06}s">
-      ${LOGOS[t.id] ? `<img class="ico3d" src="img/icones/${esc(t.id)}.png" alt="" width="320" height="320" loading="lazy">` : LOGOS.batisseur}
+      ${LOGOS[t.id] ? `<img class="ico3d" src="img/icones/${esc(t.id)}.png" alt="" width="480" height="480" loading="lazy">` : LOGOS.batisseur}
       <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
       <span class="pill">${t.verrouille ? "jamais utilisé" : t.actif ? "ton profil" : "en retrait"}</span>
       <span class="n">${fr(t.appels)} <small>appels</small></span>

@@ -94,13 +94,13 @@ main > section + section::before { content: ""; position: absolute; left: 0; rig
 .type { display: grid; grid-template-columns: 3.25rem 1fr auto auto; grid-template-areas: "logo nom pill n" "logo conseil conseil conseil"; gap: var(--sp-12) var(--sp-24); align-items: center; padding: var(--sp-24); border-radius: var(--br-16); }
 .type > svg, .type > .ico3d { grid-area: logo; width: 5.5rem; height: 5.5rem; align-self: start; object-fit: contain; }
 .type { grid-template-columns: 5.5rem 1fr auto auto; }
-/* icônes 3D (thiings.co) : grandes, et elles réagissent au survol de leur bloc, un petit bond avec rotation sur le ressort Wildcard */
-.ico3d { display: block; transition: transform var(--d-600) var(--spring); will-change: transform; }
-.type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: translateY(-8px) rotate(-8deg) scale(1.12); }
-.geste-bloc .ico3d { width: 7rem; height: 7rem; margin-bottom: var(--sp-12); }
+/* icônes 3D : dix rendus chrome irisés sur fond noir (même lumière, même matière, reflets rouge-orangé et crème de la charte), posés comme des tuiles sombres à coins ronds ; au survol du bloc la tuile se soulève et s'incline sur le ressort Wildcard pendant qu'un halo rouge-orangé monte à ses bords */
+.ico3d { display: block; background: #000; border-radius: 1.375rem; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 1px 2px rgba(23, 20, 18, .18); transition: transform var(--d-600) var(--spring), box-shadow var(--d-600) var(--ease-out-quart); will-change: transform; }
+.type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: translateY(-6px) rotate(-5deg) scale(1.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 0 0 1px rgba(255, 60, 52, .35), 0 18px 36px rgba(255, 60, 52, .22); }
+.geste-bloc .ico3d { width: 8.5rem; height: 8.5rem; border-radius: 1.75rem; margin-bottom: var(--sp-12); }
 .chemin .ico3d { width: 5rem; height: 5rem; }
 @media (max-width: 760px) { .type { grid-template-columns: 4rem 1fr; } .type > svg, .type > .ico3d { width: 4rem; height: 4rem; } }
-@media (prefers-reduced-motion: reduce) { .ico3d { transition: none; } .type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ico3d { transition: none; } .type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 0 0 1px rgba(255, 60, 52, .35); } }
 .type .tname { grid-area: nom; }
 .type .pill { grid-area: pill; }
 .type .n { grid-area: n; }
