@@ -416,6 +416,21 @@ body.perso .mode.perso { display: block; }
 .type.locked { background-image: linear-gradient(160deg, #FFFFFF 0%, var(--peach) 100%); }
 @media (prefers-reduced-motion: reduce) { .geste-bloc:hover, .chemin:hover { transform: none; } }
 
+/* boutons d'après krepling.com : coins à 14 px, libellé en 500, dégradé vertical discret sur le plein, blanc sur le contour, soulèvement au survol et pression à l'appui */
+.btn, .arrow, .copier-prompt { border-radius: .875rem; font-weight: var(--w-500); transition: transform var(--d-350) var(--ease-out-quart), box-shadow var(--d-350) var(--ease-out-quart), opacity var(--d-200); }
+.btn { background-image: linear-gradient(180deg, var(--gray-700), var(--gray-950)); }
+.btn:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23, 20, 18, .18); }
+.btn:active, .copier-prompt:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.btn.outline { background-image: none; background-color: #FFFFFF; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.btn.outline:hover { box-shadow: inset 0 0 0 1px var(--border-strong), 0 10px 24px rgba(23, 20, 18, .10); }
+.copier-prompt { background-color: #FFFFFF; background-image: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.copier-prompt:hover { opacity: 1; transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--border-strong), 0 10px 24px rgba(23, 20, 18, .10); }
+.copier-prompt .pts i { box-shadow: 0 0 0 2px #FFFFFF; }
+.copier-prompt .pts i:nth-child(1) { background: var(--clay); } .copier-prompt .pts i:nth-child(2) { background: var(--peach); } .copier-prompt .pts i:nth-child(3) { background: var(--lime); }
+.arrow { border-radius: 50%; }
+.sw-btn .case { border-radius: .875rem; }
+@media (prefers-reduced-motion: reduce) { .btn, .copier-prompt { transition: opacity var(--d-200); } .btn:hover, .copier-prompt:hover, .btn:active, .copier-prompt:active { transform: none; box-shadow: inset 0 0 0 1px var(--border-strong); } .btn:not(.outline):hover { box-shadow: none; opacity: .85; } }
+
 /* révélations */
 .reveal { opacity: 0; transform: translateY(2rem); transition: opacity var(--d-900) var(--ease-out-quart), transform var(--d-900) var(--ease-out-quart); transition-delay: var(--d, 0s); }
 .reveal.in { opacity: 1; transform: none; }
