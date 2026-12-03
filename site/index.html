@@ -30,7 +30,7 @@
 
 <main id="contenu">
   <section class="hero" id="debut">
-    <svg class="badge-rond" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="cercle" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs><circle cx="100" cy="100" r="98" class="fond"/><text class="txt"><textPath href="#cercle">wrap claude 2026 · ton année en cartes · </textPath></text><circle cx="100" cy="100" r="22" class="coeur"/></svg>
+    <a class="story" id="story" href="#cartes" aria-label="Voir les cartes"></a>
     <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#68F12B"></i><i data-speed="-.12" style="left:26%;top:9%;background:#245535"></i><i data-speed=".22" style="left:84%;top:14%;background:#E6B22E"></i><i data-speed="-.16" style="left:93%;top:38%;background:#0F1513"></i><i data-speed=".1" style="left:14%;top:71%;background:#E6B22E"></i><i data-speed="-.2" style="left:38%;top:84%;background:#68F12B"></i><i data-speed=".14" style="left:72%;top:78%;background:#245535"></i><i data-speed=".08" style="left:61%;top:18%;background:#0F1513"></i><i data-speed="-.1" style="left:48%;top:62%;background:#E9E2C8"></i></div>
     <img class="hero-img" src="img/noise-hero.jpg" alt="" width="1600" height="1000" fetchpriority="high">
         <div class="fan hide-sm" id="fan" aria-hidden="true"></div>
@@ -44,7 +44,7 @@
         <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
       <p class="mode exemple mesure-only">L'exemple d'Opaline. Ton wrap se calcule chez toi et reste dans ton navigateur.</p>
-      <p class="mode vitrine-only">Tes chiffres restent chez toi. Aucun lien avec Anthropic.</p>
+      <p class="mode vitrine-only">Gratuit, et tes chiffres restent chez toi. Aucun lien avec Anthropic.</p>
       <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
     </div>
   </section>
@@ -201,6 +201,7 @@
           <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé en texte" tabindex="-1">Texte</button>
         </div>
         <form class="kit-form dl-form" id="dl-form" hidden novalidate>
+          <p class="dl-bonus">En plus, ton e-mail t'ouvre le kit pour refaire le wrap avec ton équipe.</p>
           <label for="dl-email">Ton e-mail</label>
           <div class="dl-ligne">
             <input id="dl-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="dl-erreur">
@@ -209,6 +210,38 @@
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
           <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
           <p class="erreur" id="dl-erreur" role="alert"></p>
+        </form>
+        <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
+          <h3 class="h3" id="questions-titre" tabindex="-1">Cinq questions pour la suite, si tu veux</h3>
+          <fieldset><legend>Tu utilises surtout Claude pour</legend><div class="choix">
+            <label><input type="radio" name="usage" value="mon travail"><span>mon travail</span></label>
+            <label><input type="radio" name="usage" value="mes études"><span>mes études</span></label>
+            <label><input type="radio" name="usage" value="un projet perso"><span>un projet perso</span></label>
+            <label><input type="radio" name="usage" value="de la création"><span>de la création</span></label>
+            <label><input type="radio" name="usage" value="autre"><span>autre chose</span></label>
+          </div></fieldset>
+          <fieldset><legend>D'ici trois mois, tu voudrais mieux</legend><div class="choix">
+            <label><input type="radio" name="objectif" value="écrire mes demandes"><span>écrire mes demandes</span></label>
+            <label><input type="radio" name="objectif" value="automatiser des tâches"><span>automatiser des tâches</span></label>
+            <label><input type="radio" name="objectif" value="construire un outil ou un site"><span>construire un outil ou un site</span></label>
+            <label><input type="radio" name="objectif" value="organiser mon travail"><span>organiser mon travail</span></label>
+          </div></fieldset>
+          <fieldset><legend>Ce qui te freine le plus</legend><div class="choix">
+            <label><input type="radio" name="frein" value="le temps"><span>le temps</span></label>
+            <label><input type="radio" name="frein" value="savoir par où commencer"><span>savoir par où commencer</span></label>
+            <label><input type="radio" name="frein" value="des réponses inégales"><span>des réponses inégales</span></label>
+            <label><input type="radio" name="frein" value="la confidentialité"><span>la confidentialité</span></label>
+          </div></fieldset>
+          <fieldset><legend>Pour la suite, tu préférerais</legend><div class="choix">
+            <label><input type="radio" name="preference" value="un guide"><span>un guide</span></label>
+            <label><input type="radio" name="preference" value="des modèles de prompts"><span>des modèles de prompts</span></label>
+            <label><input type="radio" name="preference" value="un atelier"><span>un atelier</span></label>
+            <label><input type="radio" name="preference" value="quelqu'un qui le fait avec moi"><span>quelqu'un qui le fait avec moi</span></label>
+          </div></fieldset>
+          <label for="q-libre">Autre chose à me dire ?</label>
+          <textarea id="q-libre" name="libre" rows="3" maxlength="600"></textarea>
+          <div class="actions"><button class="btn outline" type="submit">Envoyer mes réponses</button></div>
+          <p class="note" id="questions-etat" role="status" aria-live="polite"></p>
         </form>
         <div class="actions">
           <button class="btn" id="exporter" type="button">Enregistrer cette carte en PNG</button>
@@ -290,11 +323,22 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </div>
   </section>
 
+  <section class="apropos si-lead" id="apropos" aria-labelledby="apropos-titre">
+    <div class="wrap apropos-grid">
+      <img class="apropos-photo reveal" src="img/opaline.webp" alt="Portrait d'Opaline Mustière" width="960" height="924" loading="lazy">
+      <div class="reveal">
+        <h2 class="h2" id="apropos-titre">derrière le <em>wrap</em></h2>
+        <p class="lede">Je suis Opaline Mustière, product designer. J'ai construit ce wrap pour revoir ma propre année avec Claude, puis je l'ai ouvert à tout le monde, en code libre.</p>
+        <a class="btn outline" href="https://opaline.design">Voir mon portfolio</a>
+      </div>
+    </div>
+  </section>
+
   <section class="faq vitrine-only" id="faq">
     <div class="wrap">
       <h2 class="h2 reveal">les questions qu'on me <em>pose</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
         <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>

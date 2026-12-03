@@ -5,6 +5,20 @@ const fr = (n, d = 0) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits:
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
+/* Mesure, d'après le plan « récolter de la data » d'Opaline (2026-12-03) : Umami sans cookie, chargé seulement sur opaline.design (ni en local, ni dans les copies du dépôt),
+   six étapes comptées (bouton, début, wrap généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Notion. */
+const mesure = /(^|\.)opaline\.design$/.test(location.hostname), fileMesure = [];
+if (mesure && !document.querySelector("script[data-website-id]")) {
+  const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";
+  s.dataset.websiteId = "f2f7e785-2513-47e7-b526-9c1b3d143045"; s.dataset.domains = "opaline.design,www.opaline.design";
+  s.onload = () => fileMesure.splice(0).forEach(([n, d]) => window.umami && window.umami.track(n, d));
+  document.head.appendChild(s);
+}
+const compter = (nom, data) => { if (!mesure) return; try { if (window.umami) window.umami.track(nom, data); else fileMesure.push([nom, data]); } catch {} };
+const utm = (() => { const q = new URLSearchParams(location.search), v = ["utm_source", "utm_medium", "utm_campaign", "utm_content"].map((k) => q.get(k)).filter(Boolean).join("/"); if (v) sessionStorage.setItem("wrap-utm", v.slice(0, 80)); return sessionStorage.getItem("wrap-utm") || ""; })();
+const origine = () => [location.hostname || "local", utm].filter(Boolean).join(" · ");
+const genere = sessionStorage.getItem("wrap-neuf"); if (genere) { sessionStorage.removeItem("wrap-neuf"); compter("wrap-genere", { chemin: genere }); }
+
 /* Illustrations SVG dessinées ici : trait de 2,4, orange pour l'accent */
 const ink = "#171412", clay = "#FF3C34";
 const S = (body, stroke = ink) => `<svg viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -491,11 +505,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const choisirFmt = (b) => { fmt = b.dataset.fmt; exporter.textContent = b.dataset.label; formats.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); };
   formats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisirFmt(b); b.focus(); } });
   formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
-  exporter.addEventListener("click", () => $("#" + fmt).click());
+  exporter.addEventListener("click", () => { compter("wrap-export", { format: fmt }); $("#" + fmt).click(); });
 
   /* téléchargement contre un e-mail (demande d'Opaline, 2026-12-03) : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
      Le wrap, lui, ne part jamais. Si le serveur ne répond pas ou n'est pas branché, le téléchargement se fait quand même : la personne a fait sa part. Sans point d'entrée (copie du dépôt), rien ne change. */
-  const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form");
+  const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form"), qForm = $("#questions");
+  let dernierEmail = "";
   if (!leadUrl) document.querySelectorAll(".si-lead").forEach((e) => e.remove());
   let libre = !leadUrl || !stock || !!localStorage.getItem("wrap-kit");
   const verrou = () => { dlForm.hidden = libre; exporter.hidden = !libre; };
@@ -507,13 +522,29 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     if (!dlForm.consentement.checked) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; dlForm.consentement.focus(); return; }
     err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
     let r = null, d = {};
-    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consentement: true, site: dlForm.site.value, source: location.hostname || "local", objet: "telechargement" }) }); d = await r.json().catch(() => ({})); } catch {}
+    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consentement: true, site: dlForm.site.value, source: origine(), objet: "telechargement" }) }); d = await r.json().catch(() => ({})); } catch {}
     b.disabled = false; b.textContent = "Télécharger mon wrap";
     if (r && (r.status === 400 || r.status === 429)) { err.textContent = d.erreur || "L'envoi n'a pas abouti."; dlForm.email.focus(); return; }
-    if (r && r.ok && d.ok) { localStorage.setItem("wrap-kit", new Date().toISOString()); const kf = $("#kit-form"), ko = $("#kit-ok"); if (kf && ko) { kf.hidden = true; ko.hidden = false; } }
-    libre = true; verrou(); exporter.focus(); $("#" + fmt).click();
+    if (r && r.ok && d.ok) { localStorage.setItem("wrap-kit", new Date().toISOString()); const kf = $("#kit-form"), ko = $("#kit-ok"); if (kf && ko) { kf.hidden = true; ko.hidden = false; } dernierEmail = email; qForm.hidden = false; compter("wrap-email", { objet: "telechargement" }); }
+    libre = true; verrou(); exporter.focus(); compter("wrap-export", { format: fmt }); $("#" + fmt).click();
+  });
+  /* cinq questions facultatives, montrées juste après un e-mail bien reçu ; elles partent avec cet e-mail et rien d'autre */
+  qForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(qForm), reponses = {}, etatQ = $("#questions-etat"), b = qForm.querySelector("button[type=submit]");
+    for (const k of ["usage", "objectif", "frein", "preference", "libre"]) { const v = String(f.get(k) || "").trim(); if (v) reponses[k] = v.slice(0, 600); }
+    if (!Object.keys(reponses).length) { etatQ.textContent = "Choisis au moins une réponse."; return; }
+    b.disabled = true; etatQ.textContent = "Envoi…";
+    try {
+      const r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, consentement: true, site: "", source: origine(), objet: "questions", reponses }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
+      const merci = document.createElement("p"); merci.className = "h3"; merci.tabIndex = -1; merci.textContent = "Merci, c'est noté.";
+      qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
+    } catch (x) { etatQ.textContent = x.message; b.disabled = false; }
   });
   $("#partager").addEventListener("click", async () => {
+    compter("wrap-partage");
     const url = location.href.split("#")[0], titre = "Mon Wrap Claude 2026";
     try {
       if (navigator.share) {
@@ -532,6 +563,23 @@ const txt = (s, d = "") => (s == null ? d : String(s));
 
   /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
   $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%;--k:${j}">${k.body}</div>`).join("");
+  /* hero : une story au format Spotify Wrapped à la place du badge rond qui tournait (jugé daté par Opaline le 2026-12-03) ; elle fait défiler de vraies cartes,
+     avec la barre segmentée en haut, s'arrête au survol et reste fixe sous mouvement réduit ; les cartes clonées sont inertes, donc hors du clavier et des lecteurs d'écran */
+  const story = $("#story");
+  if (story) {
+    const choix = cards.slice(1, 7), DUREE = 2600;
+    story.innerHTML = `<span class="story-barres" aria-hidden="true">${choix.map(() => "<i></i>").join("")}</span><span class="story-pile" inert>${choix.map((k) => `<div class="card ${k.cls}">${k.body.replace(/\sid="[^"]*"/g, "")}</div>`).join("")}</span>`;
+    story.style.setProperty("--duree", DUREE + "ms");
+    const barres = [...story.querySelectorAll(".story-barres i")], pile = [...story.querySelectorAll(".story-pile .card")];
+    let n = 0, t = 0;
+    const montre = (i) => { n = i; pile.forEach((c, j) => c.classList.toggle("on", j === i)); barres.forEach((b, j) => { b.classList.toggle("vu", j < i); b.classList.remove("on"); }); void barres[i].offsetWidth; barres[i].classList.add("on"); };
+    const suite = () => { clearTimeout(t); t = setTimeout(() => { montre((n + 1) % pile.length); suite(); }, DUREE); };
+    if (pile.length) {
+      montre(0);
+      if (reduce) barres.forEach((b) => { b.classList.add("vu"); b.classList.remove("on"); });
+      else { suite(); story.addEventListener("mouseenter", () => { clearTimeout(t); story.classList.add("pause"); }); story.addEventListener("mouseleave", () => { story.classList.remove("pause"); montre(n); suite(); }); }
+    }
+  }
   /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
   document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
   /* radar du hero, d'après climatecatastrophepack.com : huit anneaux concentriques, un plein, un pointillé, chacun porte deux ou trois glyphes de danger et tourne à sa propre vitesse, un sens sur deux ; le défilement ajoute sa rotation (variable --sc) et une parallaxe (data-speed). Immobile sous mouvement réduit. */
@@ -568,7 +616,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local) et n'est envoyé nulle part." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur et n'est envoyé nulle part." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
-  document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { dlg.showModal(); }));
+  document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta"); dlg.showModal(); }));
+  $("#json").addEventListener("input", () => compter("wrap-debut", { chemin: "collage" }), { once: true });
   $("#creer-fermer").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   /* recommencer : une action destructrice demande confirmation (« Supprimer les données ? »), le focus revient au bouton d'origine si on garde */
@@ -580,6 +629,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   let promptTexte = null;
   const chargerPrompt = async () => promptTexte || (promptTexte = await (await fetch("prompt-wrap.md")).text());
   $("#copier-interview").addEventListener("click", async () => {
+    compter("wrap-debut", { chemin: "prompt" });
     const b = $("#copier-interview"), e = $("#etat-interview");
     try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Prompt copié. Colle-le dans une nouvelle conversation Claude, réponds à ses questions, puis colle ici le bloc JSON qu'il te rend."; }
     catch { e.textContent = "La copie a été refusée : ouvre prompt-wrap.md dans un nouvel onglet et copie son contenu."; }
@@ -650,12 +700,13 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     $("#btn-export").addEventListener("click", () => fichier.click());
     fichier.addEventListener("change", async () => {
       const f = fichier.files && fichier.files[0]; if (!f) return;
+      compter("wrap-debut", { chemin: "import" });
       etatExport.textContent = "Lecture en cours, dans ton navigateur…";
       try {
         const texte = /\.zip$/i.test(f.name) || f.type === "application/zip" ? await extraireDuZip(f, "conversations.json") : await f.text();
         const conv = JSON.parse(texte); if (!Array.isArray(conv)) throw new Error("ce fichier n'est pas une liste de conversations");
         const d = mesurerExport(conv); Object.keys(d).forEach((k) => d[k] === undefined && delete d[k]);
-        localStorage.setItem(CLE, JSON.stringify(d)); location.hash = "#debut"; location.reload();
+        localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "import"); location.hash = "#debut"; location.reload();
       } catch (x) { etatExport.textContent = `Import impossible : ${x.message}.`; fichier.value = ""; }
     });
   }
@@ -672,10 +723,10 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       if (!ok) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; kitForm.consentement.focus(); return; }
       err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
       try {
-        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: location.hostname || "local", objet: "kit" }) });
+        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: origine(), objet: "kit" }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
-        localStorage.setItem("wrap-kit", new Date().toISOString());
+        localStorage.setItem("wrap-kit", new Date().toISOString()); compter("wrap-email", { objet: "kit" });
         kitForm.hidden = true; kitOk.hidden = false; kitOk.focus();
       } catch (x) { err.textContent = `${x.message} Tu peux aussi prendre le kit directement : `; const a = document.createElement("a"); a.href = "https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip"; a.textContent = "télécharger le zip"; err.appendChild(a); b.disabled = false; b.textContent = "Recevoir le kit"; }
     });
@@ -686,7 +737,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     let d; const brut = zone.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
     try { d = JSON.parse(brut); } catch (x) { err.textContent = `Ce n'est pas encore du JSON valide (${x.message}). Copie tout le bloc rendu par Claude, accolades comprises.`; zone.focus(); return; }
     if (!d || typeof d !== "object" || !d.periode) { err.textContent = "Il manque au moins la période (periode.libelle). Redemande à Claude de rendre le bloc complet."; zone.focus(); return; }
-    localStorage.setItem(CLE, JSON.stringify(d));
+    localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "collage");
     location.hash = "#debut"; location.reload();
   });
   /* sources et limites repliées : la page montre le chiffre, le détail reste à portée */
@@ -705,7 +756,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
 
   /* l'univers change au défilement (chandebootcamp.com) : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
-  const fonds = { debut: "#F4F3EB", manifeste: "#F4F3EB", comment: "#DCD2FF", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#DCD2FF", mois: "#245535", aboutis: "#FCDC6B", outils: "#FFC2DC", connexions: "#8088F8", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#151D2B", manques: "#E9E2C8", "creer-mon-wrap": "#8088F8", kit: "#FCDC6B", faq: "#FFC2DC" };
+  const fonds = { apropos: "#F4F3EB", debut: "#F4F3EB", manifeste: "#F4F3EB", comment: "#DCD2FF", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#DCD2FF", mois: "#245535", aboutis: "#FCDC6B", outils: "#FFC2DC", connexions: "#8088F8", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#151D2B", manques: "#E9E2C8", "creer-mon-wrap": "#8088F8", kit: "#FCDC6B", faq: "#FFC2DC" };
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 
@@ -737,6 +788,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const piles = [...document.querySelectorAll("main > section")];
   const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
+  /* une section qui grandit après coup (formulaire de téléchargement, cinq questions, carte qui s'ouvre) doit recaler son top, sinon son bas reste caché sous la suivante */
+  if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
   if (!reduce) {
     let rafP = 0;
     const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = p > 0.001 ? `scale(${(1 - 0.06 * p).toFixed(4)})` : ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.45 * p).toFixed(3)})` : ""; }); };
