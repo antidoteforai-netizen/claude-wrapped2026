@@ -958,3 +958,28 @@ body.perso #faq { display: none; }
 /* ce que fait chaque outil, en une ligne grise sous son nom */
 .list li .nom { display: grid; gap: 2px; min-width: 0; }
 .list .desc { font: 400 .8125rem/1.35 var(--police-texte); letter-spacing: 0; color: var(--gris); }
+
+/* ===== textes (chantier A) : définition du wrap sous le titre, section « ton wrap se trompe ? », bulle où Claude réagit sous un chiffre ===== */
+/* la phrase qui dit ce qu'est un wrap : sous le titre, hors du wrap collé, où la ligne de période prend sa place */
+.hero .definition { max-width: 36rem; margin: var(--sp-24) auto 0; text-align: center; color: #fff; text-shadow: 0 1px 12px rgb(21 29 43 / .35); }
+body.perso .hero .definition { display: none; }
+/* « ton wrap se trompe ? » : sur papier, après les cartes, seulement quand un wrap est collé (app.js retire hidden) */
+main > section#trompe { background: var(--degrade-papier); }
+.trompe .lede { margin-top: var(--sp-24); max-width: 52ch; }
+.trompe-liste { margin: var(--sp-32) 0 0; padding: 0; list-style: none; counter-reset: geste; display: grid; gap: var(--sp-16); max-width: 52ch; }
+.trompe-liste li { counter-increment: geste; display: grid; grid-template-columns: 2rem 1fr; gap: var(--sp-12); font: 400 1rem/1.5 var(--police-texte); }
+.trompe-liste li::before { content: counter(geste); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--encre); color: var(--jaune); font: 600 .9375rem/1 var(--police-grotesque); }
+/* la bulle de Claude : un filet de la couleur du texte, si bien qu'elle reste lisible sur les sept fonds de cartes sans nouvelle couleur */
+.card .blague { margin: 0; padding: 8px 12px; border: 1.5px solid currentColor; border-radius: 14px; font: 400 .8125rem/1.35 var(--police-texte); letter-spacing: 0; text-wrap: pretty; }
+.blague b { font-weight: 700; margin-right: .25em; }
+.blague-page { margin: var(--sp-24) 0 0; max-width: 46ch; padding: 10px 16px; border: 1.5px solid currentColor; border-radius: 16px; font: 400 .9375rem/1.45 var(--police-texte); }
+/* le bilan de ce que Claude a compté, estimé ou pas trouvé, tiré du bloc collé */
+.trompe-bilan { margin-top: var(--sp-24); max-width: 52ch; padding: var(--sp-16) var(--sp-24); border: 1.5px solid currentColor; border-radius: 16px; font: 400 1rem/1.5 var(--police-texte); }
+.trompe-bilan p + p, .trompe-bilan p + ul { margin-top: var(--sp-8); }
+.trompe-bilan ul { margin: var(--sp-8) 0 0; padding-left: 1.2em; }
+/* les cinq projets de la carte « projet n° 1 » : le nom entier, puis un trait proportionnel, le premier en encre */
+.card .rangs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.card .rangs li { display: grid; gap: 3px; min-width: 0; }
+.card .rangs span { font: 400 .8125rem/1.2 var(--police-grotesque); overflow-wrap: normal; }
+.card .rangs i { display: block; height: 6px; width: calc(var(--w) * 100%); border-radius: 3px; background: color-mix(in srgb, currentColor 35%, transparent); }
+.card .rangs li.hl i { background: var(--encre); }

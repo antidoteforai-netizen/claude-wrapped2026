@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wrap Claude 2026 : ton année avec Claude, en chiffres mesurés et en cartes à partager</title>
-<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, des cartes à exporter. Tes chiffres restent dans ton navigateur. Projet indépendant, sans lien avec Anthropic.">
+<title>Wrap Claude 2026 : ton année avec Claude en cartes à partager</title>
+<meta name="description" content="Le récapitulatif de ton année avec Claude, avec tes heures, tes projets, ton profil et ton rythme en cartes à partager, gratuit et sans aucun lien avec Anthropic.">
 <meta property="og:title" content="Wrap Claude 2026">
-<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en cartes à partager. Tes chiffres restent dans ton navigateur.">
+<meta property="og:description" content="Le récapitulatif de ton année avec Claude, avec les stats que tu ne verrais jamais autrement, en cartes à partager.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,9 +23,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>
     <span>Wrap Claude 2026</span>
   </a>
-  <button class="btn outline perso-only" id="recommencer" type="button">Recommencer</button>
+  <button class="btn outline perso-only" id="recommencer" type="button">Effacer mon wrap</button>
   <a class="btn outline" href="#cartes" id="nav-cartes">Mes cartes</a>
-  <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
+  <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
 </header>
 
 <main id="contenu">
@@ -34,22 +34,23 @@
     <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:48%;top:62%;background:#FFE068"></i></div>
     <div class="wrap">
       <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
+      <p class="lede definition">Ton wrap, c'est le récapitulatif de ton année avec Claude, avec les stats que tu ne verrais jamais autrement, à la manière du Wrapped de Spotify.</p>
       <div class="row">
-        <p class="lede" id="periode">Compté sur ta machine. Rien d'inventé.</p>
-        <a class="btn mesure-only" href="#heures">Voir mon année ↓</a>
-        <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
-        <button class="btn outline perso-only" type="button" data-rejouer>Recommencer l'expérience</button>
-        <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
-        <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
+        <p class="lede" id="periode"></p>
+        <a class="btn mesure-only" href="#heures">Je découvre mon année ↓</a>
+        <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+        <button class="btn outline perso-only" type="button" data-rejouer>Je revis mon année depuis le début</button>
+        <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+        <a class="btn outline vitrine-only" href="#cartes">Voir l'exemple d'abord ↓</a>
       </div>
-      <p class="mode exemple mesure-only">L'exemple d'Opaline. Ton wrap se calcule chez toi et reste dans ton navigateur.</p>
-      <p class="mode vitrine-only">Gratuit, et tes chiffres restent chez toi. Aucun lien avec Anthropic.</p>
-      <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
+      <p class="mode exemple mesure-only">Tu regardes l'année d'Opaline, et la tienne t'attend juste là.</p>
+      <p class="mode vitrine-only">Gratuit, et sans utilisation de tes données. Aucun lien avec Anthropic.</p>
+      <p class="mode perso">Ton wrap reste dans ce navigateur. <button class="lien" id="effacer" type="button">Effacer mon wrap</button></p>
     </div>
   </section>
   <section class="manifeste vitrine-only" id="manifeste" aria-labelledby="manifeste-titre">
     <div class="wrap">
-      <h2 class="manifeste-txt" id="manifeste-titre">Ton année avec Claude tient en quelques chiffres. Ton Wrap va les chercher là où ils sont, puis les met en cartes.</h2>
+      <h2 class="manifeste-txt" id="manifeste-titre">Ton wrap va chercher les chiffres de ton année avec Claude là où ils dorment, puis il les range en cartes que tu auras envie de montrer.</h2>
     </div>
     <figure class="vitrine-cadre"><img src="img/vitrine.jpg" alt="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil." width="1600" height="900" loading="lazy"></figure>
   </section>
@@ -65,20 +66,10 @@
     </div>
   </section>
 
-  <section class="engagement" id="engagement" aria-labelledby="engagement-titre">
-    <div class="wrap">
-      <h2 class="h3" id="engagement-titre">Avant de dérouler ton année</h2>
-      <div class="engagement-grid">
-        <p><b>Tes chiffres restent chez toi.</b> Ton wrap ne quitte pas ton navigateur, et tu l'effaces d'un clic.<span class="si-lead"> Seul le téléchargement demande ton e-mail.</span></p>
-        <p><b>Aucun lien avec Anthropic.</b> Un projet personnel d'Opaline Mustière, en code ouvert.</p>
-      </div>
-    </div>
-  </section>
-
   <section id="heures">
     <div class="wrap">
       <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
-      <p class="lede reveal" style="margin-top:2rem">avec Claude, sessions parallèles fusionnées et pauses de plus de dix minutes coupées.</p>
+      <p class="lede reveal" style="margin-top:2rem">avec Claude cette année.</p>
       <div class="stats reveal" id="stats-heures"></div>
       <p class="note reveal" id="note-heures"></p>
     </div>
@@ -111,7 +102,7 @@
 
   <section class="mois" id="mois">
     <div class="wrap">
-      <h2 class="h2 reveal">octobre a gagné, novembre l'a suivi</h2>
+      <h2 class="h2 reveal"></h2>
       <div class="podium" id="podium"></div>
       <p class="note reveal" id="note-mois"></p>
     </div>
@@ -143,7 +134,7 @@
 
   <section class="rythme" id="rythme">
     <div class="wrap">
-      <h2 class="h2 reveal">tu travailles surtout le jeudi, vers 14 h</h2>
+      <h2 class="h2 reveal"></h2>
       <div class="rgrid" id="rgrid"></div>
       <p class="note reveal" id="note-rythme"></p>
     </div>
@@ -176,8 +167,7 @@
   <section class="cartes" id="cartes" aria-labelledby="cartes-titre">
     <div class="wrap">
       <h2 class="h2 reveal" id="cartes-titre">ton année en <em>cartes</em></h2>
-      <p class="lede reveal mesure-only" style="margin-top:1.5rem">Une révélation par carte, au format d'une story.</p>
-      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Chiffres inventés : les tiens prendront leur place.</p>
+      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Ces chiffres sont inventés, et les tiens prendront bientôt leur place.</p>
     </div>
     <div class="wrap player">
       <div class="segs" id="segs" aria-hidden="true"></div>
@@ -206,7 +196,7 @@
             <button class="btn" type="submit">Télécharger mon wrap</button>
           </div>
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</span></label>
           <p class="erreur" id="dl-erreur" role="alert"></p>
         </form>
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
@@ -249,14 +239,25 @@
         <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
-      <p class="note">Le PDF passe par l'impression du navigateur.</p>
+    </div>
+  </section>
+
+  <section class="trompe" id="trompe" hidden aria-labelledby="trompe-titre">
+    <div class="wrap">
+      <h2 class="h2 reveal" id="trompe-titre">ton wrap se <em>trompe</em> ?</h2>
+      <p class="lede reveal">Ça arrive, parce que Claude ne voit que ce que son interface lui montre : claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut.</p>
+      <ol class="trompe-liste reveal">
+        <li>Colle le prompt là où tu parles le plus à Claude : dans Claude Code si tu codes avec lui, sinon sur claude.ai ou dans l'application, avec la mémoire activée.</li>
+        <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
+        <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
+      </ol>
     </div>
   </section>
 
   <section class="manques" id="manques" hidden aria-labelledby="manques-titre">
     <div class="wrap">
       <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
-      <p class="note">Masquées tant que leurs chiffres manquent. Copie le prompt, colle-le dans Claude, ajoute le fragment à ton bloc et recolle-le.</p>
+      <p class="note">Elles restent masquées tant que leurs chiffres manquent : copie le prompt d'une section dans Claude, ajoute sa réponse à ton bloc et recolle le tout.</p>
       <ul class="manques-liste" id="manques-liste"></ul>
     </div>
   </section>
@@ -264,25 +265,25 @@
 
   <section class="creer-section" id="creer-mon-wrap">
     <div class="wrap">
-      <h2 class="h2 reveal">prêt à revoir ton <em>année</em> ?</h2>
-      <p class="lede reveal">Un import, un script ou un prompt : choisis selon le Claude que tu utilises.</p>
+      <h2 class="h2 reveal">on revoit ton <em>année</em> ?</h2>
+      <p class="lede reveal">Choisis ton chemin selon l'endroit où tu parles le plus à Claude.</p>
       <div class="chemins reveal">
         <article class="chemin">
-          <h3 class="h3">Ton export devient ton année</h3>
-          <p>Un import qui lit les dates de tes messages dans ton navigateur et en tire tes heures, tes mois et ton rythme.</p>
-          <button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button>
+          <h3 class="h3">Avec ton export claude.ai</h3>
+          <p>La page lit les dates de tes messages dans ton navigateur et en tire tes heures, tes mois et ton rythme.</p>
+          <button class="btn" type="button" data-ouvrir-creer>Je crée mon wrap</button>
         </article>
         <article class="chemin">
-          <h3 class="h3">Tes transcripts parlent pour toi</h3>
-          <p>Un script qui lit tes sessions Claude Code en local et mesure tout, des heures aux modèles.</p>
+          <h3 class="h3">Avec Claude Code</h3>
+          <p>Un script lit tes sessions en local et mesure tout, de tes heures à tes modèles préférés.</p>
           <pre><code>git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 ~/.claude/skills/claude-wrapped2026
 python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</code></pre>
-          <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Le dépôt sur GitHub</a>
+          <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Voir le dépôt</a>
         </article>
         <article class="chemin">
-          <h3 class="h3">Pas de fichier ? Claude estime</h3>
-          <p>Un prompt qui fait estimer ton année par Claude, en te disant ce qu'il a estimé.</p>
-          <button class="btn outline" type="button" data-ouvrir-creer>Ouvrir le prompt</button>
+          <h3 class="h3">Sans fichier</h3>
+          <p>Claude estime ton année à partir de ce qu'il sait de toi, et il te dit honnêtement ce qu'il a estimé.</p>
+          <button class="btn outline" type="button" data-ouvrir-creer>J'ouvre le prompt</button>
         </article>
       </div>
     </div>
@@ -307,14 +308,13 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</span></label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
-          <p class="note">Facultatif : ton wrap, lui, ne quitte jamais ton navigateur.</p>
         </form>
         <div class="kit-ok" id="kit-ok" hidden tabindex="-1">
-          <p class="h3">C'est à toi.</p>
-          <p>L'archive se télécharge depuis GitHub, où le code reste ouvert sous licence MIT.</p>
+          <p class="h3">Le kit est à toi</p>
+          <p>Il se télécharge depuis GitHub, en code ouvert sous licence MIT.</p>
           <div class="actions"><a class="btn" href="https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip" download>Télécharger le kit (zip)</a><a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Voir le dépôt</a></div>
         </div>
       </div>
@@ -343,18 +343,20 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 
   <section class="faq vitrine-only" id="faq">
     <div class="wrap">
-      <h2 class="h2 reveal">les questions qu'on me <em>pose</em></h2>
+      <h2 class="h2 reveal">tes <em>questions</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma liste Brevo, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
-        <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
-        <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
-        <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>
-        <details><summary>Je dois répondre à des questions ?</summary><p>Non, sauf si tu le veux. Par défaut Claude fait une version clé en main, et il ne te demande qu'une information indispensable qui lui manquerait. Écris-lui « interview » pour raconter ton année toi-même, par petits groupes de questions.</p></details>
-        <details><summary>Je peux corriger ce que Claude a écrit ?</summary><p>Oui : le bloc est du texte, tu peux le modifier avant de le coller, et le recoller autant de fois que tu veux. Les chiffres sont les tiens, les textes sont des brouillons.</p></details>
-        <details><summary>C'est un produit Anthropic ?</summary><p>Non. C'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT. « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien.</p></details>
-        <details><summary>Et ChatGPT, Mistral, les autres ?</summary><p>Pas pour l'instant : le prompt et le script sont écrits pour Claude. Si l'outil s'ouvre à d'autres assistants, il changera de nom.</p></details>
+        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton wrap nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon wrap » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton wrap.</span><span class="si-lead"> Seul l'e-mail que tu laisses pour télécharger tes cartes ou recevoir le kit part dans ma liste Brevo, avec ton accord daté, et tu peux le faire retirer d'un mot.</span></p></details>
+        <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>
+        <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, colle-le dans Claude Code, dans le terminal ou dans VS Code, et il mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon wrap ».</p></details>
+        <details><summary>Mon wrap se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
+        <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui, avec ton export de données : dans l'application ou sur le site, va dans Réglages, Confidentialité, Exporter les données, et tu reçois un zip par e-mail. Dépose-le dans « Je crée mon wrap » et la page mesure dans ton navigateur tes heures, tes mois, ton rythme et ta première demande, sans que le fichier quitte ton appareil. Claude complète ensuite ton profil et les textes avec un prompt que la page te prépare.</p></details>
+        <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt, qui lit tes transcripts en local et mesure tes heures, tes projets, tes outils et ton rythme au lieu de les estimer. Le script n'envoie rien, et Claude lit son résultat comme n'importe quel fichier de ta conversation. Comme Claude Code efface ses transcripts au bout de 30 jours par défaut, ta page te donne aussi un prompt pour garder les prochains.</p></details>
+        <details><summary>Je dois répondre à des questions ?</summary><p>Non, sauf si tu en as envie : par défaut, Claude fait une version clé en main et te pose au plus trois questions, si une information indispensable lui manque. Écris-lui « interview » pour raconter ton année toi-même, par petits groupes de questions.</p></details>
+        <details><summary>Je peux corriger ce que Claude a écrit ?</summary><p>Oui, le bloc est du texte : modifie-le avant de le coller et recolle-le autant de fois que tu veux, puisque les textes de Claude restent des brouillons.</p></details>
+        <details><summary>C'est un produit Anthropic ?</summary><p>Non, c'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT, et « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien.</p></details>
+        <details><summary>Et ChatGPT, Mistral, les autres ?</summary><p>Pas pour l'instant, parce que le prompt et le script sont écrits pour Claude, et si l'outil s'ouvre un jour à d'autres assistants, il changera de nom.</p></details>
       </div>
-      <div class="actions reveal"><button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button></div>
+      <div class="actions reveal"><button class="btn" type="button" data-ouvrir-creer>Je crée mon wrap</button></div>
     </div>
   </section>
 </main>
@@ -418,9 +420,9 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 
 <dialog class="creer confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
   <form class="creer-form" method="dialog">
-    <h2 class="h3" id="confirme-titre">Supprimer les données ?</h2>
-    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur et la page reviendra à l'exemple. Tes chiffres n'ont jamais quitté ton appareil, et tu pourras en recoller un quand tu veux.</p>
-    <div class="actions"><button class="btn outline" type="submit" value="non">Garder mon wrap</button><button class="btn danger" type="submit" value="oui">Supprimer</button></div>
+    <h2 class="h3" id="confirme-titre">On rebat les cartes ?</h2>
+    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur, et tu pourras en coller un nouveau quand tu veux.</p>
+    <div class="actions"><button class="btn outline" type="submit" value="non">Garder mon wrap</button><button class="btn danger" type="submit" value="oui">Effacer</button></div>
   </form>
 </dialog>
 
@@ -429,11 +431,11 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
   <div class="wrap">
     <p>wrap claude 2026</p>
     <small id="pied"></small>
-    <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a>. Tes chiffres restent dans ton navigateur. Aucun lien avec Anthropic, qui édite Claude.</small>
+    <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, en code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a> et sans lien avec Anthropic, qui édite Claude.</small>
   </div>
 </footer>
 <div class="coin" id="coin">
-  <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Recommencer l'expérience" title="Recommencer l'expérience"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
+  <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Je revis mon année depuis le début, sans effacer mon wrap" title="Revivre mon année depuis le début, mon wrap reste là"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
 <script src="app.js?v=22"></script>
