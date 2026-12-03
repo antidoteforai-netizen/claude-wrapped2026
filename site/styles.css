@@ -501,6 +501,8 @@ body.perso .mode.perso { display: block; }
 /* éventail du hero */
 .fan { position: absolute; right: 6%; top: 50%; width: 30rem; height: 26rem; transform: translateY(-50%); pointer-events: none; }
 @media (max-width: 1280px) { .fan { width: 24rem; height: 22rem; } .mini-card { width: 9.5rem; } }
+/* tant que l'éventail est affiché, le texte et les boutons du hero restent dans la moitié gauche */
+@media (min-width: 1101px) { .hero .row, .hero .mode, .hero .display { max-width: 58%; } }
 .mini-card { position: absolute; left: var(--x); top: 8%; width: 11.5rem; aspect-ratio: 9 / 16; border-radius: var(--br-16); border: 1.5px solid var(--gray-950); padding: var(--sp-16); background: var(--gray-050); color: var(--gray-950); transform: rotate(var(--r)); overflow: hidden; display: grid; align-content: center; font-size: .6rem; }
 .mini-card.dark { background-color: var(--gray-950); color: var(--gray-050); } .mini-card.clay { background-color: var(--orange); } .mini-card.sky { background-color: var(--sky); color: #FFFFFF; } .mini-card.mineral { background-color: var(--mineral); color: var(--gray-050); } .mini-card.peach { background-color: var(--peach); } .mini-card.cactus { background-color: var(--cactus); } .mini-card.lime { background-color: var(--lime); }
 .mini-card .num { font-size: 3rem; } .mini-card .t { font-size: 1.1rem; } .mini-card .mini b { display: block; font-weight: 800; } .mini-card .mini span { font-size: .55rem; }
