@@ -820,7 +820,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
   if (!reduce) {
     let rafP = 0;
-    const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = p > 0.001 ? `scale(${(1 - 0.06 * p).toFixed(4)})` : ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.45 * p).toFixed(3)})` : ""; }); };
+    const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
   observe(); parallax(); paint();

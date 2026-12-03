@@ -1484,3 +1484,58 @@ section[tabindex="-1"]:focus { outline: none; }
 .story-pile { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; box-shadow: 0 28px 56px -28px rgb(15 21 19 / .5); }
 .story.gene { display: none; }
 @media (max-width: 1099px) { .story { display: none; } }
+
+/* ============================================================
+   Passe de modernisation (2026-12-03, demande d'Opaline) : tout touche les bords, une seule unité d'espacement, une seule courbe.
+   Repères mesurés sur air.inc et chandebootcamp.com : sections de 120 px (60 px sur mobile), courbe cubic-bezier(.22, 1, .36, 1),
+   apparitions de 20 px sur 1 s, images qui débordent de 12 % de leur cadre et glissent au défilement, tuiles qui se touchent.
+   ============================================================ */
+:root { --ease-sig: cubic-bezier(.22, 1, .36, 1); --sec-y: clamp(64px, 8.4vw, 120px); --page-x: clamp(20px, 3.4vw, 48px); }
+
+/* sections : pleine largeur, angles droits, sans filet ni rétrécissement ; l'ombre douce de celle qui arrive suffit à dire qu'elle passe dessus */
+main > section[id] { border-radius: 0; margin-inline: 0; border-top: 0; padding-block: var(--sec-y); }
+main > section[id]:not(.hero) { box-shadow: 0 -18px 40px -24px rgb(15 21 19 / .28); }
+main > section + section::before { display: none; }
+main > section#manifeste { padding-bottom: 0; }
+main > section#engagement { padding-block: calc(var(--sec-y) * .67); }
+.wrap { padding-inline: var(--page-x); }
+
+/* une seule courbe et une seule apparition pour toute la page */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease-sig), transform 1s var(--ease-sig); }
+.reveal.in { opacity: 1; transform: none; }
+.h2.reveal, .h2.reveal.in { opacity: 1; transform: none; }
+
+/* trois gestes : triptyque d'images qui se touchent, d'un bord à l'autre de l'écran, légende dessous */
+.triptyque { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: clamp(32px, 4vw, 56px) calc(50% - 50vw) 0; }
+.geste { display: grid; align-content: start; min-width: 0; }
+.geste-media { overflow: hidden; aspect-ratio: 4 / 5; background: var(--sand); }
+.geste-img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.12; }
+.geste-texte { padding: 24px var(--page-x) 0; display: grid; gap: 8px; max-width: 30rem; }
+.geste-texte .h3 { margin: 0; }
+.geste-texte p { margin: 0; }
+.triptyque.reveal .geste { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--ease-sig), transform 1s var(--ease-sig); }
+.triptyque.reveal.in .geste { opacity: 1; transform: none; }
+.triptyque .geste:nth-child(2) { transition-delay: .15s; } .triptyque .geste:nth-child(3) { transition-delay: .3s; }
+@media (max-width: 760px) {
+  .triptyque { grid-template-columns: 1fr; row-gap: 40px; }
+  .geste-media { aspect-ratio: 4 / 3; }
+}
+
+/* kit : l'image devient une bande pleine largeur sous le titre */
+.bande-media { overflow: hidden; margin: clamp(32px, 4vw, 56px) calc(50% - 50vw) 0; aspect-ratio: 21 / 9; background: var(--sand); }
+.bande-img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.12; }
+@media (max-width: 760px) { .bande-media { aspect-ratio: 4 / 3; } }
+
+/* les images débordent de leur cadre et glissent doucement au défilement ; immobiles sous mouvement réduit */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .geste-img, .bande-img { animation: glisse linear both; animation-timeline: view(); animation-range: cover; }
+  }
+}
+@keyframes glisse { from { translate: 0 -5%; } to { translate: 0 5%; } }
+@media (prefers-reduced-motion: reduce) { .geste-img, .bande-img { scale: 1; } .reveal, .triptyque.reveal .geste { opacity: 1; transform: none; transition: none; } }
+/* Bords (retour d'Opaline, 2026-12-03 : « attention aux bords des images, c'est peu esthétique ») : plus aucune section ni image ne rentre
+   en carte arrondie pendant le défilement. Le hero s'estompe sans rétrécir, les sections entrent sans découpe, le cadre du manifeste s'ouvre à angles droits. */
+@keyframes hero-sort { to { opacity: .35; } }
+@supports (animation-timeline: view()) { main > section:not(.hero):not(.manifeste) { animation: none; clip-path: none; } }
+@keyframes cadre { from { clip-path: inset(0 14% 0 14%); } to { clip-path: inset(0); } }
