@@ -492,6 +492,27 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   formats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisirFmt(b); b.focus(); } });
   formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
   exporter.addEventListener("click", () => $("#" + fmt).click());
+
+  /* téléchargement contre un e-mail (demande d'Opaline, 2026-12-05) : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
+     Le wrap, lui, ne part jamais. Si le serveur ne répond pas ou n'est pas branché, le téléchargement se fait quand même : la personne a fait sa part. Sans point d'entrée (copie du dépôt), rien ne change. */
+  const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form");
+  if (!leadUrl) document.querySelectorAll(".si-lead").forEach((e) => e.remove());
+  let libre = !leadUrl || !stock || !!localStorage.getItem("wrap-kit");
+  const verrou = () => { dlForm.hidden = libre; exporter.hidden = !libre; };
+  verrou();
+  dlForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#dl-erreur"), email = dlForm.email.value.trim(), b = dlForm.querySelector("button[type=submit]");
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { err.textContent = "Cette adresse ne ressemble pas à un e-mail."; dlForm.email.focus(); return; }
+    if (!dlForm.consentement.checked) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; dlForm.consentement.focus(); return; }
+    err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
+    let r = null, d = {};
+    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consentement: true, site: dlForm.site.value, source: location.hostname || "local", objet: "telechargement" }) }); d = await r.json().catch(() => ({})); } catch {}
+    b.disabled = false; b.textContent = "Télécharger mon wrap";
+    if (r && (r.status === 400 || r.status === 429)) { err.textContent = d.erreur || "L'envoi n'a pas abouti."; dlForm.email.focus(); return; }
+    if (r && r.ok && d.ok) { localStorage.setItem("wrap-kit", new Date().toISOString()); const kf = $("#kit-form"), ko = $("#kit-ok"); if (kf && ko) { kf.hidden = true; ko.hidden = false; } }
+    libre = true; verrou(); exporter.focus(); $("#" + fmt).click();
+  });
   $("#partager").addEventListener("click", async () => {
     const url = location.href.split("#")[0], titre = "Mon Wrap Claude 2026";
     try {
@@ -544,7 +565,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     slider.addEventListener("pointermove", (e) => { const c = e.target.closest(".card"); if (!c || drag) return; const r = c.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; c.classList.add("tilt"); c.style.setProperty("--ry", `${(px * 8).toFixed(2)}deg`); c.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`); });
     slider.addEventListener("pointerout", (e) => { const c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); });
   }
-  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local). Rien n'est envoyé, rien n'est collecté." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur : rien n'est envoyé ni collecté." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
+  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local) et n'est envoyé nulle part." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur et n'est envoyé nulle part." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
   document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { dlg.showModal(); }));
@@ -640,7 +661,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
 
   /* lead magnet : le kit contre un e-mail, avec consentement explicite ; la page parle à une fonction serveur (meta lead-endpoint) qui écrit dans Notion, le jeton ne descend jamais dans le navigateur. Sans point d'entrée configuré, le kit se télécharge directement. */
-  const kitForm = $("#kit-form"), kitOk = $("#kit-ok"), endpoint = (document.querySelector('meta[name="lead-endpoint"]') || {}).content;
+  const kitForm = $("#kit-form"), kitOk = $("#kit-ok"), endpoint = leadUrl;
   if (kitForm) {
     if (!endpoint) { kitForm.hidden = true; kitOk.hidden = false; }
     if (localStorage.getItem("wrap-kit")) { kitForm.hidden = true; kitOk.hidden = false; }
@@ -651,7 +672,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       if (!ok) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; kitForm.consentement.focus(); return; }
       err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
       try {
-        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: location.hostname || "local" }) });
+        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: location.hostname || "local", objet: "kit" }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
         localStorage.setItem("wrap-kit", new Date().toISOString());

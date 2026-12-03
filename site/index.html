@@ -2,12 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="lead-endpoint" content="/api/lead">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wrap Claude 2026 : ton année avec Claude, en chiffres mesurés et en cartes à partager</title>
-<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, des cartes à exporter. Tes chiffres restent dans ton navigateur, rien n'est collecté. Projet indépendant, sans lien avec Anthropic.">
+<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, des cartes à exporter. Tes chiffres restent dans ton navigateur. Projet indépendant, sans lien avec Anthropic.">
 <meta property="og:title" content="Wrap Claude 2026">
-<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en cartes à partager. Rien n'est collecté.">
+<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en cartes à partager. Tes chiffres restent dans ton navigateur.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,13 +44,12 @@
         <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
       <p class="mode exemple mesure-only">L'exemple d'Opaline. Ton wrap se calcule chez toi et reste dans ton navigateur.</p>
-      <p class="mode vitrine-only">Aucune donnée collectée. Aucun lien avec Anthropic.</p>
+      <p class="mode vitrine-only">Tes chiffres restent chez toi. Aucun lien avec Anthropic.</p>
       <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
     </div>
   </section>
   <section class="manifeste vitrine-only" id="manifeste" aria-labelledby="manifeste-titre">
     <div class="wrap">
-      <p class="k">[ le wrap ]</p>
       <h2 class="manifeste-txt" id="manifeste-titre">Ton année avec Claude tient en quelques chiffres. Ton Wrap va les chercher là où ils sont, puis les met en cartes.</h2>
     </div>
     <figure class="vitrine-cadre"><img src="img/vitrine.jpg" alt="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil." width="1600" height="900" loading="lazy"></figure>
@@ -65,11 +63,6 @@
         <article class="geste-bloc"><img class="bloc-img" src="img/geste-2.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle-le dans Claude</h3><p>Une conversation dans l'app, sur le site ou dans Claude Code, qui te rend ton bloc de données.</p></article>
         <article class="geste-bloc"><img class="bloc-img" src="img/geste-3.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle sa réponse</h3><p>Une page qui s'affiche avec tes chiffres et tes cartes, sans que rien ne sorte de ton navigateur.</p></article>
       </div>
-      <div class="promesses reveal">
-        <p>Je ne récolte aucune donnée. Pas de compte, pas de formulaire envoyé, pas de mesure d'audience : ton wrap vit dans le stockage local de ton navigateur, et tu l'effaces d'un clic.</p>
-        <p>Je n'invente aucun chiffre. Chaque nombre porte sa source et sa limite, y compris quand c'est une estimation faite avec Claude, et tu peux le corriger avant de coller le bloc.</p>
-        <p>J'ai fait ça seule, sur mon temps. C'est un projet personnel en code ouvert, sans lien ni partenariat avec Anthropic, qui édite Claude.</p>
-      </div>
     </div>
   </section>
 
@@ -77,7 +70,7 @@
     <div class="wrap">
       <h2 class="h3" id="engagement-titre">Avant de dérouler ton année</h2>
       <div class="engagement-grid">
-        <p><b>Je ne récolte aucune donnée.</b> Ton wrap reste dans ton navigateur, et tu l'effaces d'un clic. Seul le kit, en bas de page, demande un e-mail.</p>
+        <p><b>Tes chiffres restent chez toi.</b> Ton wrap ne quitte pas ton navigateur, et tu l'effaces d'un clic.<span class="si-lead"> Seul le téléchargement demande ton e-mail.</span></p>
         <p><b>Aucun lien avec Anthropic.</b> Un projet personnel d'Opaline Mustière, en code ouvert.</p>
       </div>
     </div>
@@ -185,7 +178,7 @@
     <div class="wrap">
       <h2 class="h2 reveal" id="cartes-titre">ton année en <em>cartes</em></h2>
       <p class="lede reveal mesure-only" style="margin-top:1.5rem">Une révélation par carte, au format d'une story.</p>
-      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Une révélation par carte, à exporter en PNG. Ici avec des chiffres inventés : les tiens prendront la place.</p>
+      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Chiffres inventés : les tiens prendront leur place.</p>
     </div>
     <div class="wrap player">
       <div class="segs" id="segs" aria-hidden="true"></div>
@@ -207,6 +200,16 @@
           <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Enregistrer en PDF" tabindex="-1">PDF</button>
           <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé en texte" tabindex="-1">Texte</button>
         </div>
+        <form class="kit-form dl-form" id="dl-form" hidden novalidate>
+          <label for="dl-email">Ton e-mail</label>
+          <div class="dl-ligne">
+            <input id="dl-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="dl-erreur">
+            <button class="btn" type="submit">Télécharger mon wrap</button>
+          </div>
+          <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <p class="erreur" id="dl-erreur" role="alert"></p>
+        </form>
         <div class="actions">
           <button class="btn" id="exporter" type="button">Enregistrer cette carte en PNG</button>
           <button class="btn outline" id="partager" type="button">Partager</button>
@@ -215,7 +218,7 @@
         <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
-      <p class="note">PNG en 1080 × 1920, le format d'une story. Le PDF passe par la boîte d'impression, graphismes d'arrière-plan activés.</p>
+      <p class="note">Le PDF passe par l'impression du navigateur.</p>
     </div>
   </section>
 
@@ -251,7 +254,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <button class="btn outline" type="button" data-ouvrir-creer>Copier le prompt</button>
         </article>
       </div>
-      <p class="note reveal">Rien n'est collecté : ton wrap reste dans ton navigateur. Projet personnel, sans lien avec Anthropic.</p>
     </div>
   </section>
 
@@ -261,7 +263,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <div class="kit-grid reveal">
         <div>
           <img class="bloc-img kit-img" src="img/kit.jpg" alt="" width="1536" height="1024" loading="lazy">
-          <p class="lede">Une archive avec le prompt, le script, la page et le mode d'emploi, pour lancer ton propre Wrap.</p>
           <ul class="kit-liste">
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 6h10v16H9z"/><path d="M12 11h4M12 15h4"/></svg></span>le prompt, en français, prêt à coller dans n'importe quel Claude</li>
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 8l6 6-6 6M14 20h7"/></svg></span>le script qui lit tes transcripts Claude Code en local</li>
@@ -275,7 +276,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required> J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
           <p class="note">Facultatif : ton wrap, lui, ne quitte jamais ton navigateur.</p>
@@ -293,7 +294,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap">
       <h2 class="h2 reveal">les questions qu'on me <em>pose</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Cette page n'a pas de serveur, pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface. Seule exception, et seulement si tu le veux : l'e-mail que tu laisses pour recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</p></details>
+        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
         <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>
@@ -327,7 +328,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
         <textarea id="json" rows="8" spellcheck="false" placeholder='{ "periode": { "libelle": "..." }, ... }' aria-describedby="erreur-json confid"></textarea>
         <p class="erreur" id="erreur-json" role="alert"></p></li>
     </ol>
-    <p class="note" id="confid"><b>Je ne récolte aucune donnée</b> : le bloc reste dans ton navigateur (stockage local) et n'est envoyé nulle part. <b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'éditeur de Claude, et n'a aucun lien avec elle.</p>
+    <p class="note" id="confid"><b>Ton bloc reste dans ton navigateur</b> (stockage local) et n'est envoyé nulle part. <b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'éditeur de Claude, et n'a aucun lien avec elle.</p>
     <div class="actions"><button class="btn" type="submit">Afficher mon wrap</button></div>
   </form>
 </dialog>
@@ -335,7 +336,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 <dialog class="creer confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
   <form class="creer-form" method="dialog">
     <h2 class="h3" id="confirme-titre">Supprimer les données ?</h2>
-    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur et la page reviendra à l'exemple. Rien n'a jamais quitté ton appareil, et tu pourras en recoller un quand tu veux.</p>
+    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur et la page reviendra à l'exemple. Tes chiffres n'ont jamais quitté ton appareil, et tu pourras en recoller un quand tu veux.</p>
     <div class="actions"><button class="btn outline" type="submit" value="non">Garder mon wrap</button><button class="btn danger" type="submit" value="oui">Supprimer</button></div>
   </form>
 </dialog>
@@ -345,7 +346,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
   <div class="wrap">
     <p>wrap claude 2026</p>
     <small id="pied"></small>
-    <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a>. Aucune donnée collectée. Aucun lien avec Anthropic, qui édite Claude. Glyphes, radar et flammes dessinés pour cette page.</small>
+    <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a>. Tes chiffres restent dans ton navigateur. Aucun lien avec Anthropic, qui édite Claude.</small>
   </div>
 </footer>
 <script src="app.js?v=6"></script>

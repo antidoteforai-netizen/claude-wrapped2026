@@ -633,12 +633,12 @@ body { letter-spacing: 0; }
 .h3 { letter-spacing: -.03em; }
 .lede, .engagement p, .note, .type p, .card .s { font-weight: 400; }
 /* l'accent : un mot par titre en Instrument Serif italique, couleur argile, un peu plus grand parce que la serif paraît plus petite à corps égal */
-.display em, .h2 em, .h3 em, .lede em, .card .t em, .mini-card .t em, .engagement .h3 em, .ccl em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; font-size: 1.06em; color: var(--clay); }
+.display em, .h2 em, .h3 em, .lede em, .card .t em, .mini-card .t em, .engagement .h3 em, .ccl em { font-family: var(--font-serif); font-style: normal; font-weight: 400; letter-spacing: -.015em; font-size: 1.06em; color: var(--clay); }
 .card.clay .t em, .card.lime .t em, .mini-card.clay .t em, .mini-card.lime .t em { color: var(--gray-950); }
 .card.dark .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.sky .t em, .titre .display em { color: var(--lime); }
 /* le titre de l'année devient une bande sombre, comme la bande des engagements : la page alterne papier et nuit, au rythme des tuiles des icônes */
 .titre { background: var(--gray-950); color: var(--gray-050); border-radius: var(--br-48); margin-inline: var(--margin); padding-block: var(--sp-96); background-image: radial-gradient(120% 90% at 100% 0%, rgba(255, 60, 52, .22) 0%, rgba(255, 60, 52, 0) 55%), radial-gradient(80% 60% at 0% 100%, rgba(245, 146, 62, .14) 0%, rgba(245, 146, 62, 0) 60%); }
-.titre .display { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; line-height: .95; max-width: 16ch; }
+.titre .display { font-family: var(--font-serif); font-style: normal; font-weight: 400; letter-spacing: -.02em; line-height: .95; max-width: 16ch; }
 .titre .lede { color: var(--gray-300); }
 .titre .fiche { background: var(--gray-050); color: var(--gray-950); } .titre .fiche dt { color: var(--gray-600); } .titre .fiche dd { color: var(--gray-950); }
 .titre .note, .titre .note summary, .titre .note div { color: var(--gray-400); }
@@ -701,7 +701,7 @@ body.perso .perso-only { display: inline-flex; }
 body { background: #000; color: var(--bone); }
 ::selection { background: var(--alarm); color: #000; }
 /* titrage : la condensée en capitales, interligne .82, les lettres se touchent ; l'accent n'est plus une serif mais le mot en rouge, l'annotation du système */
-.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: var(--font-display); font-weight: 400; font-style: normal; text-transform: uppercase; letter-spacing: .005em; }
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: var(--font-display); font-weight: 400; font-style: normal; text-transform: none; letter-spacing: .005em; }
 .display, .hero .display, body.vitrine .hero .display { font-size: clamp(5.5rem, 16vw, 13rem); line-height: .82; max-width: none; }
 .h2 { font-size: clamp(3.5rem, 8.5vw, 7rem); line-height: .86; max-width: 14ch; }
 .titre .display { font-size: clamp(4.5rem, 12vw, 10rem); line-height: .84; max-width: none; }
@@ -812,7 +812,7 @@ main > section + section::before { border-color: var(--border); }
 .ticker { overflow: hidden; background: var(--alarm); color: #000; border-block: 2px solid #000; margin-top: calc(-1 * var(--sp-96)); position: relative; z-index: 2; }
 .ticker-piste { display: flex; width: max-content; align-items: center; gap: 0; animation: defile 40s linear infinite; }
 .ticker:hover .ticker-piste { animation-play-state: paused; }
-.tk { font-family: var(--font-display); text-transform: uppercase; font-size: 1.75rem; line-height: 1; padding: 14px 20px; white-space: nowrap; }
+.tk { font-family: var(--font-display); text-transform: none; font-size: 1.75rem; line-height: 1; padding: 14px 20px; white-space: nowrap; }
 .tk-hz { display: grid; place-items: center; width: 44px; height: 44px; background: #000; flex: 0 0 auto; }
 .tk-hz svg { width: 26px; height: 26px; fill: none; stroke: var(--bone); stroke-width: 2.2; }
 @keyframes defile { to { transform: translateX(-50%); } }
@@ -1032,18 +1032,18 @@ main > section { background-color: transparent; }
 body { color: var(--foret); }
 ::selection { background: var(--acide); color: var(--foret); }
 /* titrage : condensé en capitales, comme Phudu chez Chande (Bebas Neue, déjà là), interligne .86 ; l'accent est vert forêt sur papier, acide sur fond sombre */
-.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: "Bebas Neue", var(--font-sans); font-weight: 400; text-transform: uppercase; letter-spacing: .005em; }
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: "Bebas Neue", var(--font-sans); font-weight: 400; text-transform: none; letter-spacing: .005em; }
 .display, .hero .display, body.vitrine .hero .display { font-size: clamp(5rem, 14vw, 12rem); line-height: .86; }
 .h2 { font-size: clamp(3.25rem, 8vw, 6.5rem); line-height: .88; max-width: 14ch; }
 .titre .display { font-size: clamp(4rem, 11vw, 9rem); line-height: .88; }
 .display em, .h2 em, .card .t em { color: var(--vert-f); }
 .hero .display em { color: var(--acide); }
 /* étiquettes en monospace, entre crochets, en capitales */
-.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; font-weight: 500; }
-.pill { background: transparent; color: inherit; border-radius: 0; padding: 0; } .pill::before { content: "[ "; } .pill::after { content: " ]"; }
+.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou { font-family: var(--font-mono); text-transform: none; letter-spacing: .04em; font-size: .75rem; font-weight: 500; }
+.pill { background: transparent; color: inherit; border-radius: 0; padding: 0; } .pill::before { content: none; } .pill::after { content: none; }
 .type.on .pill, .type.locked .pill { background: transparent; color: inherit; }
-.export .k::before, .note summary::before { content: "[ "; } .export .k::after { content: " ]"; }
-.note summary { display: inline-flex; gap: 0; } .note summary::after { content: " ]"; }
+.export .k::before, .note summary::before { content: none; } .export .k::after { content: none; }
+.note summary { display: inline-flex; gap: 0; } .note summary::after { content: none; }
 /* surfaces : filets pointillés, pas d'aplats pastel ; rayons courts, comme une grille imprimée */
 .geste-bloc, .chemin, .type, .type.on, .type.locked, .import, .rcard, .step, .cat, .ccl, .kit-form, .kit-ok { background-color: transparent; border: 1px dashed var(--border-strong); border-radius: 12px; box-shadow: none; }
 .type.locked { border: 1px solid var(--vert-f); }
@@ -1063,7 +1063,7 @@ main > section + section { border-top: 1px dashed var(--border-strong); margin-t
 .card.dark .t em, .card.sky .t em, .card.clay .t em { color: var(--acide); } .card.lime .t em { color: var(--vert-f); }
 .sw-btn.dark .case { background: var(--foret); } .sw-btn.clay .case, .sw-btn.sky .case { background: var(--vert-f); } .sw-btn.lime .case { background: var(--acide); }
 /* boutons : pilule acide à texte forêt, contour forêt ; libellé en monospace capitales */
-.btn, .copier-prompt, .formats button { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; font-size: .8125rem; font-weight: 600; }
+.btn, .copier-prompt, .formats button { font-family: var(--font-mono); text-transform: none; letter-spacing: .04em; font-size: .8125rem; font-weight: 600; }
 .btn, .copier-prompt { background: var(--acide); color: var(--foret); }
 .btn.outline { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 .btn.outline:hover { background: var(--foret); color: var(--papier); }
@@ -1080,10 +1080,10 @@ main > section + section { border-top: 1px dashed var(--border-strong); margin-t
 .geste-bloc:hover .bloc-img { transform: rotate(0) scale(1.02); transition-duration: .5s; }
 /* badge circulaire qui tourne lentement dans le hero, comme les anneaux-tampons de Chande */
 .badge-rond { position: absolute; right: clamp(16px, 4vw, 64px); bottom: clamp(16px, 5vh, 56px); width: clamp(120px, 14vw, 190px); height: auto; z-index: 2; animation: tourne 24s linear infinite; }
-.badge-rond .fond { fill: var(--acide); } .badge-rond .coeur { fill: var(--foret); } .badge-rond .txt { font: 600 17px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; fill: var(--foret); }
+.badge-rond .fond { fill: var(--acide); } .badge-rond .coeur { fill: var(--foret); } .badge-rond .txt { font: 600 17px/1 var(--font-mono); text-transform: none; letter-spacing: .12em; fill: var(--foret); }
 .hero::before { background: linear-gradient(180deg, rgba(10, 31, 16, .3) 0%, rgba(10, 31, 16, 0) 40%, rgba(10, 31, 16, .4) 100%); }
 .ticker { background: var(--acide); color: var(--foret); border-block: 1px dashed var(--foret); }
-.tk { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: .875rem; font-weight: 600; } .tk::after { content: "[ · ]"; margin-left: 24px; }
+.tk { font-family: var(--font-mono); text-transform: none; letter-spacing: .06em; font-size: .875rem; font-weight: 600; } .tk::after { content: none; margin-left: 24px; }
 .hz { background: var(--vert-f); border-radius: 4px; } .faq-liste summary::before { background: var(--vert-f); border-radius: 2px; }
 .kit-form input[type="text"], .kit-form input[type="email"], .etapes textarea { border: 1px solid var(--foret); border-radius: 6px; background: #fff; }
 .kit-consent input { accent-color: var(--vert-f); }
@@ -1142,7 +1142,7 @@ main { overflow-x: clip; }
   --gray-600: var(--grey); --gray-950: var(--ink); --font-display: "Phudu", sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace;
 }
 body { font-family: var(--font-mono); font-weight: 500; color: var(--ink); background-image: url("img/grain.png"); background-size: 256px 256px; }
-.display, .h2, .h3, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .step h3, .rcard b, .type .n, .type h3, .tile b, .foot p, .cat h3, .titre .display, .kit-ok .h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-style: normal; }
+.display, .h2, .h3, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .step h3, .rcard b, .type .n, .type h3, .tile b, .foot p, .cat h3, .titre .display, .kit-ok .h3 { font-family: var(--font-display); font-weight: 700; text-transform: none; font-style: normal; }
 .display, .hero .display, body.vitrine .hero .display, .h2, .titre .display { font-size: clamp(3rem, 5.56vw, 5rem); line-height: .8; letter-spacing: -.04em; max-width: none; }
 .h3 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: .78; letter-spacing: -.02em; color: var(--grey); }
 .type h3 { font-size: 1.5rem; line-height: .9; letter-spacing: -.02em; color: var(--ink); }
@@ -1150,19 +1150,19 @@ body { font-family: var(--font-mono); font-weight: 500; color: var(--ink); backg
 .card .t, .mini-card .t { letter-spacing: -.03em; line-height: .9; }
 .display em, .h2 em, .h3 em, .card .t em { color: var(--green); font-style: normal; }
 /* étiquettes et textes courts : Geist Mono 500, capitales, approche −0,02 em */
-.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou, .rcard span, .stat span, .lede, .note, .geste-bloc p, .chemin p, .kit-liste li, .engagement p, .card .s, .card footer, .card header, .brand { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; }
+.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou, .rcard span, .stat span, .lede, .note, .geste-bloc p, .chemin p, .kit-liste li, .engagement p, .card .s, .card footer, .card header, .brand { font-family: var(--font-mono); font-weight: 500; text-transform: none; letter-spacing: -.02em; }
 .lede, .engagement p, .geste-bloc p, .chemin p, .kit-liste li { font-size: .8125rem; line-height: 1.4; max-width: 46ch; }
 .note, .type p, .rcard span, .stat span, .step .r, .mode, .ou, .k, .export .k, .note summary, .pill, .tk { font-size: .75rem; line-height: 1.3; }
 .note, .type p, .rcard span, .stat span, .step .r, .ou { color: var(--grey); }
 /* textes longs (réponses de la FAQ, boîte, formulaire) : même fonte, en minuscules, pour rester lisibles */
 .faq-liste details p, .etapes li, .kit-consent, .import p, .confirme p, .manques .note { font-family: var(--font-mono); font-size: .875rem; line-height: 1.55; text-transform: none; letter-spacing: -.01em; }
-.faq-liste summary { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1.375rem; letter-spacing: -.02em; }
+.faq-liste summary { font-family: var(--font-display); font-weight: 700; text-transform: none; font-size: 1.375rem; letter-spacing: -.02em; }
 /* marque : le signe de Wildcard (six pilules autour d'un centre ouvert) suivi du nom en Phudu 600 */
 .brand { font-family: var(--font-display); font-weight: 600; font-size: .9375rem; line-height: .9; text-decoration: none; color: var(--ink); }
 .brand svg { width: 22px; height: 22px; color: var(--ink); transition: transform .5s var(--ease-out-quart); }
 .brand:hover svg { transform: rotate(60deg); }
 /* boutons : pilule, Geist Mono capitales ; acide plein pour l'action, contour encre pour le reste */
-.btn, .copier-prompt, .formats button { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; font-size: .75rem; }
+.btn, .copier-prompt, .formats button { font-family: var(--font-mono); font-weight: 500; text-transform: none; letter-spacing: -.02em; font-size: .75rem; }
 .btn, .copier-prompt { background: var(--lime); color: var(--ink); box-shadow: none; }
 .btn.outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn.outline:hover { background: var(--ink); color: var(--cream); }
@@ -1243,7 +1243,7 @@ main > section#cartes { background-color: var(--panel); }
 @keyframes pixel { to { translate: 0 -10px; } }
 @media (prefers-reduced-motion: reduce) { .pixels i { animation: none; } }
 /* pastille du curseur sur le slider (helloakriti.com) */
-.curseur { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; padding: 10px 16px 9px; border-radius: 999px; background: var(--lime); color: var(--ink); font: 500 .75rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: -.02em; white-space: nowrap; opacity: 0; scale: .6; transition: opacity .2s ease, scale .35s var(--ease-out-quart); }
+.curseur { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; padding: 10px 16px 9px; border-radius: 999px; background: var(--lime); color: var(--ink); font: 500 .75rem/1 var(--font-mono); text-transform: none; letter-spacing: -.02em; white-space: nowrap; opacity: 0; scale: .6; transition: opacity .2s ease, scale .35s var(--ease-out-quart); }
 .curseur.on { opacity: 1; scale: 1; }
 body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
 /* images des gestes et du kit : de vraies captures du produit sur le grain, posées à plat comme chez Akriti, avec un léger zoom au survol du bloc */
@@ -1269,8 +1269,8 @@ main > section#connexions, main > section#creer-mon-wrap { background-color: var
 .comment { background-image: radial-gradient(rgba(15, 21, 19, .18) 1px, transparent 1.2px); background-size: 18px 18px; }
 /* le manifeste (Noth) : une phrase en grand dont les mots se remplissent au défilement (butter), puis un cadre qui s'ouvre jusqu'au plein écran */
 .manifeste { padding-block: var(--sp-128) 0; }
-.manifeste .k { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: -.02em; color: var(--grey); margin-bottom: var(--sp-24); }
-.manifeste-txt { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: .9; letter-spacing: -.035em; max-width: 20ch; color: var(--ink); }
+.manifeste .k { font-family: var(--font-mono); font-size: .75rem; text-transform: none; letter-spacing: -.02em; color: var(--grey); margin-bottom: var(--sp-24); }
+.manifeste-txt { font-family: var(--font-display); font-weight: 700; text-transform: none; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: .9; letter-spacing: -.035em; max-width: 20ch; color: var(--ink); }
 .vitrine-cadre { margin: var(--sp-96) 0 0; overflow: hidden; }
 .vitrine-cadre img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 /* mots qui se remplissent : pâles d'abord, pleins quand le paragraphe traverse l'écran */
@@ -1337,3 +1337,30 @@ main > section#cartes { background-color: var(--marine); }
 .creer-section .h2 em, .connexions .h2 em { background: var(--marine) !important; color: var(--beurre) !important; }
 /* pervenche éclairci d un cran, même teinte : marine dessus mesuré 4,38:1, il faut 4,5 */
 :root { --pervenche: #8088F8; --bleu: #8088F8; }
+
+/* boutons cohérents (2026-12-05) : un rôle, un style. Plein acide et encre pour agir, contour de la couleur du texte pour le reste ; même fonte, même forme, 44 px de haut au moins, texte à 13:1 sur l'acide */
+.btn, .copier-prompt { font-family: var(--font-texte); font-weight: 700; font-size: .9375rem; letter-spacing: 0; border-radius: 999px; min-height: 44px; padding: 12px 22px; box-shadow: none; }
+.btn:not(.outline):not(.danger), .kit-form .btn, .chemin .btn:not(.outline), .faq .btn:not(.outline), .engagement .btn:not(.outline), .rythme .btn:not(.outline) { background: var(--lime); color: var(--ink); }
+.btn.outline, .copier-prompt { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn.outline:hover, .copier-prompt:hover { background: var(--ink); color: var(--cream); box-shadow: none; }
+.copier-prompt .pts { display: none; }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: 1.125rem; padding: 20px 44px; min-height: 64px; }
+
+/* Boutons, dernier réglage (2026-12-05) : même graisse partout et 44 px au doigt, y compris les petits boutons « Cadrer » et ceux de la barre sur mobile. */
+.btn.sm-ghost { font-weight: 700; }
+.btn.sm, .chips li .btn.sm { min-height: 44px; }
+@media (max-width: 560px) { .nav .btn { min-height: 44px; } }
+
+/* Téléchargement contre un e-mail (2026-12-05) : le formulaire prend la place du bouton « Enregistrer » sous les cartes, champ et bouton sur une ligne, consentement dessous. */
+.dl-form { margin-top: var(--sp-16); max-width: 40rem; padding: var(--sp-24); }
+.dl-ligne { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
+.dl-ligne input { flex: 1 1 16rem; }
+.dl-form .btn { min-height: 48px; }
+.dl-form + .actions { margin-top: var(--sp-16); }
+/* Un élément marqué hidden reste caché même quand une classe lui donne un display (les .btn et les formulaires en flex ou en grille l'écrasaient). */
+[hidden] { display: none !important; }
+/* Le formulaire de téléchargement vit sur le marine des cartes : texte crème, aligné sur les pastilles de format, sans cadre. */
+.dl-form { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--cream); }
+.dl-form label, .dl-form .kit-consent, .dl-form .kit-consent a { color: var(--cream); }
+.dl-form .erreur { color: var(--rose); }
+.kit-consent a { text-decoration: underline; text-underline-offset: 2px; }
