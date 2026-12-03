@@ -693,6 +693,13 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   if (tick) { const r = document.createElement("div"); r.className = "ronds"; r.setAttribute("aria-hidden", "true"); r.innerHTML = `<div class="ronds-piste">${"<i></i>".repeat(28)}</div>`; tick.insertAdjacentElement("afterend", r); }
   const prof = $("#profil");
   if (prof && !reduce) { const f = document.createElement("img"); f.className = "flotte"; f.src = "img/geste-1.jpg"; f.alt = ""; f.width = 180; f.height = 180; f.loading = "lazy"; f.dataset.speed = "-.18"; prof.appendChild(f); }
+  /* pastille qui suit le curseur sur le slider (helloakriti.com) : elle dit le geste possible, « glisser », et rattrape la souris avec un léger retard ; seulement au pointeur fin et sans mouvement réduit, le curseur natif revient partout ailleurs */
+  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const cur = document.createElement("div"); cur.className = "curseur"; cur.setAttribute("aria-hidden", "true"); cur.textContent = "glisser ↔"; document.body.appendChild(cur);
+    let x = 0, y = 0, tx = 0, ty = 0, rafC = 0;
+    const suit = () => { x += (tx - x) * 0.2; y += (ty - y) * 0.2; cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`; rafC = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(suit) : 0; };
+    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; const dedans = !!(e.target.closest && e.target.closest("#slider")); if (dedans && !cur.classList.contains("on")) { x = tx; y = ty; } cur.classList.toggle("on", dedans); document.body.classList.toggle("curseur-on", dedans); if (!rafC) rafC = requestAnimationFrame(suit); }, { passive: true });
+  }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);

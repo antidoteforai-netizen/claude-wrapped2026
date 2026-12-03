@@ -1242,3 +1242,11 @@ main > section#cartes { background-color: var(--panel); }
 .pixels i:nth-child(3n) { width: 10px; height: 10px; animation-duration: 8s; } .pixels i:nth-child(4n) { animation-delay: -3s; }
 @keyframes pixel { to { translate: 0 -10px; } }
 @media (prefers-reduced-motion: reduce) { .pixels i { animation: none; } }
+/* pastille du curseur sur le slider (helloakriti.com) */
+.curseur { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; padding: 10px 16px 9px; border-radius: 999px; background: var(--lime); color: var(--ink); font: 500 .75rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: -.02em; white-space: nowrap; opacity: 0; scale: .6; transition: opacity .2s ease, scale .35s var(--ease-out-quart); }
+.curseur.on { opacity: 1; scale: 1; }
+body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
+/* images des gestes et du kit : de vraies captures du produit sur le grain, posées à plat comme chez Akriti, avec un léger zoom au survol du bloc */
+.bloc-img, .reveal.in .bloc-img, .in .bloc-img, .reveal.in .geste-bloc:nth-child(2) .bloc-img, .reveal.in .geste-bloc:nth-child(3) .bloc-img { border: 0; border-radius: 14px; box-shadow: none; transform: none; }
+.geste-bloc:hover .bloc-img { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) { .geste-bloc:hover .bloc-img { transform: none; } }
