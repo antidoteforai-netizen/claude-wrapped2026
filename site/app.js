@@ -323,16 +323,16 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
   const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
   const defs = [
-    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">prêt·e à voir ton année ?</p></div>${shape("star")}` }),
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">prêt·e à voir ton année ?</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "où ça a commencé", cls: "dark", body: `<div class="body"><p class="t">Tout a commencé le ${esc(PP.date.split(",")[0])}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}</div>${shape("disc")}` }),
     () => (besoin(MO && MO.top && MO.top.length, "modèles"), { cat: "ton modèle", cls: "lime", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p><p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p></div>${shape("ring")}` }),
     () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">Toi, ${fr(EC.mots_toi || 0)}.${EC.mots_claude >= 80000 ? ` De quoi remplir ${fr(Math.round(EC.mots_claude / 80000))} roman${Math.round(EC.mots_claude / 80000) > 1 ? "s" : ""} de 80 000 mots.` : ""}${EC.lignes ? ` Et ${fr(EC.lignes)} lignes de code.` : ""}</p></div>${shape("disc")}` }),
-    () => (besoin(RC && RC.questions != null, "reçus"), { cat: "tes reçus", cls: "dark", body: `<div class="body"><p class="t">${RC.merci ? `Tu as dit merci <b>${fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p><p class="s">${[RC.questions ? `${fr(RC.questions)} questions posées` : "", RC.stp ? `${fr(RC.stp)} « s'il te plaît »` : "", RC.raison ? `${fr(RC.raison)} fois, Claude t'a donné raison` : "", RC.interruptions ? `${fr(RC.interruptions)} fois, tu l'as coupé` : ""].filter(Boolean).join(". ")}.</p></div>${shape("star")}` }),
+    () => (besoin(RC && RC.questions != null, "reçus"), { cat: "tes reçus", cls: "dark", body: `<div class="body"><p class="t">${RC.merci ? `Tu as dit merci <b>${fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p><p class="s">${[RC.questions ? `${fr(RC.questions)} questions posées` : "", RC.stp ? `${fr(RC.stp)} « s'il te plaît »` : "", RC.raison ? `${fr(RC.raison)} fois, Claude t'a donné raison` : "", RC.interruptions ? `${fr(RC.interruptions)} fois, tu l'as coupé` : ""].filter(Boolean).join(". ")}.</p></div>${shape("disc")}` }),
     () => (besoin(K && K.jours_actifs && K.n, "calendrier"), { cat: "présence", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${calendrier()}${K.serie_max ? `<p class="s">${K.serie_max} d'affilée, record.</p>` : ""}</div>` }),
-    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("star")}` }),
-    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "lime", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("star")}` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("ring")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "lime", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("disc")}` }),
     () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} a tout pris.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${bars(P.top5.map((x, i) => [x.nom.split("-")[0].slice(0, 8), x.tokens_milliards != null ? x.tokens_milliards : (x.heures || 0), i === 0]), "five")}</div>` }),
     () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${esc(R.jour_pic.date)}, tout donné.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, 1)} h</b><span>mesurées</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}${R.jour_record_tokens ? `<div class="box light"><b>${esc(R.jour_record_tokens.date)}</b><span>record tokens</span></div>${R.jour_record_tokens.dollars ? `<div class="box dark"><b>${fr(R.jour_record_tokens.dollars)} $</b><span>ce jour-là</span></div>` : ""}` : ""}</div></div>` }),
     () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} à ${esc(R.heure_pic.heure.replace(" ", ""))}, personne ne t'arrête.</p>${bars(hph, "hours")}</div>` }),
@@ -841,6 +841,17 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     nav.style.setProperty("--nav-bg", val); nav.classList.toggle("sombre", lum(...rgb) < 0.184);
   };
   addEventListener("scroll", () => { if (!rafN) rafN = requestAnimationFrame(teinte); }, { passive: true }); addEventListener("resize", teinte); teinte();
+  /* un seul bouton plein par écran : celui du bandeau attend que celui du hero soit passé sous lui ; on compare au défilement, parce que le hero reste collé
+     sous les sections qui le recouvrent et qu'un IntersectionObserver le croirait toujours visible */
+  const ctaHero = document.querySelector(".hero .row .btn.vitrine-only");
+  if (ctaHero && ctaHero.offsetParent) {
+    let seuil = 0; const mesure = () => { const m = document.querySelector("main"); m.classList.add("sans-pile"); seuil = ctaHero.getBoundingClientRect().bottom + scrollY - nav.offsetHeight; m.classList.remove("sans-pile"); bascule(); };
+    /* il s'efface aussi quand un autre bouton plein est vraiment visible (pas seulement présent sous une section qui le recouvre) */
+    const pleins = [...document.querySelectorAll("main .btn:not(.outline)")];
+    const autrePlein = () => pleins.some((b) => { if (!b.offsetParent) return false; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < nav.offsetHeight || y > innerHeight) return false; const t = document.elementFromPoint(x, y); return !!t && (t === b || b.contains(t)); });
+    let rafB = 0; const bascule = () => { rafB = 0; nav.classList.toggle("cta-cache", scrollY < seuil || autrePlein()); };
+    addEventListener("scroll", () => { if (!rafB) rafB = requestAnimationFrame(bascule); }, { passive: true }); addEventListener("resize", mesure); mesure();
+  }
   /* les carrés du hero sont placés en pourcentages : sur un écran étroit, certains tombaient sur le titre, un bouton ou la ligne du bas ; on cache ceux qui touchent un texte, page en haut */
   const carres = [...document.querySelectorAll(".hero .pixels i")];
   const degage = () => {
@@ -849,6 +860,20 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     carres.forEach((c) => { c.style.visibility = ""; const r = c.getBoundingClientRect(); if (zones.some((z) => r.right > z.left - 10 && r.left < z.right + 10 && r.bottom > z.top - 10 && r.top < z.bottom + 10)) c.style.visibility = "hidden"; });
   };
   if (carres.length) { degage(); addEventListener("resize", degage); document.fonts && document.fonts.ready.then(degage); }
+  /* « Recommencer l'expérience » (demande d'Opaline, 2026-12-03) : tout ce qui s'est révélé au défilement repart de zéro (titres, pastilles, chiffres qui comptent,
+     mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le wrap gardé reste là */
+  const rejouer = $("#rejouer");
+  if (rejouer) rejouer.addEventListener("click", () => {
+    document.querySelectorAll(".reveal.in").forEach((el) => el.classList.remove("in"));
+    document.querySelectorAll(".remplit .wf.on").forEach((w) => w.classList.remove("on"));
+    const h1 = $("#h1"); if (h1 && !reduce) h1.classList.remove("in");
+    history.replaceState(null, "", location.pathname + location.search);
+    scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (h1) { h1.classList.add("in"); if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+      observe();
+    }));
+  });
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
