@@ -1090,3 +1090,6 @@ main > section + section { border-top: 1px dashed var(--border-strong); margin-t
 @media (prefers-reduced-motion: reduce) { .badge-rond { animation: none; } .bloc-img, .geste-bloc:hover .bloc-img { transform: none; } }
 /* sur les bandes vert forêt, notes et résumés passent en papier (mesuré 2,7:1 en encre) */
 .titre .note, .titre .note *, .titre .note summary, .mois .note, .mois .note *, .mois .note summary, .creer-section .note, .creer-section .note * { color: var(--papier); }
+/* badge : texte raccourci pour tenir sur l'anneau ; résumés sans crochets, le bouton « + » tient lieu de marque */
+.badge-rond .txt { font-size: 15px; letter-spacing: .14em; }
+.note summary::after { content: ""; }
