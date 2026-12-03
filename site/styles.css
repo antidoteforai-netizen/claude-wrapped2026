@@ -1,16 +1,19 @@
 /* Tokens mesurés sur claude.com/fr (variables CSS de la page, 2026-12-02) */
 @font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Titrage : Clash Display (Fontshare, licence libre), la géométrique grasse la plus proche du « Youth » de Brand Appart, qui est une fonte commerciale */
+@font-face { font-family: "Clash Display"; src: url("fonts/clash-display-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   /* Couleurs : la charte de superside.com (variables lues dans ses feuilles de style le 2026-12-03), posées sur les noms que la page utilise.
      Espacements, rayons, durées et graisses restent ceux de Wildcard (design-system-wildcard/prototype/tokens.css). */
-  --gray-050: #FAFAFA; --gray-100: #F4F4F9; --gray-150: #E5EAFF; --gray-200: #D4D5D7; --gray-300: #D4D5D7;
-  --gray-400: #B7B9BC; --gray-500: #B7B9BC; --gray-600: #646464; --gray-700: #1B1B55; --gray-950: #0B1926;
-  --clay: #4F4FC8; --clay-hover: #3535AA; --clay-dark: #3535AA;
-  --orange: #FF635F; --lime: #5CFF85; --green: #5CFF85; --green-400: #5CFF85; --night: #0B1926; --night-900: #0F2133;
-  --sky: #4F4FC8; --cactus: #E5EAFF; --heather: #D4D5D7; --plum: #0F2133; --mineral: #1B1B55; --peach: #FFB7AB;
-  --font-serif: "Geist", ui-sans-serif, system-ui, sans-serif; --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Charte Brand Appart (brandappart.com, couleurs lues dans ses feuilles de style le 2026-12-03) : crème, encre chaude, rouge-orangé, orange, indigo */
+  --gray-050: #FBF9EF; --gray-100: #F2F0E7; --gray-150: #EBE9DF; --gray-200: #E0DCD0; --gray-300: #D6D1C4;
+  --gray-400: #B5ADA3; --gray-500: #8E827C; --gray-600: #6B625C; --gray-700: #241F1D; --gray-950: #171412;
+  --clay: #FF3C34; --clay-hover: #D92A23; --clay-dark: #C4231C;
+  --orange: #FF3C34; --lime: #F5923E; --green: #F5923E; --green-400: #F5923E; --night: #0B0A0A; --night-900: #241F1D;
+  --sky: #3D2FA9; --cactus: #F2F0E7; --heather: #D6D1C4; --plum: #241F1D; --mineral: #241F1D; --peach: #EEE1D7;
+  --font-display: "Clash Display", "Geist", ui-sans-serif, system-ui, sans-serif; --font-serif: "Geist", ui-sans-serif, system-ui, sans-serif; --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px; --sp-48: 48px; --sp-64: 64px; --sp-96: 100px; --sp-128: 128px;
   --br-8: 8px; --br-12: 12px; --br-16: 16px; --br-24: 24px; --br-48: 32px;
   --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.05); --shadow-md: 0 4px 20px rgba(10, 10, 10, 0.05); --shadow-lg: 0 4px 16px rgba(10, 10, 10, 0.1);
@@ -253,8 +256,11 @@ code { font: 400 .9em var(--font-mono); background: var(--gray-150); padding: .1
 .card header { display: flex; justify-content: space-between; align-items: center; font: var(--w-500) .8125rem var(--font-sans); letter-spacing: 0; opacity: .8; }
 .card header svg { width: 1.1rem; height: 1.1rem; }
 .card .body { display: grid; align-content: center; gap: var(--sp-12); }
-/* aucun mot long (une adresse, un nom de profil) n'a le droit d'élargir la carte : il se coupe */
-.card > *, .card .body > *, .card .mini > div, .mini-card > *, .mini-card .body > * { min-width: 0; overflow-wrap: anywhere; }
+/* aucun mot long (une adresse, un nom de profil) n'a le droit d'élargir la carte ; un mot ne se coupe qu'en dernier recours */
+.card > *, .card .body > *, .card .mini > div, .mini-card > *, .mini-card .body > * { min-width: 0; overflow-wrap: break-word; }
+/* typographie lisible : titres équilibrés, paragraphes sans veuve, jamais de césure automatique */
+h1, h2, h3, .display, .h2, .h3, .card .t { text-wrap: balance; hyphens: manual; }
+p, li, dd { text-wrap: pretty; hyphens: manual; }
 .card .k { font: 400 .8125rem var(--font-sans); opacity: .8; }
 .card .num { font-family: var(--font-sans); font-weight: 400; letter-spacing: -.04em; line-height: .9; font-size: clamp(4.5rem, 16vw, 7rem); }
 .card .num small { font-size: .3em; letter-spacing: -.01em; margin-left: .06em; }
@@ -368,6 +374,11 @@ body.perso .mode.perso { display: block; }
 .engagement p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.4; color: var(--gray-400); max-width: 34ch; }
 .engagement b { color: var(--lime); font-weight: var(--w-500); }
 @media (max-width: 760px) { .engagement-grid { grid-template-columns: 1fr; } }
+
+/* le titrage et les grands chiffres passent en Clash Display, graisse 700, comme les titres massifs de Brand Appart ; le texte courant reste en Geist */
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; }
+.display, .big { letter-spacing: -.03em; }
+.type .n small, .step .u { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
 
 /* révélations */
 .reveal { opacity: 0; transform: translateY(2rem); transition: opacity var(--d-900) var(--ease-out-quart), transform var(--d-900) var(--ease-out-quart); transition-delay: var(--d, 0s); }

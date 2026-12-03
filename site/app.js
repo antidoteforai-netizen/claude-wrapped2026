@@ -6,7 +6,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 /* Illustrations SVG dessinées ici : trait de 2,4, orange pour l'accent */
-const ink = "#0B1926", clay = "#4F4FC8";
+const ink = "#171412", clay = "#FF3C34";
 const S = (body, stroke = ink) => `<svg viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const LOGOS = {
   batisseur: S(`<path d="M10 54V10h8v36h36v8z"/><path d="M18 20h6M18 28h8M18 36h6"/><circle cx="46" cy="22" r="7" fill="${clay}"/>`),
@@ -130,7 +130,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année avec claude,<br>en treize cartes"; $("#periode").textContent = "Tes heures, tes projets, ton profil, ton rythme : une page à toi, et des cartes à partager. Gratuit, sans compte, sans code."; $("#cartes-titre").textContent = "ce que tu obtiens"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année avec claude,<br>en treize cartes"; $("#periode").textContent = "Combien d'heures, sur quoi, à quel rythme, avec quel profil : ta page, et des cartes à montrer. Gratuit, sans compte."; $("#cartes-titre").textContent = "ce que tu obtiens"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
   else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -204,7 +204,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   });
 
   /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé */
-  const tint = ["#5CFF85", "#9595DE", "#D4D5D7", "#FFB7AB", "#C0E2FF", "#F4F4F9"];
+  const tint = ["#FF3C34", "#F5923E", "#D6D1C4", "#EEE1D7", "#3D2FA9", "#F2F0E7"];
   essaie("aboutis", () => {
   A = D.aboutis;
   if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
@@ -414,7 +414,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Geist", "fonts/geist.woff2", "100 900"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900"]];
+    const polices = [["Geist", "fonts/geist.woff2", "100 900"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900"], ["Clash Display", "fonts/clash-display-700.woff2", "700"]];
     const faces = await Promise.all(polices.map(async ([f, u, w]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w}}`));
     const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
