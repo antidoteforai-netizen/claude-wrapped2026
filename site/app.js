@@ -145,7 +145,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").textContent = "Tes heures, tes projets, ton rythme, en treize cartes à partager. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ce que tu <em>obtiens</em>"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").textContent = "Tes heures, tes projets, ton rythme : treize cartes pour revoir ton année. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
   else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -189,7 +189,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   essaie("projets", () => {
   if (!P.top5 || !P.top5.length) throw new Error("pas de projets");
   /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
-  if (P.top5[0].role === "ta conversation") $("#projets h2").innerHTML = `tes conversations les plus <em>longues</em>`;
+  if (P.top5[0].role === "ta conversation") $("#projets h2").innerHTML = `tes conversations <em>marathon</em>`;
   /* le poids d'un projet : des tokens quand ils sont mesurés, sinon des heures déclarées */
   const poids = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures != null ? x.heures : 0);
   const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
@@ -217,7 +217,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     <div class="step reveal" style="--d:${i * 0.12}s"><h3>${esc(m.mois.toLowerCase())}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
     <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
-  $("#mois h2").innerHTML = `<em>${esc(M[0].mois.split(" ")[0].toLowerCase())}</em> a gagné, ${esc(M[1].mois.split(" ")[0].toLowerCase())} l'a suivi`;
+  $("#mois h2").innerHTML = `<em>${esc(M[0].mois.split(" ")[0].toLowerCase())}</em>, ton mois record, ${esc(M[1].mois.split(" ")[0].toLowerCase())} juste derrière`;
   $("#note-mois").innerHTML = `<b>Classement par tokens.</b> ${esc(txt(D.mois.limite))}`;
   });
 
@@ -226,7 +226,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   essaie("aboutis", () => {
   A = D.aboutis;
   if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
-  $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} <em>publiés</em> sur ${esc(A.total)} projets`;
+  $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} projets <em>publiés</em>, sur ${esc(A.total)} ouverts`;
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
       ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
@@ -257,7 +257,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* rythme */
   essaie("rythme", () => {
   if (!R.jour_semaine) throw new Error("pas de rythme");
-  $("#rythme h2").innerHTML = `tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
+  $("#rythme h2").innerHTML = `ton créneau : le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--d:${i * 0.08}s"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   $("#note-rythme").innerHTML = `<b>Limite.</b> ${esc(txt(R.limite))}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
@@ -518,7 +518,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* bandeau défilant : les promesses de la page en boucle, glyphes entre les mots, à l'arrêt au survol et sous mouvement réduit */
   const piste = $("#ticker");
   if (piste) {
-    const mots = ["aucune donnée collectée", "mesuré, pas inventé", "sans lien avec anthropic", "treize cartes à partager", "tout reste dans ton navigateur", "code ouvert"];
+    const mots = ["ton année, en chiffres", "treize cartes à partager", "compté, pas inventé", "aucune donnée collectée", "sans lien avec anthropic", "code ouvert"];
     const item = mots.map((m, i) => `<span class="tk">${esc(m)}</span><span class="tk-hz"><svg viewBox="0 0 28 28">${["<path d='M14 6l9 16H5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/>", "<path d='M14 6v16M6 14h16'/>"][i % 3]}</svg></span>`).join("");
     piste.innerHTML = item + item;
   }
