@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%230F1513'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -33,7 +33,6 @@
     <a class="story" id="story" href="#cartes" aria-label="Voir les cartes"></a>
     <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#68F12B"></i><i data-speed="-.12" style="left:26%;top:9%;background:#245535"></i><i data-speed=".22" style="left:84%;top:14%;background:#E6B22E"></i><i data-speed="-.16" style="left:93%;top:38%;background:#0F1513"></i><i data-speed=".1" style="left:14%;top:71%;background:#E6B22E"></i><i data-speed="-.2" style="left:38%;top:84%;background:#68F12B"></i><i data-speed=".14" style="left:72%;top:78%;background:#245535"></i><i data-speed=".08" style="left:61%;top:18%;background:#0F1513"></i><i data-speed="-.1" style="left:48%;top:62%;background:#E9E2C8"></i></div>
     <img class="hero-img" src="img/noise-hero.jpg" alt="" width="1600" height="1000" fetchpriority="high">
-        <div class="fan hide-sm" id="fan" aria-hidden="true"></div>
     <div class="wrap">
       <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
       <div class="row">
@@ -79,7 +78,7 @@
   <section id="heures">
     <div class="wrap">
       <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
-      <p class="lede reveal" style="margin-top:2rem;--d:.1s">avec Claude, sessions parallèles fusionnées et pauses de plus de dix minutes coupées.</p>
+      <p class="lede reveal" style="margin-top:2rem">avec Claude, sessions parallèles fusionnées et pauses de plus de dix minutes coupées.</p>
       <div class="stats reveal" id="stats-heures"></div>
       <p class="note reveal" id="note-heures"></p>
     </div>
@@ -166,9 +165,9 @@
       <h2 class="h2 reveal">et l'an <em>prochain</em> ?</h2>
       <div class="ccl-grid">
         <div class="ccl reveal"><h3 class="h3">à mettre en place</h3><ol class="steps" id="ccl-place"></ol></div>
-        <div class="ccl reveal" style="--d:.08s"><h3 class="h3">objectifs déjà fixés</h3><ul class="objs" id="ccl-fixes"></ul></div>
-        <div class="ccl reveal" style="--d:.16s"><h3 class="h3">objectifs à définir</h3><p class="lede" id="ccl-note"></p><ul class="chips" id="ccl-definir"></ul></div>
-        <div class="ccl reveal" style="--d:.24s"><h3 class="h3">recommandations</h3><ol class="steps" id="ccl-reco"></ol></div>
+        <div class="ccl reveal"><h3 class="h3">objectifs déjà fixés</h3><ul class="objs" id="ccl-fixes"></ul></div>
+        <div class="ccl reveal"><h3 class="h3">objectifs à définir</h3><p class="lede" id="ccl-note"></p><ul class="chips" id="ccl-definir"></ul></div>
+        <div class="ccl reveal"><h3 class="h3">recommandations</h3><ol class="steps" id="ccl-reco"></ol></div>
       </div>
       <p class="note reveal" id="note-ccl"></p>
     </div>
@@ -438,6 +437,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </div>
   </div>
 </footer>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>

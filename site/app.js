@@ -5,7 +5,7 @@ const fr = (n, d = 0) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits:
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
-/* Mesure, d'après le plan « récolter de la data » d'Opaline (2026-12-03) : Umami sans cookie, chargé seulement sur opaline.design (ni en local, ni dans les copies du dépôt),
+/* Mesure d'audience : Umami sans cookie, chargé seulement sur opaline.design (ni en local, ni dans les copies du dépôt),
    six étapes comptées (bouton, début, wrap généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Brevo. */
 const mesure = /(^|\.)opaline\.design$/.test(location.hostname), fileMesure = [];
 if (mesure && !document.querySelector("script[data-website-id]")) {
@@ -30,35 +30,6 @@ const LOGOS = {
   planificateur: S(`<rect x="8" y="12" width="48" height="42" rx="6"/><path d="M8 24h48M20 8v8M44 8v8"/><path d="M18 36h10M18 44h20"/><circle cx="46" cy="40" r="5" fill="${clay}"/>`),
   automatise: S(`<path d="M42 8a24 24 0 1 0 14 30A19 19 0 0 1 42 8z" fill="${clay}"/><path d="M50 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`),
   parallele: S(`<path d="M10 54V30c0-6 6-10 12-10h20c6 0 12 4 12 10v24" stroke-dasharray="3 6"/><path d="M22 54V10M42 54V10" stroke-dasharray="3 6"/>`)
-};
-/* Icônes de section, même trait, sur la grille 24 */
-const I = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-const ICONS = {
-  clock: I(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
-  profil: I(`<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>`),
-  dossier: I(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`),
-  calendrier: I(`<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="16" cy="15" r="1.6" fill="${clay}" stroke="none"/>`),
-  drapeau: I(`<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>`),
-  boite: I(`<path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8M12 12v8"/>`),
-  prise: I(`<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>`),
-  metronome: I(`<path d="M9 3h6l3 18H6z"/><path d="M12 15L17 6"/><circle cx="12" cy="15" r="1.4" fill="${clay}" stroke="none"/>`),
-  etiquette: I(`<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4" fill="${clay}" stroke="none"/>`),
-  fleche: I(`<path d="M4 12h15M13 6l6 6-6 6"/>`),
-  cartes: I(`<rect x="7" y="3" width="12" height="18" rx="2"/><path d="M4 7v12"/>`),
-  jour: I(`<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>`),
-  heure: I(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`),
-  longue: I(`<path d="M3 12h18M15 8l4 4-4 4"/>`),
-  serie: I(`<path d="M4 16l5-5 4 4 7-7"/><path d="M15 8h5v5"/>`),
-  mcp: I(`<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>`),
-  outil: I(`<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>`),
-  terminal: I(`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>`),
-  skill: I(`<path d="M12 3l2.5 6 6.5.5-5 4 1.6 6.5L12 16.5 6.4 20l1.6-6.5-5-4L9.5 9z"/>`),
-  agent: I(`<circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 8.5L6.5 15M13.5 8.5l4 6.5M8 18h8"/>`)
-};
-const STICKERS = {
-  star: `<svg viewBox="0 0 80 80" fill="${clay}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M40 4l8 22 22-8-14 20 18 14-24 2 2 24-12-20-14 18-2-24L2 40l22-6-8-22 22 12z"/></svg>`,
-  heart: `<svg viewBox="0 0 80 80" fill="#CDFE00" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M40 70C10 50 6 30 20 18c10-8 18-2 20 6 2-8 10-14 20-6 14 12 10 32-20 52z"/><circle cx="30" cy="36" r="3" fill="${ink}"/><circle cx="48" cy="36" r="3" fill="${ink}"/></svg>`,
-  bolt: `<svg viewBox="0 0 80 80" fill="#0055FF" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M46 4L14 46h20l-6 30 38-46H46z"/></svg>`
 };
 const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>`;
 
@@ -106,7 +77,7 @@ function parallax() {
 
 /* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page */
 const copyBtn = (prompt, nom, label = "Copier le prompt pour ouvrir ce chantier", cls = "") => prompt ? `<span class="copie"><button class="btn copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
-/* Wildcard « Copy prompt button » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
+/* Bouton « copier le prompt » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
 const fondu = (b, texte) => new Promise((res) => { const l = b.querySelector(".lbl"); if (reduce) { l.textContent = texte; return res(); } b.classList.add("fondu"); setTimeout(() => { l.textContent = texte; b.classList.remove("fondu"); res(); }, 350); });
 document.addEventListener("click", async (e) => {
   const b = e.target.closest(".copier-prompt");
@@ -183,7 +154,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#profil-niveau").innerHTML = Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("") + `<span>ton profil de vibe coder, niveau ${p.niveau} sur ${p.sur || 5}${p.second ? ` · second profil ${esc(p.second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
   /* Une liste classée, du profil le plus actif au jamais utilisé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
   $("#types").innerHTML = p.types.map((t, i) => `
-    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" style="--d:${i * 0.06}s">
+    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}">
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
       <span class="pill">${t.verrouille ? "jamais utilisé" : t.actif ? "ton profil" : "en retrait"}</span>
@@ -210,13 +181,13 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const max = Math.max(...P.top5.map(poids)) || 1;
   $("#projets .h2").innerHTML = P.top5.length > 1 ? `tes ${["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length} projets les plus <em>nourris</em>` : `ton projet de <em>l'année</em>`;
   $("#rank").innerHTML = P.top5.map((x, i) => `
-    <li class="reveal" style="--d:${i * 0.08}s;--w:${(poids(x) / max).toFixed(3)}">
+    <li class="reveal" style="--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
       <span class="role">${[x.role, x.jours != null ? `${x.jours} jours actifs` : "", x.dollars ? `${fr(x.dollars)} $ estimés` : ""].filter(Boolean).map(esc).join(" · ")}</span>
       <div class="bar" aria-hidden="true"><i></i></div></li>`).join("");
   const shots = P.top5.filter((x) => x.image).slice(0, 3);
   $("#shots").innerHTML = shots.map((x, i) => `
-    <figure class="shot ${"abc"[i]} reveal" style="--d:${i * 0.1}s">
+    <figure class="shot ${"abc"[i]} reveal">
       <img src="${esc(x.image)}" alt="Capture de ${esc(x.nom)}" loading="lazy" width="1200" height="630">
       <figcaption><b>${esc(x.nom)}</b><span>${esc(x.legende || "")}</span></figcaption></figure>`).join("");
   if (!shots.length) $(".projets-grid").style.gridTemplateColumns = "1fr";
@@ -228,7 +199,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   M = ((D.mois && D.mois.classement) || []).filter((m) => m && m.mois && (m.tokens_milliards != null || m.heures != null));
   if (M.length < 2) throw new Error("pas de mois chiffrés");
   $("#podium").innerHTML = M.slice(0, 3).map((m, i) => `
-    <div class="step reveal" style="--d:${i * 0.12}s"><h3>${esc(m.mois.toLowerCase())}</h3>
+    <div class="step reveal"><h3>${esc(m.mois.toLowerCase())}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
     <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
   $("#mois h2").innerHTML = `<em>${esc(M[0].mois.split(" ")[0].toLowerCase())}</em>, ton mois record, ${esc(M[1].mois.split(" ")[0].toLowerCase())} juste derrière`;
@@ -275,7 +246,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}profil ${R.horaire}`;
   $("#rythme h2").innerHTML = `ton créneau : le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
-  $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--d:${i * 0.08}s"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   $("#note-rythme").innerHTML = `<b>Limite.</b> ${esc(txt(R.limite))}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
   });
 
@@ -351,7 +322,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* thèmes de la carte finale */
   const themes = [["dark", "encre"], ["clay", "vert"], ["lime", "lime"]];
   const finale = slider.querySelector(".card.final");
-  /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
+  /* nuancier : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
   const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
   $("#themes").setAttribute("role", "radiogroup");
   $("#themes").innerHTML = themes.map(([c, l], i) => `<button type="button" role="radio" class="sw-btn ${c}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="case" style="color:${c === "dark" ? "#EBE4D8" : "#000000"}">${coche}</span><span>${l}</span></button>`).join("");
@@ -507,7 +478,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
   exporter.addEventListener("click", () => { compter("wrap-export", { format: fmt }); $("#" + fmt).click(); });
 
-  /* téléchargement contre un e-mail (demande d'Opaline, 2026-12-03) : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
+  /* téléchargement contre un e-mail : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
      Le wrap, lui, ne part jamais. Si le serveur ne répond pas ou n'est pas branché, le téléchargement se fait quand même : la personne a fait sa part. Sans point d'entrée (copie du dépôt), rien ne change. */
   const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form"), qForm = $("#questions");
   let dernierEmail = "";
@@ -562,9 +533,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     catch { $("#copie-etat").textContent = "Copie impossible dans ce navigateur : fais une capture de la carte."; }
   });
 
-  /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
-  $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%;--k:${j}">${k.body}</div>`).join("");
-  /* hero : une story au format Spotify Wrapped à la place du badge rond qui tournait (jugé daté par Opaline le 2026-12-03) ; elle fait défiler de vraies cartes,
+  /* hero : une story au format 9:16 qui fait défiler de vraies cartes,
      avec la barre segmentée en haut, s'arrête au survol et reste fixe sous mouvement réduit ; les cartes clonées sont inertes, donc hors du clavier et des lecteurs d'écran */
   const story = $("#story");
   if (story) {
@@ -584,29 +553,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       garde(); addEventListener("resize", garde); document.fonts && document.fonts.ready.then(garde);
     }
   }
-  /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
-  document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
-  /* radar du hero, d'après climatecatastrophepack.com : huit anneaux concentriques, un plein, un pointillé, chacun porte deux ou trois glyphes de danger et tourne à sa propre vitesse, un sens sur deux ; le défilement ajoute sa rotation (variable --sc) et une parallaxe (data-speed). Immobile sous mouvement réduit. */
-  const radar = $(".radar");
-  if (radar) {
-    const G = ["<path d='M14 6v16M6 14h16M8.3 8.3l11.4 11.4M19.7 8.3L8.3 19.7'/>", "<path d='M14 6l9 16H5z'/><path d='M14 12v5'/>", "<circle cx='14' cy='14' r='8'/><path d='M14 9v5l3 2'/>", "<path d='M14 5c-1 5-6 7-6 12a6 6 0 0 0 12 0c0-3-2-5-3-7-1 2-3 3-3-5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/><path d='M14 6v3M14 19v3M6 14h3M19 14h3'/>", "<path d='M8 8h12v12H8z'/><path d='M8 14h12M14 8v12'/>", "<path d='M14 5l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/>"];
-    let k = 0;
-    radar.innerHTML = Array.from({ length: 8 }, (_, i) => {
-      const r = 150 + i * 110, dash = i % 2 ? " stroke-dasharray='10 12'" : "", op = (0.95 - i * 0.1).toFixed(2), n = 2 + (i % 2), dur = 70 + i * 22;
-      const gl = Array.from({ length: n }, (_, m) => { const a = (m / n) * Math.PI * 2 + i * 0.7, x = 1000 + Math.cos(a) * r - 14, y = 1000 + Math.sin(a) * r - 14; return `<g transform='translate(${x.toFixed(1)} ${y.toFixed(1)})'><rect width='28' height='28'/>${G[k++ % G.length]}</g>`; }).join("");
-      return `<g class='ring' style='--dur:${dur}s;--dir:${i % 2 ? "reverse" : "normal"}'><circle cx='1000' cy='1000' r='${r}' stroke-width='2'${dash} opacity='${op}'/><g class='hzg' opacity='${Math.max(.35, op)}'>${gl}</g></g>`;
-    }).join("");
-    if (!reduce) { let t = 0; const sc = () => { if (t) return; t = requestAnimationFrame(() => { document.documentElement.style.setProperty("--sc", scrollY); t = 0; }); }; addEventListener("scroll", sc, { passive: true }); sc(); }
-  }
-  /* bandeau défilant : les promesses de la page en boucle, glyphes entre les mots, à l'arrêt au survol et sous mouvement réduit */
-  const piste = $("#ticker");
-  if (piste) {
-    const mots = ["tes heures", "tes projets", "ton rythme", "ton année en cartes", "gratuit", "sans compte"];
-    const item = mots.map((m, i) => `<span class="tk">${esc(m)}</span><span class="tk-hz"><svg viewBox="0 0 28 28">${["<path d='M14 6l9 16H5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/>", "<path d='M14 6v16M6 14h16'/>"][i % 3]}</svg></span>`).join("");
-    piste.innerHTML = item + item;
-  }
 
-  /* titres à la manière de butter.video : chaque mot est posé dans un masque et glisse vers le haut à l'apparition, les mots se suivent de 60 ms ; le h1 part tout de suite, les titres de section quand ils entrent dans l'écran. Rien ne bouge sous mouvement réduit. */
+  /* titres : chaque mot est posé dans un masque et glisse vers le haut à l'apparition, les mots se suivent de 60 ms ; le h1 part tout de suite, les titres de section quand ils entrent dans l'écran. Rien ne bouge sous mouvement réduit. */
   const masque = (h) => { let im = 0; if (h.querySelector(".m")) return; h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l) => l.trim().split(/\s+/).filter(Boolean).map((w) => `<span class="m"><span class="mi" style="--i:${im++}">${w}</span></span>`).join(" ")).join("<br>"); };
   if (!reduce) {
     document.querySelectorAll("h1.display, .h2").forEach((h) => { if (h.textContent.trim()) masque(h); });
@@ -770,24 +718,22 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     $("#manques").hidden = false;
   }
 
-  /* l'univers change au défilement (chandebootcamp.com) : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
+  /* l'univers change au défilement : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
   const fonds = { apropos: "#F4F3EB", debut: "#F4F3EB", manifeste: "#F4F3EB", comment: "#DCD2FF", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#DCD2FF", mois: "#245535", aboutis: "#FCDC6B", outils: "#FFC2DC", connexions: "#8088F8", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#151D2B", manques: "#E9E2C8", "creer-mon-wrap": "#8088F8", kit: "#FCDC6B", faq: "#FFC2DC" };
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 
-  /* surprises de défilement (chandebootcamp.com) : une bande de cercles qui défile sous le bandeau, et un sticker qui flotte dans le profil avec sa parallaxe */
-  const tick = document.querySelector(".ticker");
-  if (tick) { const r = document.createElement("div"); r.className = "ronds"; r.setAttribute("aria-hidden", "true"); r.innerHTML = `<div class="ronds-piste">${"<i></i>".repeat(28)}</div>`; tick.insertAdjacentElement("afterend", r); }
+  /* un sticker dans le profil, avec sa parallaxe au défilement */
   const prof = $("#profil");
   if (prof && !reduce) { const f = document.createElement("img"); f.className = "flotte"; f.src = "img/geste-1.jpg"; f.alt = ""; f.width = 180; f.height = 180; f.loading = "lazy"; f.dataset.speed = "-.18"; prof.appendChild(f); }
-  /* pastille qui suit le curseur sur le slider (helloakriti.com) : elle dit le geste possible, « glisser », et rattrape la souris avec un léger retard ; seulement au pointeur fin et sans mouvement réduit, le curseur natif revient partout ailleurs */
+  /* pastille qui suit le curseur sur le slider : elle dit le geste possible, « glisser », et rattrape la souris avec un léger retard ; seulement au pointeur fin et sans mouvement réduit, le curseur natif revient partout ailleurs */
   if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const cur = document.createElement("div"); cur.className = "curseur"; cur.setAttribute("aria-hidden", "true"); cur.textContent = "glisser ↔"; document.body.appendChild(cur);
     let x = 0, y = 0, tx = 0, ty = 0, rafC = 0;
     const suit = () => { x += (tx - x) * 0.2; y += (ty - y) * 0.2; cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`; rafC = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(suit) : 0; };
     addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; const dedans = !!(e.target.closest && e.target.closest("#slider")); if (dedans && !cur.classList.contains("on")) { x = tx; y = ty; } cur.classList.toggle("on", dedans); document.body.classList.toggle("curseur-on", dedans); if (!rafC) rafC = requestAnimationFrame(suit); }, { passive: true });
   }
-  /* le texte se remplit mot à mot au défilement (butter.video) : chaque mot part pâle et prend sa couleur quand le paragraphe traverse l'écran ; rien sous mouvement réduit */
+  /* le texte se remplit mot à mot au défilement : chaque mot part pâle et prend sa couleur quand le paragraphe traverse l'écran ; rien sous mouvement réduit */
   if (!reduce) {
     const aRemplir = [...document.querySelectorAll(".manifeste-txt")];
     aRemplir.forEach((el) => {
@@ -799,7 +745,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const remplir = () => { rafR = 0; const vh = innerHeight; aRemplir.forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; const p = Math.min(1, Math.max(0, (vh * 0.88 - r.top) / (vh * 0.5 + r.height * 0.5))); const mots = el.querySelectorAll(".wf"); const k = Math.round(p * mots.length); mots.forEach((w, i) => w.classList.toggle("on", i < k)); }); };
     addEventListener("scroll", () => { if (!rafR) rafR = requestAnimationFrame(remplir); }, { passive: true }); remplir();
   }
-  /* superposition des sections (localstudio.fr) : chaque section colle quand son bas touche le bas de l'écran (top négatif pour les sections plus hautes que l'écran), la suivante passe dessus ; celle qui se fait recouvrir recule et s'assombrit, sauf sous mouvement réduit */
+  /* superposition des sections : chaque section colle quand son bas touche le bas de l'écran (top négatif pour les sections plus hautes que l'écran), la suivante passe dessus ; celle qui se fait recouvrir recule et s'assombrit, sauf sous mouvement réduit */
   const piles = [...document.querySelectorAll("main > section")];
   const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
@@ -824,7 +770,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
-  /* le bandeau prend la couleur de la section qu'il recouvre (open.spotify.com/wrapped, air.inc) : il lit la section collée sous lui, reprend son fond, assombri du même
+  /* le bandeau prend la couleur de la section qu'il recouvre : il lit la section collée sous lui, reprend son fond, assombri du même
      voile quand elle recule, si bien qu'aucune bande crème ne coupe l'écran ; l'encre passe en crème sur les fonds sombres (luminance sous 0,18) */
   const nav = document.querySelector(".nav");
   const lum = (r, g, b) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -860,7 +806,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     carres.forEach((c) => { c.style.visibility = ""; const r = c.getBoundingClientRect(); if (zones.some((z) => r.right > z.left - 10 && r.left < z.right + 10 && r.bottom > z.top - 10 && r.top < z.bottom + 10)) c.style.visibility = "hidden"; });
   };
   if (carres.length) { degage(); addEventListener("resize", degage); document.fonts && document.fonts.ready.then(degage); }
-  /* « Recommencer l'expérience » (demande d'Opaline, 2026-12-03) : tout ce qui s'est révélé au défilement repart de zéro (titres, pastilles, chiffres qui comptent,
+  /* « Recommencer l'expérience » : tout ce qui s'est révélé au défilement repart de zéro (titres, pastilles, chiffres qui comptent,
      mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le wrap gardé reste là */
   const rejouer = $("#rejouer");
   if (rejouer) rejouer.addEventListener("click", () => {
