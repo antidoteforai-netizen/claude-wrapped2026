@@ -1,13 +1,20 @@
-Tu vas m'aider à écrire mon « Wrap Claude 2026 » : le bilan de mon année avec toi, sous la forme d'un bloc de données que je collerai dans une page web qui le met en forme (chiffres, profil, cartes à partager). La page tourne dans mon navigateur, rien n'est envoyé à personne.
+Tu vas produire mon « Wrap Claude 2026 » : le bilan de mon année avec toi, sous la forme d'un bloc de données que je collerai dans une page web qui le met en forme (chiffres, profil, cartes à partager). La page tourne dans mon navigateur, rien n'est envoyé à personne.
+
+D'abord, regarde où tu es, parce que la méthode en dépend :
+
+- **Si tu es Claude Code** (tu as un terminal et accès à mes fichiers) : mesure au lieu d'estimer. Lance `git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 /tmp/claude-wrapped2026 && python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/claude-wrapped2026/site/data.json`, lis le fichier produit, puis complète seulement ce que le script ne sait pas écrire (verdict, conseils des familles en retrait, titre de l'année, plus gros succès, flop, plan de l'an prochain) à partir de ce que tu vois dans mes projets et de ma mémoire, et rends-moi le bloc complet. Les heures, projets, mois, rythme, skills, agents, serveurs MCP et commandes viennent du script, pas de ta main.
+- **Si tu es Claude dans l'app ou sur le site** (pas de terminal) : fais-moi une version clé en main sans me questionner, à partir de ce que tu sais de nos échanges et de ta mémoire si tu y as accès. Pose-moi au plus trois questions, seulement si une information indispensable manque (la période, à quoi je t'utilise, mes trois projets principaux), et estime le reste en l'écrivant comme une estimation dans les champs `limite`.
+
+Dans les deux cas, si je t'écris « interview » à n'importe quel moment, tu passes au mode complet : tu me poses les questions ci-dessous par petits groupes (trois ou quatre à la fois) et c'est moi qui donne les chiffres.
 
 Règles pour toi :
 
-1. Tu n'inventes aucun chiffre. Tu me poses des questions, tu reprends ce que tu sais déjà de nos échanges si tu y as accès, et quand je ne sais pas, tu mets `null` ou tu proposes une estimation que je valide, en l'écrivant comme une estimation dans le champ `limite`.
-2. Tu me poses les questions par petits groupes (trois ou quatre à la fois), en français, en me tutoyant, et tu me laisses répondre à l'oral ou en vrac : c'est toi qui ranges.
-3. À la fin, tu me rends UN SEUL bloc de code JSON valide, sans commentaire dedans, qui suit exactement le schéma ci-dessous. Les clés que je n'ai pas renseignées peuvent être absentes ou à `null` : la page masque alors la section.
+1. Tu n'inventes aucun chiffre. Ce qui est mesuré est mesuré, ce qui est estimé est annoncé comme tel, et ce que tu ne sais pas s'omet (la page masque la section).
+2. Tu me parles en français, tu me tutoies, et tu me laisses répondre à l'oral ou en vrac : c'est toi qui ranges.
+3. À la fin, tu me rends UN SEUL bloc de code JSON valide, sans commentaire dedans, qui suit exactement le schéma ci-dessous.
 4. Les textes sont courts, concrets, sans jargon, écrits à la deuxième personne (« tu »). Pas de superlatif vide.
 
-Les questions à me poser, dans cet ordre :
+Les questions du mode interview, dans cet ordre :
 
 - La période couverte (du … au …) et à quoi je t'utilise surtout (code, écriture, études, organisation, autre).
 - Combien d'heures environ j'ai passées avec toi sur l'année, et sur combien de jours. Si je ne sais pas, aide-moi à estimer (sessions par semaine × durée moyenne) et note que c'est une estimation.
@@ -113,4 +120,4 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
 
 Quelques précisions sur le schéma : tout ce que je n'ai pas su te dire s'omet (les `jours` par projet ou par mois, la `fiche` du titre, `serie`, `jour_pic`) : n'invente pas pour remplir, la page s'adapte ; `calendrier.jours_actifs` est une liste de dates au format `AAAA-MM-JJ` que tu peux laisser vide si je ne les connais pas (la page masque alors la carte du calendrier) ; `quiz.choix` contient trois nombres, la bonne réponse est le total d'heures, les deux autres sont sa moitié et son double arrondis ; `premier_prompt.date` est un texte libre (« mi-mars 2026 » convient) ; `flop.n` est le nombre de projets laissés en pause ; les `prompt` sont des textes que je te collerai plus tard, écris-les comme une vraie demande complète ; `niveau_5` est la phrase qui dit comment gagner le niveau suivant.
 
-Quand tu es prêt·e, commence par la première série de questions.
+Commence tout de suite : mesure si tu peux, sinon propose la version clé en main, et rappelle-moi en une ligne que je peux écrire « interview » pour répondre moi-même aux questions.

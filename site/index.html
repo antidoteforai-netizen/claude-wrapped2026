@@ -177,7 +177,7 @@
       <h2 class="h2 reveal">trois gestes, et c'est à toi</h2>
       <div class="gestes reveal">
         <article class="geste-bloc"><span class="geste-num" aria-hidden="true">1</span><h3 class="h3">Copie le prompt</h3><p>Il tient en une page : il explique à Claude ce qu'on cherche et la forme exacte de la réponse.</p></article>
-        <article class="geste-bloc"><span class="geste-num" aria-hidden="true">2</span><h3 class="h3">Réponds à Claude</h3><p>Dix questions sur ton année, posées par petits groupes. Tu ne connais pas tes chiffres ? Il t'aide à les estimer, et il le dit.</p></article>
+        <article class="geste-bloc"><span class="geste-num" aria-hidden="true">2</span><h3 class="h3">Colle-le dans Claude</h3><p>Dans l'app, sur le site ou dans Claude Code. Clé en main par défaut : il mesure tes transcripts quand il le peut, sinon il estime et le dit. Tu veux répondre toi-même ? Écris « interview ».</p></article>
         <article class="geste-bloc"><span class="geste-num" aria-hidden="true">3</span><h3 class="h3">Colle sa réponse</h3><p>La page s'affiche avec tes chiffres, ton profil, ton titre de l'année et tes cartes. Tout reste dans ton navigateur.</p></article>
       </div>
       <div class="promesses reveal">
@@ -201,8 +201,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Le dépôt sur GitHub</a>
         </article>
         <article class="chemin">
-          <h3 class="h3">Sans code, avec Claude</h3>
-          <p>Copie le prompt, colle-le dans une nouvelle conversation Claude : il te pose une dizaine de questions sur ton année, puis te rend un bloc de données à coller ici.</p>
+          <h3 class="h3">Un prompt, clé en main</h3>
+          <p>Copie le prompt, colle-le dans Claude (app, site ou Claude Code) : il te rend ton bloc de données sans te questionner, mesuré s'il a accès à tes transcripts, estimé sinon. Envie de raconter ton année toi-même ? Dis-lui « interview ».</p>
           <button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button>
         </article>
       </div>
@@ -216,7 +216,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <div class="faq-liste reveal">
         <details><summary>Où vont mes données ?</summary><p>Nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Cette page n'a pas de serveur, pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface.</p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
-        <details><summary>Et si j'utilise Claude Code ?</summary><p>Un script lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Il est dans le dépôt GitHub, avec le skill qui l'accompagne.</p></details>
+        <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (VS Code ou terminal), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>
+        <details><summary>Je dois répondre à des questions ?</summary><p>Non, sauf si tu le veux. Par défaut Claude fait une version clé en main, et il ne te demande qu'une information indispensable qui lui manquerait. Écris-lui « interview » pour raconter ton année toi-même, par petits groupes de questions.</p></details>
         <details><summary>Je peux corriger ce que Claude a écrit ?</summary><p>Oui : le bloc est du texte, tu peux le modifier avant de le coller, et le recoller autant de fois que tu veux. Les chiffres sont les tiens, les textes sont des brouillons.</p></details>
         <details><summary>C'est un produit Anthropic ?</summary><p>Non. C'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT. « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien.</p></details>
         <details><summary>Et ChatGPT, Mistral, les autres ?</summary><p>Pas pour l'instant : le prompt et le script sont écrits pour Claude. Si l'outil s'ouvre à d'autres assistants, il changera de nom.</p></details>
@@ -233,8 +234,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <button class="btn outline sm-ghost" id="creer-fermer" type="button" aria-label="Fermer">Fermer</button>
     </header>
     <ol class="etapes">
-      <li><b>Copie le prompt d'interview.</b> <button class="btn outline sm-ghost" id="copier-interview" type="button">Copier le prompt</button> <span class="etat" id="etat-interview" role="status" aria-live="polite"></span></li>
-      <li><b>Colle-le dans une nouvelle conversation Claude</b> (claude.ai ou Claude Code) et réponds à ses questions. Il te rend un bloc de données.</li>
+      <li><b>Copie le prompt.</b> <button class="btn outline sm-ghost" id="copier-interview" type="button">Copier le prompt</button> <span class="etat" id="etat-interview" role="status" aria-live="polite"></span></li>
+      <li><b>Colle-le dans une nouvelle conversation Claude</b>, dans l'app, sur le site ou dans Claude Code (VS Code, terminal). Clé en main par défaut : Claude mesure tes transcripts s'il est dans Claude Code, sinon il estime à partir de ce qu'il sait de toi, sans te questionner. Écris-lui « interview » si tu préfères répondre toi-même à ses questions. Il te rend un bloc de données.</li>
       <li><label for="json"><b>Colle ici ce bloc</b>, accolades comprises.</label>
         <textarea id="json" rows="8" spellcheck="false" placeholder='{ "periode": { "libelle": "..." }, ... }' aria-describedby="erreur-json confid"></textarea>
         <p class="erreur" id="erreur-json" role="alert"></p></li>
