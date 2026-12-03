@@ -873,9 +873,168 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const placeCoin = () => { rafK = 0; const on = scrollY > heroS.offsetHeight - nav.offsetHeight; coin.classList.toggle("on", on); coin.classList.toggle("retrait", on && !coin.contains(document.activeElement) && dessous()); };
     addEventListener("scroll", () => { if (!rafK) rafK = requestAnimationFrame(placeCoin); }, { passive: true }); addEventListener("resize", placeCoin); placeCoin();
   }
+  /* gestes : la section « comment créer ton Wrap ? » et l'éventail du manifeste, une fois les cartes du lecteur rendues (fonction en fin de fichier) */
+  try { gestes(); } catch (e) { console.warn("gestes :", e.message); }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
   const manque = location.protocol === "file:" ? "data.json ne se charge pas en ouvrant le fichier directement : lance la page avec le serveur local." : `Une erreur empêche l'affichage des données : ${err.message}`;
   $("main").insertAdjacentHTML("afterbegin", `<p class="wrap note" style="padding-top:8rem">${esc(manque)}</p>`);
 });
+
+/* ---------- gestes (chantier C) : la section « comment créer ton Wrap ? » et l'éventail du manifeste ----------
+   Quatre cartes dont le haut est une trame de points dessinée en canvas : la vague est calculée dans les coordonnées de la liste,
+   donc sa phase continue d'une carte à l'autre, et un courant de lumière passe d'une étape à la suivante ; quand les cartes
+   s'empilent (mobile), la vague descend de carte en carte. La trame s'arrête dès qu'elle est hors écran, recouverte par la section
+   suivante ou dans un onglet caché, et reste figée sous mouvement réduit. L'éventail et la quatrième carte montrent de vraies cartes
+   clonées du lecteur, inertes et cachées aux lecteurs d'écran, puisque la figure garde le texte alternatif. */
+function gestes() {
+  const fin = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const source = [...document.querySelectorAll("#slider > .card")];
+  const nomDe = (c) => { const s = c.querySelector("footer span:last-child"); return s ? s.textContent.trim() : ""; };
+  const calme = (c) => !c.querySelector("button, a, input, textarea, .term");
+  /* un clone propre : ni id, ni rôle, ni étiquette, ni style laissé par le lecteur, et inerte */
+  const cloner = (c) => { const k = c.cloneNode(true); ["id", "style", "role", "aria-roledescription", "aria-label", "tabindex"].forEach((a) => k.removeAttribute(a)); k.classList.remove("tilt", "on"); k.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); k.inert = true; return k; };
+  const choisir = (noms, n) => { const pris = noms.map((x) => source.find((c) => nomDe(c) === x && calme(c))).filter(Boolean); return [...pris, ...source.filter((c) => !pris.includes(c) && calme(c))].slice(0, n); };
+
+  /* l'éventail : cinq cartes posées sur un fond bleu pleine largeur, qui s'ouvrent à l'arrivée et se soulèvent au survol (pointeur fin, sans mouvement réduit) */
+  const cadre = $(".vitrine-cadre");
+  /* sans carte à cloner, la bande bleue resterait vide : elle est masquée, comme tout bloc dont la donnée manque */
+  if (cadre && !source.length) cadre.hidden = true;
+  else if (cadre && cadre.getClientRects().length) {
+    const ALT = ["tes reçus", "ton modèle", "le temps passé", "les mots", "ton profil"];
+    const choix = choisir(ALT, 5), m = (choix.length - 1) / 2;
+    const ev = document.createElement("div"); ev.className = "eventail"; ev.setAttribute("aria-hidden", "true");
+    const poses = choix.map((c, i) => { const p = document.createElement("div"); p.className = "eventail-pose"; p.style.setProperty("--rang", String(Math.round(Math.abs(i - m) * 2))); p.appendChild(cloner(c)); ev.appendChild(p); return p; });
+    cadre.replaceChildren(ev);
+    const noms = choix.map(nomDe);
+    if (noms.join("|") !== ALT.join("|")) cadre.setAttribute("aria-label", `${["", "Une carte", "Deux cartes", "Trois cartes", "Quatre cartes", "Cinq cartes"][choix.length]} du Wrap Claude 2026 en éventail : ${noms.join(", ")}.`);
+    const G = { c: 0, h: 0, pas: 0 };
+    const place = () => {
+      const w = cadre.clientWidth, base = poses[0].offsetWidth || 352, k = Math.min(.82, Math.max(.26, w / 1300));
+      G.c = base * k; G.h = G.c * 16 / 9; G.pas = G.c * (w < 1000 ? .5 : .6);
+      const chute = (a) => a * .12 * G.c + a * a * .035 * G.c;
+      cadre.style.setProperty("--k", k.toFixed(3));
+      cadre.style.setProperty("--ajuste", `${(chute(m) / 2).toFixed(1)}px`);
+      cadre.style.setProperty("--leve", `${(G.h * .07).toFixed(1)}px`);
+      poses.forEach((p, i) => { const d = i - m, a = Math.abs(d); p.style.setProperty("--x", `${(d * G.pas).toFixed(1)}px`); p.style.setProperty("--y", `${chute(a).toFixed(1)}px`); p.style.setProperty("--r", `${(d * 7).toFixed(2)}deg`); p.style.setProperty("--z", String(10 - Math.round(a * 2))); });
+    };
+    place(); new ResizeObserver(place).observe(cadre);
+    /* au doigt et sous mouvement réduit, l'éventail est posé d'emblée, entier et immobile */
+    if (reduce || !fin) ev.classList.add("ouvert", "pret", "fixe");
+    else {
+      const o = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect(); ev.classList.add("ouvert"); setTimeout(() => ev.classList.add("pret"), 1400); }, { threshold: .3 });
+      o.observe(cadre);
+      /* la carte soulevée est la plus proche du pointeur, d'après les positions au repos : rien ne clignote quand une carte bouge sous lui */
+      let leve = null;
+      const lever = (p) => { if (p === leve) return; if (leve) leve.classList.remove("leve"); leve = p; if (p) p.classList.add("leve"); };
+      cadre.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || !ev.classList.contains("ouvert")) return;
+        const r = cadre.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+        let pres = null, dx = Infinity;
+        poses.forEach((p, i) => { const v = Math.abs(x - (i - m) * G.pas); if (v < dx) { dx = v; pres = p; } });
+        lever(dx < G.c * .6 && Math.abs(y) < G.h * .6 ? pres : null);
+      });
+      cadre.addEventListener("pointerleave", () => lever(null));
+    }
+  }
+
+  /* les boutons des cartes ouvrent la boîte sur le bon onglet, puis posent le focus là où on agit (le bouton de copie, la zone de collage) */
+  document.querySelectorAll("[data-geste-onglet]").forEach((b) => b.addEventListener("click", () => {
+    const o = document.getElementById(b.dataset.gesteOnglet);
+    if (o && o.getAttribute("aria-selected") !== "true") o.click();
+    const cible = document.getElementById(b.dataset.gesteFocus);
+    if (cible) requestAnimationFrame(() => cible.focus());
+  }));
+
+  const liste = $(".gestes-liste");
+  if (!liste || !liste.getClientRects().length) return;
+  const cartesG = [...liste.querySelectorAll(".geste-carte")];
+
+  /* la quatrième étape : trois vraies cartes qui arrivent l'une après l'autre quand la carte entre dans l'écran */
+  const arrivee = liste.querySelector(".geste-cartes");
+  if (arrivee && source.length) {
+    const choix = choisir(["présence", "le plus gros succès", "ton plus gros jour"], 3), mc = (choix.length - 1) / 2;
+    arrivee.replaceChildren(...choix.map((c, i) => { const p = document.createElement("div"); p.className = "gc-pose"; p.style.setProperty("--d", String(i - mc)); p.style.setProperty("--n", String(i)); p.appendChild(cloner(c)); return p; }));
+  }
+  if (reduce) cartesG.forEach((c) => c.classList.add("vu"));
+  else { const ov = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); ov.unobserve(e.target); } }), { threshold: .4 }); cartesG.forEach((c) => ov.observe(c)); }
+
+  /* la trame : une grille de points calée sur la liste, sept niveaux de lumière, une lueur douce dessous (une petite image agrandie) */
+  const TAU = Math.PI * 2, PAS = 7, NIV = 7, FIGE = 2.4;
+  const rgb = (h) => { const x = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(String(h).trim()); return x ? x.slice(1).map((v) => parseInt(v, 16)) : [255, 255, 255]; };
+  const T = cartesG.map((li) => { const cv = li.querySelector("canvas"), tr = cv.parentElement; return { li, tr, cv, ctx: cv.getContext("2d"), lueur: document.createElement("canvas") }; }).filter((t) => t.ctx);
+  let pile = false, periode = 60;
+  const mesurer = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    T.forEach((t) => {
+      t.ox = t.li.offsetLeft + t.tr.offsetLeft; t.oy = t.li.offsetTop + t.tr.offsetTop; t.w = t.tr.clientWidth; t.h = t.tr.clientHeight;
+      t.cv.width = Math.max(1, Math.round(t.w * dpr)); t.cv.height = Math.max(1, Math.round(t.h * dpr)); t.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      t.xs = []; t.ys = [];
+      for (let X = Math.ceil((t.ox - PAS / 2) / PAS) * PAS + PAS / 2; X < t.ox + t.w; X += PAS) t.xs.push(X);
+      for (let Y = Math.ceil((t.oy - PAS / 2) / PAS) * PAS + PAS / 2; Y < t.oy + t.h; Y += PAS) t.ys.push(Y);
+      t.lv = new Uint8Array(t.xs.length * t.ys.length); t.col = new Float32Array(t.xs.length); t.ep = new Float32Array(t.xs.length); t.rang = new Float32Array(t.ys.length);
+      t.gw = Math.max(1, Math.ceil(t.xs.length / 3)); t.gh = Math.max(1, Math.ceil(t.ys.length / 3));
+      t.lueur.width = t.gw; t.lueur.height = t.gh; t.gctx = t.lueur.getContext("2d"); t.img = t.gctx.createImageData(t.gw, t.gh);
+      t.rgb = rgb(getComputedStyle(t.li).getPropertyValue("--teinte"));
+      t.styles = Array.from({ length: NIV + 1 }, (_, n) => `rgba(${t.rgb.join(",")},${(.12 + .88 * n / NIV).toFixed(3)})`);
+    });
+    pile = T.length > 1 && T.every((t) => Math.abs(t.ox - T[0].ox) < 2);
+    periode = Math.max(36, (T[0] ? T[0].h : 160) / 2.6);
+    /* les cartes de la quatrième étape occupent les trois quarts de la hauteur de leur trame */
+    const pose4 = arrivee && arrivee.querySelector(".gc-pose");
+    if (pose4 && pose4.offsetHeight) arrivee.style.setProperty("--kc", (arrivee.clientHeight * .74 / pose4.offsetHeight).toFixed(3));
+  };
+  const dessiner = (s, fige) => {
+    /* le courant de lumière avance d'étape en étape, en unités de carte, et revient au début après la quatrième */
+    const courant = (s * .3) % (T.length + 1.6) - .8;
+    T.forEach((t, i) => {
+      const { ctx, xs, ys, lv, col, ep, rang, w, h } = t;
+      if (!xs.length || !ys.length) return;
+      /* trois rubans par carte qui ondulent et s'affinent par endroits ; en ligne, l'ondulation court vers la droite, en pile les rubans descendent d'une carte à l'autre */
+      for (let a = 0; a < xs.length; a++) { const X = xs[a]; col[a] = pile ? 1.9 * Math.sin(X * .011 + s * .5) + .7 * Math.sin(X * .026 - s * .8 + 1.3) : 2.4 * Math.sin(X * .011 - s * .8) + .9 * Math.sin(X * .024 + s * .5 + 1.7); ep[a] = .5 + .5 * Math.sin(X * .009 + s * .35 + .6); }
+      for (let b = 0; b < ys.length; b++) rang[b] = ((ys[b] - (pile ? s * 26 : s * 4)) / periode) * TAU;
+      let k = 0;
+      for (let b = 0; b < ys.length; b++) {
+        for (let a = 0; a < xs.length; a++, k++) {
+          const c = .5 + .5 * Math.cos(rang[b] + col[a]), c2 = c * c, bande = c2 * (1 - ep[a] * (1 - c2));
+          const tache = .72 + .28 * Math.sin(xs[a] * .021 + ys[b] * .013 - s * 1.1);
+          const u = pile ? (ys[b] - t.oy) / h : (xs[a] - t.ox) / w, q = i + u - courant;
+          const v = bande * tache * (fige ? 1.05 : .68 + .6 * Math.exp(-q * q * 3));
+          lv[k] = Math.min(NIV, Math.round(v * NIV));
+        }
+      }
+      /* la lueur : un pixel pour neuf points, agrandi avec lissage */
+      const px = t.img.data, nx = xs.length;
+      for (let gy = 0; gy < t.gh; gy++) for (let gx = 0; gx < t.gw; gx++) { const o = (gy * t.gw + gx) * 4, a = Math.min(nx - 1, gx * 3 + 1), b = Math.min(ys.length - 1, gy * 3 + 1); px[o] = t.rgb[0]; px[o + 1] = t.rgb[1]; px[o + 2] = t.rgb[2]; px[o + 3] = Math.round(255 * lv[b * nx + a] / NIV); }
+      t.gctx.putImageData(t.img, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = .45; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(t.lueur, 0, 0, w, h); ctx.globalAlpha = 1;
+      for (let n = 0; n <= NIV; n++) {
+        const r = .5 + 1.75 * n / NIV; let rien = true; ctx.beginPath();
+        for (let b = 0, j = 0; b < ys.length; b++) { const y = ys[b] - t.oy; for (let a = 0; a < nx; a++, j++) { if (lv[j] !== n) continue; const x = xs[a] - t.ox; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); rien = false; } }
+        if (!rien) { ctx.fillStyle = t.styles[n]; ctx.fill(); }
+      }
+    });
+  };
+  const t0 = performance.now(), maintenant = () => (performance.now() - t0) / 1000 + FIGE;
+  mesurer(); dessiner(FIGE, reduce);
+  new ResizeObserver(() => { mesurer(); dessiner(reduce ? FIGE : maintenant(), reduce); }).observe(liste);
+  if (reduce) return;
+  /* trente images par seconde au plus, et seulement quand un bout de la liste se voit vraiment : la section suivante, collante, finit par la recouvrir */
+  let raf = 0, dernier = 0, rafV = 0;
+  const boucle = (now) => { raf = requestAnimationFrame(boucle); if (now - dernier < 33) return; dernier = now; dessiner(maintenant(), false); };
+  const lancer = () => { if (!raf) raf = requestAnimationFrame(boucle); };
+  const arreter = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+  const section = liste.closest("section");
+  const dessus = () => { let s = section && section.nextElementSibling; while (s && !s.getClientRects().length) s = s.nextElementSibling; return s; };
+  const regarde = () => {
+    rafV = 0;
+    if (document.hidden) return arreter();
+    const r = liste.getBoundingClientRect(), d = dessus(), bas = Math.min(r.bottom, innerHeight, d ? d.getBoundingClientRect().top : Infinity);
+    bas - Math.max(r.top, 0) > 0 ? lancer() : arreter();
+  };
+  addEventListener("scroll", () => { if (!rafV) rafV = requestAnimationFrame(regarde); }, { passive: true });
+  addEventListener("resize", regarde); document.addEventListener("visibilitychange", regarde);
+  regarde();
+}
