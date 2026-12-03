@@ -322,7 +322,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
   /* thèmes de la carte finale */
-  const themes = [["dark", "nuit"], ["clay", "corail"], ["lime", "vert"], ["sky", "indigo"]];
+  const themes = [["dark", "nuit"], ["clay", "rouge"], ["lime", "orange"], ["sky", "indigo"]];
   const finale = slider.querySelector(".card.final");
   /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
   const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;

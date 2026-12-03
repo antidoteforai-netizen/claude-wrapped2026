@@ -351,7 +351,9 @@ body.perso .mode.perso { display: block; }
 .chemin pre code { background: none; padding: 0; font: inherit; color: inherit; }
 .chemin .btn { width: max-content; }
 /* la boîte « créer mon wrap » */
-.creer { border: 0; border-radius: var(--br-48); padding: 0; width: min(40rem, calc(100vw - 2rem)); background: var(--gray-050); color: var(--gray-950); }
+.creer { border: 0; border-radius: var(--br-48); padding: 0; width: min(40rem, calc(100vw - 2rem)); max-height: calc(100dvh - 1rem); overflow: auto; overscroll-behavior: contain; background: var(--gray-050); color: var(--gray-950); }
+.brand { white-space: nowrap; }
+@media (max-width: 560px) { .brand { font-size: .875rem; gap: var(--sp-8); } .creer { width: calc(100vw - 1rem); border-radius: var(--br-24); } .etapes textarea { rows: 6; min-height: 8rem; } .creer .actions { position: sticky; bottom: 0; padding-top: var(--sp-12); background: var(--gray-050); } }
 .creer::backdrop { background: rgba(11, 25, 38, .45); }
 .creer-form { padding: var(--sp-32); display: grid; gap: var(--sp-24); }
 .creer-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-16); }
