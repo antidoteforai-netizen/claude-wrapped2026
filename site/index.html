@@ -31,10 +31,10 @@
 
 <main id="contenu">
   <section class="hero" id="debut">
-    <svg class="radar" viewBox="0 0 2000 2000" aria-hidden="true" focusable="false" data-speed=".12"></svg>
-    <div class="fan hide-sm" id="fan" aria-hidden="true"></div>
+    <img class="hero-img" src="img/hero.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+        <div class="fan hide-sm" id="fan" aria-hidden="true"></div>
     <div class="wrap">
-      <h1 class="display" id="h1" data-alt="=|en <em>cartes</em>">ton année<br>avec <em>claude</em></h1>
+      <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
       <div class="row">
         <p class="lede" id="periode">Mesuré sur ta machine. Rien d'inventé.</p>
         <a class="btn mesure-only" href="#heures">Voir mon année ↓</a>
@@ -42,8 +42,8 @@
         <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
         <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
-      <p class="mode exemple mesure-only">Tu regardes l'exemple d'Opaline. Ton wrap à toi se calcule sur ta machine et reste dans ton navigateur : rien n'est collecté, et ce projet n'a aucun lien avec Anthropic.</p>
-      <p class="mode vitrine-only">Tu colles un prompt dans Claude, il te rend un bloc, tu le colles ici : ta page est là, avec tes cartes. Je ne récolte aucune donnée, et ce projet n'a aucun lien avec Anthropic.</p>
+      <p class="mode exemple mesure-only">L'exemple d'Opaline. Ton wrap se calcule chez toi et reste dans ton navigateur.</p>
+      <p class="mode vitrine-only">Aucune donnée collectée. Aucun lien avec Anthropic.</p>
       <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
     </div>
   </section>
@@ -51,10 +51,10 @@
   <div class="ticker" aria-hidden="true"><div class="ticker-piste" id="ticker"></div></div>
   <section class="engagement" id="engagement" aria-labelledby="engagement-titre">
     <div class="wrap">
-      <h2 class="h3" id="engagement-titre">Deux choses à savoir avant de commencer</h2>
+      <h2 class="h3" id="engagement-titre">Deux choses, avant de commencer</h2>
       <div class="engagement-grid">
-        <p><b>Je ne récolte <s class="corr">tout</s> aucune donnée.</b> Pas de compte, pas de formulaire envoyé, pas de mesure d'audience, pas de serveur : ce que tu colles ici reste dans ton navigateur, sur ton appareil, et tu l'effaces d'un clic. Seul le kit, en bas de page, demande un e-mail, et il est facultatif.</p>
-        <p><b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'entreprise qui édite Claude, et n'a aucun lien avec elle. C'est un projet personnel, indépendant, en code ouvert. « Claude » est une marque d'Anthropic.</p>
+        <p><b>Je ne récolte aucune donnée.</b> Ton wrap reste dans ton navigateur, et tu l'effaces d'un clic. Seul le kit, en bas de page, demande un e-mail.</p>
+        <p><b>Aucun lien avec Anthropic.</b> Un projet personnel d'Opaline Mustière, en code ouvert.</p>
       </div>
     </div>
   </section>
@@ -161,7 +161,7 @@
     <div class="wrap">
       <h2 class="h2 reveal" id="cartes-titre">tes cartes à <em>partager</em></h2>
       <p class="lede reveal mesure-only" style="margin-top:1.5rem">Treize cartes, une idée chacune, au format d'une story.</p>
-      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Treize cartes au format story, une idée chacune, à exporter en PNG. Ici avec des chiffres fictifs : les tiens prendront leur place.</p>
+      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Treize cartes au format story, à exporter en PNG. Ici avec des chiffres fictifs.</p>
     </div>
     <div class="wrap player">
       <div class="segs" id="segs" aria-hidden="true"></div>
@@ -191,14 +191,14 @@
         <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
-      <p class="note">Les PNG sortent en 1080 × 1920, le format d'une story. Le PDF s'enregistre depuis la boîte d'impression, avec « Enregistrer au format PDF » comme destination et les graphismes d'arrière-plan activés.</p>
+      <p class="note">PNG en 1080 × 1920, le format d'une story. Le PDF passe par la boîte d'impression, graphismes d'arrière-plan activés.</p>
     </div>
   </section>
 
   <section class="manques" id="manques" hidden aria-labelledby="manques-titre">
     <div class="wrap">
       <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
-      <p class="note">Elles sont masquées tant que leurs données manquent. Pour chacune, copie le prompt, colle-le dans ta conversation Claude, puis ajoute le fragment qu'il te rend à ton bloc et recolle-le dans « Créer mon wrap ».</p>
+      <p class="note">Masquées tant que leurs chiffres manquent. Copie le prompt, colle-le dans Claude, ajoute le fragment à ton bloc et recolle-le.</p>
       <ul class="manques-liste" id="manques-liste"></ul>
     </div>
   </section>
@@ -207,9 +207,9 @@
     <div class="wrap">
       <h2 class="h2 reveal">trois gestes, et c'est <em>à toi</em></h2>
       <div class="gestes reveal">
-        <article class="geste-bloc"><span class="hz hz-lg" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h20v44H22z"/><path d="M26 10h12v6H26zM28 26h12M28 34h12M28 42h8"/></svg></span><h3 class="h3">Copie le prompt</h3><p>Il tient en une page : il explique à Claude ce qu'on cherche et la forme exacte de la réponse.</p></article>
-        <article class="geste-bloc"><span class="hz hz-lg" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h44v28H30l-12 10V42h-8z"/><circle cx="22" cy="28" r="2.5" fill="#fff"/><circle cx="32" cy="28" r="2.5" fill="#fff"/><circle cx="42" cy="28" r="2.5" fill="#fff"/></svg></span><h3 class="h3">Colle-le dans Claude</h3><p>Dans l'app, sur le site ou dans Claude Code. Clé en main par défaut : il mesure tes transcripts quand il le peut, sinon il estime et le dit. Tu veux répondre toi-même ? Écris « interview ».</p></article>
-        <article class="geste-bloc"><span class="hz hz-lg" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="8" width="24" height="40" rx="3" transform="rotate(-12 34 28)"/><rect x="22" y="14" width="24" height="40" rx="3"/><rect x="22" y="20" width="24" height="40" rx="3" transform="rotate(12 34 40)"/></svg></span><h3 class="h3">Colle sa réponse</h3><p>La page s'affiche avec tes chiffres, ton profil, ton titre de l'année et tes cartes. Tout reste dans ton navigateur.</p></article>
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-1.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Copie le prompt</h3><p>Il tient en une page.</p></article>
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-2.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle-le dans Claude</h3><p>Dans l'app, sur le site ou dans Claude Code.</p></article>
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-3.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle sa réponse</h3><p>Ta page s'affiche, avec tes cartes.</p></article>
       </div>
       <div class="promesses reveal">
         <p>Je ne récolte aucune donnée. Pas de compte, pas de formulaire envoyé, pas de mesure d'audience : ton wrap vit dans le stockage local de ton navigateur, et tu l'effaces d'un clic.</p>
@@ -222,27 +222,27 @@
   <section class="creer-section" id="creer-mon-wrap">
     <div class="wrap">
       <h2 class="h2 reveal">fais le <em>tien</em></h2>
-      <p class="lede reveal">Trois chemins, zéro serveur : tout se passe sur ta machine et dans ton navigateur, que tu utilises Claude dans l'app, sur le site, sur ton téléphone ou dans Claude Code.</p>
+      <p class="lede reveal">Trois chemins, zéro serveur.</p>
       <div class="chemins reveal">
         <article class="chemin">
           <h3 class="h3">Avec ton export claude.ai</h3>
-          <p>Tu utilises Claude dans l'app, sur le site ou sur ton téléphone ? Demande ton export (Réglages → Confidentialité → Exporter les données), puis dépose le fichier dans « Créer mon wrap » : la page mesure tes heures, tes mois, ton rythme et ta première demande, sans rien envoyer. Claude complète le reste avec un prompt.</p>
+          <p>Dépose ton export claude.ai : la page mesure tes heures, tes mois et ton rythme, sans rien envoyer.</p>
           <button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button>
         </article>
         <article class="chemin">
           <h3 class="h3">Avec Claude Code</h3>
-          <p>Dans le terminal, VS Code, Cursor ou JetBrains : un script lit tes transcripts en local et écrit le fichier de données ; la page le lit, et rien ne sort de l'ordinateur.</p>
+          <p>Un script lit tes transcripts en local et écrit tes données.</p>
           <pre><code>git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 ~/.claude/skills/claude-wrapped2026
 python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</code></pre>
           <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Le dépôt sur GitHub</a>
         </article>
         <article class="chemin">
           <h3 class="h3">Un prompt, clé en main</h3>
-          <p>Copie le prompt, colle-le dans n'importe quel Claude : il te rend ton bloc de données sans te questionner, mesuré s'il a accès à tes transcripts, estimé sinon. Envie de raconter ton année toi-même ? Dis-lui « interview ».</p>
+          <p>Colle le prompt dans n'importe quel Claude : il te rend ton bloc, mesuré ou estimé.</p>
           <button class="btn outline" type="button" data-ouvrir-creer>Copier le prompt</button>
         </article>
       </div>
-      <p class="note reveal">Aucune donnée n'est collectée : ton wrap est gardé dans le stockage local de ton navigateur, sur ton appareil, et tu peux l'effacer d'un clic. Projet personnel d'Opaline Mustière, indépendant, sans partenariat ni lien avec Anthropic.</p>
+      <p class="note reveal">Rien n'est collecté : ton wrap reste dans ton navigateur. Projet personnel, sans lien avec Anthropic.</p>
     </div>
   </section>
 
@@ -251,7 +251,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <h2 class="h2 reveal" id="kit-titre">emporte le <em>kit</em></h2>
       <div class="kit-grid reveal">
         <div>
-          <p class="lede">Le prompt clé en main, le script qui mesure Claude Code, la page prête à héberger et le mode d'emploi : tout le Wrap Claude 2026 dans une archive, pour le refaire chez toi ou pour ton équipe.</p>
+          <img class="bloc-img kit-img" src="img/kit.jpg" alt="" width="1536" height="1024" loading="lazy">
+          <p class="lede">Le prompt, le script, la page et le mode d'emploi, dans une archive.</p>
           <ul class="kit-liste">
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 6h10v16H9z"/><path d="M12 11h4M12 15h4"/></svg></span>le prompt, en français, prêt à coller dans n'importe quel Claude</li>
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 8l6 6-6 6M14 20h7"/></svg></span>le script qui lit tes transcripts Claude Code en local</li>
@@ -265,10 +266,10 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required> J'accepte que mon e-mail soit gardé par Opaline Mustière dans sa base Notion pour m'envoyer le kit et, de temps en temps, ses prochaines ressources. Je peux demander son retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required> J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
-          <p class="note">C'est la seule chose de cette page qui demande un e-mail, et elle est facultative : ton wrap, lui, ne quitte jamais ton navigateur.</p>
+          <p class="note">Facultatif : ton wrap, lui, ne quitte jamais ton navigateur.</p>
         </form>
         <div class="kit-ok" id="kit-ok" hidden tabindex="-1">
           <p class="h3">C'est à toi.</p>

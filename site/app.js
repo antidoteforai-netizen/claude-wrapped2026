@@ -145,7 +145,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année avec <em>claude</em>,<br>en treize cartes"; $("#h1").dataset.alt = "=|fais le <em>tien</em>"; $("#periode").textContent = "Combien d'heures, sur quoi, à quel rythme, avec quel profil : ta page, et des cartes à montrer. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ce que tu <em>obtiens</em>"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").textContent = "Tes heures, tes projets, ton rythme, en treize cartes à partager. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ce que tu <em>obtiens</em>"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
   else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -502,7 +502,6 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
   $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%;--k:${j}">${k.body}</div>`).join("");
   /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
-  if (!reduce) { const h1 = $("#h1"); let i = 0; h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((ligne) => ligne.trim().split(/\s+/).map((m) => `<span class="mot-entree" style="--i:${i++}">${m}</span>`).join(" ")).join("<br>"); }
   document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
   /* radar du hero, d'après climatecatastrophepack.com : huit anneaux concentriques, un plein, un pointillé, chacun porte deux ou trois glyphes de danger et tourne à sa propre vitesse, un sens sur deux ; le défilement ajoute sa rotation (variable --sc) et une parallaxe (data-speed). Immobile sous mouvement réduit. */
   const radar = $(".radar");
@@ -524,39 +523,11 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     piste.innerHTML = item + item;
   }
 
-  /* « Scroll and swap » (fancycomponents.dev), transposé sans React : chaque titre porte trois copies de son texte (une invisible qui tient la place, deux absolues) ; au défilement la première glisse vers le haut pendant que la seconde monte prendre sa place, et un ressort (raideur 200, amortissement 30) lisse la progression comme le ferait useSpring. Le h1 roule en sortant de l'écran, vers un autre texte (data-alt), les titres de section roulent sur eux-mêmes en traversant le tiers central de l'écran. Rien sous mouvement réduit. */
+  /* titres à la manière de butter.video : chaque mot est posé dans un masque et glisse vers le haut à l'apparition, les mots se suivent de 60 ms ; le h1 part tout de suite, les titres de section quand ils entrent dans l'écran. Rien ne bouge sous mouvement réduit. */
+  const masque = (h) => { let im = 0; if (h.querySelector(".m")) return; h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l) => l.trim().split(/\s+/).filter(Boolean).map((w) => `<span class="m"><span class="mi" style="--i:${im++}">${w}</span></span>`).join(" ")).join("<br>"); };
   if (!reduce) {
-    const items = [];
-    document.querySelectorAll("h1.display, .h2").forEach((h) => {
-      if (!h.textContent.trim() || h.querySelector(".swap")) return;
-      const alts = (h.dataset.alt || "").split("|");
-      /* une ligne dont l'alternative est « = » reste immobile : dans le hero seule la seconde ligne roule, vers un autre texte */
-      h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l, k) => alts[k] === "=" ? `<span class="fixe">${l}</span>` : `<span class="swap"><span class="sz" aria-hidden="true">${l}</span><span class="cp a">${l}</span><span class="cp b" aria-hidden="true">${alts[k] || l}</span></span>`).join("");
-      h.querySelectorAll(".swap").forEach((s, k) => items.push({ s, a: s.querySelector(".a"), b: s.querySelector(".b"), hero: h.id === "h1", k, pos: 0, vel: 0 }));
-    });
-    let raf = 0, dernier = 0;
-    const cibleDe = (it) => {
-      const vh = innerHeight;
-      if (it.hero) return Math.min(1, Math.max(0, (scrollY - it.k * vh * .07) / (vh * .55)));
-      const top = it.s.getBoundingClientRect().top, debut = vh * .9, fin = vh * .42;
-      return Math.min(1, Math.max(0, (debut - top) / (debut - fin)));
-    };
-    const pas = (t) => {
-      const dt = Math.min(.05, (t - dernier) / 1000 || .016); dernier = t;
-      let actif = false;
-      items.forEach((it) => {
-        const cible = cibleDe(it), f = -200 * (it.pos - cible) - 30 * it.vel;
-        it.vel += f * dt; it.pos += it.vel * dt;
-        if (Math.abs(it.pos - cible) > .0005 || Math.abs(it.vel) > .0005) actif = true; else { it.pos = cible; it.vel = 0; }
-        it.a.style.transform = `translateY(${(-it.pos * 100).toFixed(3)}%)`;
-        it.b.style.transform = `translateY(${((1 - it.pos) * 100).toFixed(3)}%)`;
-        /* au repos, la copie sortie est cachée : sinon ses jambages dépassent dans la boîte (interligne à 1) */
-        it.a.style.visibility = it.pos > .999 ? "hidden" : ""; it.b.style.visibility = it.pos < .001 ? "hidden" : "";
-      });
-      raf = actif ? requestAnimationFrame(pas) : 0;
-    };
-    const reveille = () => { if (!raf) { dernier = performance.now(); raf = requestAnimationFrame(pas); } };
-    addEventListener("scroll", reveille, { passive: true }); addEventListener("resize", reveille); reveille();
+    document.querySelectorAll("h1.display, .h2").forEach((h) => { if (h.textContent.trim()) masque(h); });
+    requestAnimationFrame(() => requestAnimationFrame(() => $("#h1").classList.add("in")));
   }
   /* inclinaison sous la souris, seulement au pointeur fin et sans mouvement réduit */
   if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
