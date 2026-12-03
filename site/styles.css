@@ -295,6 +295,14 @@ p, li, dd { text-wrap: pretty; hyphens: manual; }
 .dots button[aria-selected="true"] { width: 3rem; }
 .dots button[aria-selected="true"]::before { background: var(--clay); }
 .actions { display: flex; gap: var(--sp-12); flex-wrap: wrap; margin-top: var(--sp-32); }
+/* export façon convertisseur : un libellé, des pastilles de format, un bouton d'action */
+.export { margin-top: var(--sp-32); }
+.export .k { font-size: .875rem; color: var(--gray-600); margin-bottom: var(--sp-8); }
+.formats { display: flex; gap: var(--sp-8); flex-wrap: wrap; }
+.formats button { min-height: 38px; padding: 8px 16px 7px; border: 0; border-radius: var(--br-48); background: var(--gray-100); color: var(--gray-600); font: var(--w-500) 1rem/1.4 var(--font-sans); cursor: pointer; transition: background var(--d-200), color var(--d-200); }
+.formats button:hover { background: var(--gray-150); color: var(--gray-950); }
+.formats button[aria-checked="true"] { background: var(--gray-950); color: var(--gray-050); }
+.export .actions { margin-top: var(--sp-16); }
 
 /* pied */
 .foot { background: var(--lime); color: var(--gray-950); border-radius: var(--br-48) var(--br-48) 0 0; padding-block: var(--sp-96) var(--sp-48); margin-top: var(--sp-64); }

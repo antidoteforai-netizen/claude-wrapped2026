@@ -171,12 +171,20 @@
     <div class="wrap">
       <div class="dots" id="dots" role="tablist" aria-label="Aller à une carte"></div>
       <div class="themes-row"><span class="k">Couleur de la carte finale</span><div class="themes" id="themes" role="group" aria-label="Thème de la carte finale"></div></div>
-      <div class="actions">
-        <button class="btn" id="png-one" type="button">Cette carte en PNG</button>
-        <button class="btn outline" id="png-all" type="button">Toutes les cartes en PNG</button>
-        <button class="btn outline" id="pdf" type="button">Enregistrer en PDF</button>
-        <button class="btn outline" id="copier" type="button">Copier le résumé</button>
-        <a class="btn outline" href="#debut">Revoir depuis le début ↑</a>
+      <div class="export">
+        <p class="k" id="export-titre">Enregistrer en</p>
+        <div class="formats" role="radiogroup" aria-labelledby="export-titre">
+          <button type="button" role="radio" aria-checked="true" data-fmt="png-one" data-label="Enregistrer cette carte en PNG" tabindex="0">PNG, cette carte</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="png-all" data-label="Enregistrer toutes les cartes en PNG" tabindex="-1">PNG, toutes</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Enregistrer en PDF" tabindex="-1">PDF</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé en texte" tabindex="-1">Texte</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="exporter" type="button">Enregistrer cette carte en PNG</button>
+          <button class="btn outline" id="partager" type="button">Partager</button>
+          <a class="btn outline" href="#debut">Revoir depuis le début ↑</a>
+        </div>
+        <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       <p class="note">Les PNG sortent en 1080 × 1920, le format d'une story. Le PDF s'enregistre depuis la boîte d'impression, avec « Enregistrer au format PDF » comme destination et les graphismes d'arrière-plan activés.</p>

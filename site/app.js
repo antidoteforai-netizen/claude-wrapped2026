@@ -457,6 +457,24 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   });
   $("#pdf").addEventListener("click", () => { etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); window.print(); });
 
+  /* export en un geste : les pastilles choisissent le format, le bouton plein fait l'action, « Partager » passe par le partage natif ou copie le lien */
+  const formats = $(".formats"), exporter = $("#exporter");
+  let fmt = "png-one";
+  const choisirFmt = (b) => { fmt = b.dataset.fmt; exporter.textContent = b.dataset.label; formats.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); };
+  formats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisirFmt(b); b.focus(); } });
+  formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
+  exporter.addEventListener("click", () => $("#" + fmt).click());
+  $("#partager").addEventListener("click", async () => {
+    const url = location.href.split("#")[0], titre = "Mon Wrap Claude 2026";
+    try {
+      if (navigator.share) {
+        let data = { title: titre, text: "Mon année avec Claude, en cartes.", url };
+        try { const blob = await carteEnPng(items[idx]); const file = new File([blob], nomCarte(idx), { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) data = { title: titre, files: [file] }; } catch {}
+        await navigator.share(data); etat("Partagé.");
+      } else { await navigator.clipboard.writeText(url); etat("Lien de la page copié : colle-le où tu veux."); }
+    } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); etat("Lien de la page copié."); } catch { etat("Partage impossible ici : copie l'adresse de la page."); } } }
+  });
+
   $("#copier").addEventListener("click", async () => {
     const resume = [`Wrap Claude 2026 (${lib})`, HH ? `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""].filter(Boolean).join("\n");
     try { await navigator.clipboard.writeText(resume); $("#copie-etat").textContent = "Résumé copié."; }
