@@ -6,7 +6,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
 /* Mesure, d'après le plan « récolter de la data » d'Opaline (2026-12-03) : Umami sans cookie, chargé seulement sur opaline.design (ni en local, ni dans les copies du dépôt),
-   six étapes comptées (bouton, début, wrap généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Notion. */
+   six étapes comptées (bouton, début, wrap généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Brevo. */
 const mesure = /(^|\.)opaline\.design$/.test(location.hostname), fileMesure = [];
 if (mesure && !document.querySelector("script[data-website-id]")) {
   const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";
@@ -528,6 +528,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     if (r && r.ok && d.ok) { localStorage.setItem("wrap-kit", new Date().toISOString()); const kf = $("#kit-form"), ko = $("#kit-ok"); if (kf && ko) { kf.hidden = true; ko.hidden = false; } dernierEmail = email; qForm.hidden = false; compter("wrap-email", { objet: "telechargement" }); }
     libre = true; verrou(); exporter.focus(); compter("wrap-export", { format: fmt }); $("#" + fmt).click();
   });
+  document.querySelectorAll("[data-reseau]").forEach((l) => l.addEventListener("click", () => compter("wrap-suivre", { reseau: l.dataset.reseau })));
   /* cinq questions facultatives, montrées juste après un e-mail bien reçu ; elles partent avec cet e-mail et rien d'autre */
   qForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -724,7 +725,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     });
   }
 
-  /* lead magnet : le kit contre un e-mail, avec consentement explicite ; la page parle à une fonction serveur (meta lead-endpoint) qui écrit dans Notion, le jeton ne descend jamais dans le navigateur. Sans point d'entrée configuré, le kit se télécharge directement. */
+  /* lead magnet : le kit contre un e-mail, avec consentement explicite ; la page parle à une fonction serveur (meta lead-endpoint) qui l'envoie à Brevo, la clé ne descend jamais dans le navigateur. Sans point d'entrée configuré, le kit se télécharge directement. */
   const kitForm = $("#kit-form"), kitOk = $("#kit-ok"), endpoint = leadUrl;
   if (kitForm) {
     if (!endpoint) { kitForm.hidden = true; kitOk.hidden = false; }

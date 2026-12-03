@@ -1539,3 +1539,13 @@ main > section#engagement { padding-block: calc(var(--sec-y) * .67); }
 @keyframes hero-sort { to { opacity: .35; } }
 @supports (animation-timeline: view()) { main > section:not(.hero):not(.manifeste) { animation: none; clip-path: none; } }
 @keyframes cadre { from { clip-path: inset(0 14% 0 14%); } to { clip-path: inset(0); } }
+
+/* Après son wrap : suivre Opaline sur Instagram, LinkedIn et X, et lui écrire (sa décision du 2026-12-03). Seulement avec un wrap affiché, seulement sur la version hébergée. */
+.suite { margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid rgb(244 243 235 / .16); display: grid; gap: 16px; justify-items: start; color: var(--cream); }
+.suite-titre { margin: 0; font-family: "Overused Grotesk", sans-serif; font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.25rem); letter-spacing: -.03em; line-height: 1.1; color: var(--cream); }
+.suite-liens { display: flex; flex-wrap: wrap; gap: 10px; }
+.suite-liens .btn { gap: 10px; color: var(--cream); }
+.suite-liens svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .suite-liens .btn:hover { background: var(--cream); color: var(--ink); } }
+.suite-note { margin: 0; color: var(--cream); opacity: .85; }
+body.vitrine .suite { display: none; }

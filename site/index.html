@@ -208,7 +208,7 @@
             <button class="btn" type="submit">Télécharger mon wrap</button>
           </div>
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
           <p class="erreur" id="dl-erreur" role="alert"></p>
         </form>
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
@@ -252,6 +252,15 @@
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       <p class="note">Le PDF passe par l'impression du navigateur.</p>
+      <div class="suite si-lead" id="suite">
+        <p class="suite-titre">On reste en contact ?</p>
+        <div class="suite-liens">
+          <a class="btn outline" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
+          <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
+          <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
+        </div>
+        <p class="suite-note">Une question, ou juste envie de discuter ? Écris-moi en message privé.</p>
+      </div>
     </div>
   </section>
 
@@ -309,7 +318,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
           <p class="note">Facultatif : ton wrap, lui, ne quitte jamais ton navigateur.</p>
@@ -338,7 +347,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap">
       <h2 class="h2 reveal">les questions qu'on me <em>pose</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma liste Brevo, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
         <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>
