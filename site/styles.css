@@ -259,42 +259,14 @@ body.vitrine .hero { min-height: 100svh; }
 @keyframes barre-story { to { width: 100%; } }
 @keyframes hero-sort { to { opacity: .35; } }
 
-.vitrine-cadre { margin: var(--sp-100) 0 0; overflow: hidden; position: relative; z-index: 1; }
-.vitrine-cadre img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .remplit .wf.on { opacity: 1; }
 .manifeste-txt { font-size: clamp(2.25rem, 4.4vw, 4rem); max-width: 20ch; color: var(--encre); font-family: "Overused Grotesk", sans-serif; text-transform: none; font-weight: 600; letter-spacing: -.055em; line-height: .92; }
 /* les mots en attente restent lisibles en grand (3:1 et plus) */
 .remplit .wf { transition: opacity .35s ease; opacity: .5; }
-@supports (animation-timeline: view()) {
-  .vitrine-cadre { animation: cadre linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
-  .vitrine-cadre img { animation: cadre-img linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-}
-@keyframes cadre-img { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1) translateY(3%); } }
-@keyframes cadre { from { clip-path: inset(0 14% 0 14%); } to { clip-path: inset(0); } }
 
 body.perso #comment { display: none; }
 .comment::after { content: ""; position: absolute; width: clamp(280px, 38vw, 560px); aspect-ratio: 1; background: url("img/noise-orbe.webp") center / contain no-repeat; pointer-events: none; z-index: 0; animation: derive 14s ease-in-out infinite alternate; right: -10%; top: 30%; }
 .comment { overflow: clip; }
-.triptyque { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: clamp(32px, 4vw, 56px) calc(50% - 50vw) 0; }
-.geste { display: grid; align-content: start; min-width: 0; }
-.geste-media { overflow: hidden; aspect-ratio: 4 / 5; background: var(--ciel-fonce); }
-/* l'image déborde de 12 % pour glisser au défilement sans jamais montrer de bord */
-.geste-img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.12; }
-.geste-texte { padding: 24px var(--page-x) 0; display: grid; gap: 8px; max-width: 30rem; }
-.geste-texte .h3, .geste-texte p { margin: 0; }
-.triptyque.reveal .geste { opacity: 0; transform: translateY(20px); transition: opacity 1s var(--courbe), transform 1s var(--courbe); }
-.triptyque.reveal.in .geste { opacity: 1; transform: none; }
-.triptyque .geste:nth-child(2) { transition-delay: .15s; }
-.triptyque .geste:nth-child(3) { transition-delay: .3s; }
-@media (max-width: 760px) {
-  .triptyque { grid-template-columns: 1fr; row-gap: 40px; }
-  .geste-media { aspect-ratio: 4 / 3; }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .geste-img { animation: glisse linear both; animation-timeline: view(); animation-range: cover; }
-  }
-}
 @keyframes derive { to { transform: translate(-4%, 6%) scale(1.08) rotate(12deg); } }
 @keyframes glisse { from { translate: 0 -5%; } to { translate: 0 5%; } }
 
@@ -970,3 +942,69 @@ body.perso #faq { display: none; }
 .nav.sur-hero::before { display: none; }
 /* la progression de lecture : un fil jaune de 3 px au-dessus du bandeau, au lieu d'un bloc caché sous lui */
 .progress { height: 3px; z-index: 51; mix-blend-mode: normal; }
+/* ---------- gestes (chantier C) : « comment créer ton Wrap ? » et l'éventail du manifeste ---------- */
+
+/* l'éventail : un fond bleu pleine largeur, avec le grain et le dégradé de la page, sur lequel app.js pose cinq vraies cartes clonées ;
+   sa hauteur suit la même échelle que les cartes (k = largeur / 1300, entre .26 et .82), pour ne rien couper à aucune largeur */
+.vitrine-cadre { --k: .82; position: relative; z-index: 1; margin: var(--sp-100) 0 0; overflow: hidden; height: calc(min(32.07rem, 48.15vw) * 1.3 + 2 * clamp(40px, 6vw, 88px)); background: radial-gradient(120% 90% at 28% 0%, var(--bleu-vif) 0%, transparent 62%), var(--degrade-bleu); }
+.vitrine-cadre::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--grain) 0 0 / 240px 240px; mix-blend-mode: soft-light; opacity: .55; }
+.eventail { position: absolute; inset: 0; z-index: 1; }
+.eventail-pose { position: absolute; left: 50%; top: calc(50% - var(--ajuste, 0px)); z-index: var(--z, 1); width: 22rem; aspect-ratio: 9 / 16; translate: -50% -50%; rotate: 0deg; scale: var(--k); transition: translate var(--d-900) var(--courbe), rotate var(--d-900) var(--courbe); transition-delay: calc(var(--rang, 0) * 70ms); }
+.eventail.ouvert .eventail-pose { translate: calc(-50% + var(--x, 0px)) calc(-50% + var(--y, 0px)); rotate: var(--r, 0deg); }
+.eventail.pret .eventail-pose { transition-duration: var(--d-500); transition-delay: 0s; }
+.eventail.ouvert .eventail-pose.leve { z-index: 20; translate: calc(-50% + var(--x, 0px)) calc(-50% + var(--y, 0px) - var(--leve, 32px)); rotate: 0deg; }
+.eventail.fixe .eventail-pose { transition: none; }
+.eventail .card { width: 100%; height: 100%; margin: 0; transform: none; transition: none; box-shadow: 0 40px 80px -36px rgb(16 19 27 / .6); }
+
+/* la section : titre à gauche, une phrase, puis quatre cartes sombres dont le haut est une trame de points (canvas, app.js) */
+#comment .lede { margin-top: var(--sp-24); color: var(--gris); }
+.gestes-liste { position: relative; list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-16); }
+.gestes-liste.reveal { opacity: 1; transform: none; }
+.geste-carte { position: relative; display: flex; flex-direction: column; min-width: 0; padding: var(--sp-8); border-radius: 28px; background: var(--encre); color: #fff; box-shadow: 0 30px 60px -40px rgb(16 19 27 / .6); --anneau: #fff; --survol-fond: #fff; --survol-texte: var(--encre); }
+.geste-carte:nth-child(1) { --teinte: var(--jaune); --n: 0; }
+.geste-carte:nth-child(2) { --teinte: var(--ciel-fonce); --n: 1; }
+.geste-carte:nth-child(3) { --teinte: var(--bleu-moyen); --n: 2; }
+.geste-carte:nth-child(4) { --teinte: var(--jaune-bas); --n: 3; }
+.geste-trame { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; isolation: isolate; background: var(--nuit-2); }
+.geste-trame canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.geste-corps { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 14px 14px; }
+.geste-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.geste-nom { margin: 0; color: #fff; font: 600 clamp(1.25rem, 1.6vw, 1.5rem)/1.05 var(--police-grotesque); letter-spacing: -.035em; text-wrap: balance; }
+.geste-num { flex: none; color: color-mix(in srgb, var(--teinte) 72%, #fff); font: 500 1.25rem/1 var(--police-mono); letter-spacing: -.02em; }
+.geste-corps p { margin: 0 0 6px; max-width: 34ch; color: #B8BFCC; font: 400 .9375rem/1.45 var(--police-texte); }
+.geste-corps .btn { align-self: flex-start; margin-top: auto; }
+
+/* « colle sa réponse » : la vraie zone de collage de la boîte, en miniature, avec son bouton */
+.geste-objet { position: absolute; z-index: 1; pointer-events: none; }
+.geste-colle { left: 10%; right: 10%; top: 50%; display: grid; gap: .7em; padding: .9em; border-radius: 16px; background: var(--creme); color: var(--encre); font-size: clamp(9px, 3.7cqw, 12px); translate: 0 -50%; rotate: -2deg; box-shadow: 0 24px 40px -20px rgb(0 0 0 / .6); }
+.gc-ligne { display: flex; align-items: center; gap: .6em; font: 700 1em/1.2 var(--police-texte); }
+.gc-num { display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--jaune); font-size: .85em; }
+.gc-zone { display: grid; gap: .15em; padding: .7em .8em; border: 1.5px solid var(--encre); border-radius: 10px; background: #fff; box-shadow: 0 0 0 3px rgb(99 117 255 / .45); font: 400 .85em/1.45 var(--police-mono); white-space: nowrap; }
+.gc-zone span + span { padding-left: 1.2em; }
+.gc-cta { display: grid; place-items: center; min-height: 2.6em; border-radius: 999px; background: var(--jaune); color: var(--encre); font: 700 1em/1 var(--police-texte); }
+
+/* « obtiens ton wrap ! » : trois vraies cartes qui arrivent l'une après l'autre (app.js pose --kc et .vu) */
+.geste-cartes { inset: 0; }
+.gc-pose { position: absolute; left: 50%; top: 50%; z-index: calc(1 + var(--n)); width: 22rem; aspect-ratio: 9 / 16; translate: calc(-50% + var(--d) * 17cqw) -50%; rotate: calc(var(--d) * 9deg); scale: var(--kc, .27); }
+.gc-pose .card { width: 100%; height: 100%; margin: 0; transform: none; transition: none; box-shadow: 0 50px 90px -30px rgb(0 0 0 / .75); }
+
+@media (max-width: 1099px) {
+  .gestes-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .gestes-liste { grid-template-columns: 1fr; gap: var(--sp-12); }
+  .geste-trame { aspect-ratio: 16 / 10; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gestes-liste.reveal .geste-carte { opacity: 0; translate: 0 24px; transition: opacity 1s var(--courbe), translate 1s var(--courbe); transition-delay: calc(var(--n) * 110ms); }
+  .gestes-liste.reveal.in .geste-carte { opacity: 1; translate: 0 0; }
+  .gc-pose { opacity: 0; translate: calc(-50% + var(--d) * 4cqw) 10%; rotate: 0deg; transition: opacity var(--d-500) var(--courbe), translate var(--d-900) var(--courbe), rotate var(--d-900) var(--courbe); transition-delay: calc(200ms + var(--n) * 160ms); }
+  .geste-carte.vu .gc-pose { opacity: 1; translate: calc(-50% + var(--d) * 17cqw) -50%; rotate: calc(var(--d) * 9deg); }
+}
+/* sous mouvement réduit, rien ne bouge dans la section : ni titre qui glisse, ni orbe qui dérive, ni carte qui arrive */
+@media (prefers-reduced-motion: reduce) {
+  #comment .h2, #comment::after { animation: none; }
+  #comment .reveal, .gestes-liste .geste-carte { opacity: 1; transform: none; translate: none; transition: none; }
+  .eventail-pose, .gc-pose { transition: none; }
+}

@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -51,17 +51,56 @@
     <div class="wrap">
       <h2 class="manifeste-txt" id="manifeste-titre">Ton année avec Claude tient en quelques chiffres. Ton Wrap va les chercher là où ils sont, puis les met en cartes.</h2>
     </div>
-    <figure class="vitrine-cadre"><img src="img/vitrine.jpg" alt="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil." width="1600" height="900" loading="lazy"></figure>
+    <!-- l'éventail : de vraies cartes clonées par app.js (gestes), inertes ; le texte alternatif reste sur la figure -->
+    <figure class="vitrine-cadre" role="img" aria-label="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil."></figure>
   </section>
 
-  <section class="comment vitrine-only" id="comment">
+  <section class="comment vitrine-only" id="comment" aria-labelledby="comment-titre">
     <div class="wrap">
-      <h2 class="h2 reveal">trois gestes, et ton Wrap est <em>prêt</em></h2>
-      <div class="triptyque reveal">
-        <article class="geste"><div class="geste-media"><img class="geste-img" src="img/geste-1.jpg" alt="" width="1024" height="1024" loading="lazy"></div><div class="geste-texte"><h3 class="h3">Copie le prompt</h3><p>Une page de consignes qui dit à Claude quoi compter et sous quelle forme te le rendre.</p></div></article>
-        <article class="geste"><div class="geste-media"><img class="geste-img" src="img/geste-2.jpg" alt="" width="1024" height="1024" loading="lazy"></div><div class="geste-texte"><h3 class="h3">Colle-le dans Claude</h3><p>Une conversation dans l'app, sur le site ou dans Claude Code, qui te rend ton bloc de données.</p></div></article>
-        <article class="geste"><div class="geste-media"><img class="geste-img" src="img/geste-3.jpg" alt="" width="1024" height="1024" loading="lazy"></div><div class="geste-texte"><h3 class="h3">Colle sa réponse</h3><p>Une page qui s'affiche avec tes chiffres et tes cartes, sans que rien ne sorte de ton navigateur.</p></div></article>
-      </div>
+      <h2 class="h2 reveal" id="comment-titre">comment créer ton <em>Wrap</em>&nbsp;?</h2>
+      <p class="lede reveal">Deux copier-coller suffisent, et c'est Claude qui se tape les comptes à ta place.</p>
+      <ol class="gestes-liste reveal">
+        <li class="geste-carte">
+          <div class="geste-trame"><canvas aria-hidden="true"></canvas></div>
+          <div class="geste-corps">
+            <div class="geste-tete"><h3 class="geste-nom">copie le prompt</h3><span class="geste-num" aria-hidden="true">1</span></div>
+            <p>Il explique à Claude quoi compter, et tu n'as pas une ligne à écrire.</p>
+            <button class="btn outline" type="button" data-ouvrir-creer data-geste-onglet="onglet-prompt" data-geste-focus="copier-interview">Copier le prompt</button>
+          </div>
+        </li>
+        <li class="geste-carte">
+          <div class="geste-trame"><canvas aria-hidden="true"></canvas></div>
+          <div class="geste-corps">
+            <div class="geste-tete"><h3 class="geste-nom">colle-le dans Claude</h3><span class="geste-num" aria-hidden="true">2</span></div>
+            <p>Dans l'app, sur le site ou dans Claude Code, il fouille ton année et te rend un bloc de chiffres.</p>
+          </div>
+        </li>
+        <li class="geste-carte">
+          <div class="geste-trame">
+            <canvas aria-hidden="true"></canvas>
+            <div class="geste-objet geste-colle" aria-hidden="true" inert>
+              <div class="gc-ligne"><span class="gc-num">3</span><b>Colle sa réponse ici</b></div>
+              <div class="gc-zone"><span>{ "heures": { "total": 312 },</span><span>"recus": { "merci": 214 } }</span></div>
+              <div class="gc-cta">Afficher mon wrap</div>
+            </div>
+          </div>
+          <div class="geste-corps">
+            <div class="geste-tete"><h3 class="geste-nom">colle sa réponse</h3><span class="geste-num" aria-hidden="true">3</span></div>
+            <p>Tu déposes son bloc dans la boîte, et rien ne quitte ton navigateur, promis.</p>
+            <button class="btn outline" type="button" data-ouvrir-creer data-geste-onglet="onglet-prompt" data-geste-focus="json">Coller sa réponse</button>
+          </div>
+        </li>
+        <li class="geste-carte">
+          <div class="geste-trame">
+            <canvas aria-hidden="true"></canvas>
+            <div class="geste-objet geste-cartes" aria-hidden="true"></div>
+          </div>
+          <div class="geste-corps">
+            <div class="geste-tete"><h3 class="geste-nom">obtiens ton wrap&nbsp;!</h3><span class="geste-num" aria-hidden="true">4</span></div>
+            <p>Tes cartes arrivent toutes seules, et c'est toi qui choisis celles que tu montres.</p>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -436,6 +475,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
   <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Recommencer l'expérience" title="Recommencer l'expérience"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
