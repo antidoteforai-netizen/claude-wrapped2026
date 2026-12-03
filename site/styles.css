@@ -959,3 +959,6 @@ main::before, main::after { background: var(--border); } main > section + sectio
 .engagement b, .mois .note b, .titre .note b, .manques .note b { color: var(--nuit); }
 .mois .note, .mois .note *, .titre .note, .titre .note * { color: var(--nuit); }
 .hero-img { object-position: 68% 50%; }
+/* dernier texte pâle mesuré : les résumés « Source et limite » prennent la couleur de leur bande */
+.note summary, .note summary * { color: var(--nuit); }
+.card .note summary { color: inherit; }
