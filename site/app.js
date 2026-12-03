@@ -493,7 +493,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
   exporter.addEventListener("click", () => $("#" + fmt).click());
 
-  /* téléchargement contre un e-mail (demande d'Opaline, 2026-12-05) : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
+  /* téléchargement contre un e-mail (demande d'Opaline, 2026-12-03) : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
      Le wrap, lui, ne part jamais. Si le serveur ne répond pas ou n'est pas branché, le téléchargement se fait quand même : la personne a fait sa part. Sans point d'entrée (copie du dépôt), rien ne change. */
   const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form");
   if (!leadUrl) document.querySelectorAll(".si-lead").forEach((e) => e.remove());

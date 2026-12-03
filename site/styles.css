@@ -859,7 +859,7 @@ main > section + section::before { border-color: var(--border); }
 .kit-ok .actions { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
 @media (max-width: 900px) { .kit-grid { grid-template-columns: 1fr; } }
 
-/* ===== Direction « plein soleil » (2026-12-04), d'après superside.com et godesignguru.com : blanc, encre nuit, bleu électrique, vert tendre, jaune, et des images qui habillent chaque section. Les dispositions ne bougent pas, les couleurs si. ===== */
+/* ===== Direction « plein soleil » (2026-12-03), d'après superside.com et godesignguru.com : blanc, encre nuit, bleu électrique, vert tendre, jaune, et des images qui habillent chaque section. Les dispositions ne bougent pas, les couleurs si. ===== */
 :root {
   --jaune: #FFD60A; --jaune-ombre: #C9A400; --bleu: #2E5BFF; --bleu-ombre: #1B3BB8; --vert: #5CFF85; --nuit: #0B1926;
   --bone: var(--jaune); --ash: var(--jaune-ombre); --alarm: var(--bleu);
@@ -963,7 +963,7 @@ main::before, main::after { background: var(--border); } main > section + sectio
 .note summary, .note summary * { color: var(--nuit); }
 .card .note summary { color: inherit; }
 
-/* ===== Passe « moderne » (2026-12-04), d'après spotify.com/wrapped, superside.com et chandebootcamp.com : grotesque large et grasse en minuscules, grands rayons, aplats pastel au lieu des filets, plus de cadre, plus de glyphes de danger, plus de flammes ===== */
+/* ===== Passe « moderne » (2026-12-03), d'après spotify.com/wrapped, superside.com et chandebootcamp.com : grotesque large et grasse en minuscules, grands rayons, aplats pastel au lieu des filets, plus de cadre, plus de glyphes de danger, plus de flammes ===== */
 .display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display, .tk { font-family: var(--font-sans); font-weight: 800; text-transform: none; letter-spacing: -.045em; }
 .display, .hero .display, body.vitrine .hero .display { font-size: clamp(3.75rem, 10.5vw, 9rem); line-height: .92; letter-spacing: -.05em; }
 .h2 { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-height: .95; max-width: 16ch; }
@@ -1001,7 +1001,7 @@ main > section + section { margin-top: var(--sp-64); }
 .h2.reveal::after { display: none; } .h2.reveal { padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
 
-/* ===== l'univers change au défilement (2026-12-04, d'après chandebootcamp.com) ===== */
+/* ===== l'univers change au défilement (2026-12-03, d'après chandebootcamp.com) ===== */
 html, body { background: var(--fond, #FFFFFF); transition: background-color .9s ease; }
 main > section { background-color: transparent; }
 /* l'écran des cartes passe en nuit, comme un écran de Wrapped */
@@ -1021,7 +1021,7 @@ main > section { background-color: transparent; }
 .gestes .geste-bloc:nth-child(2) .bloc-img { transition-delay: .12s; } .gestes .geste-bloc:nth-child(3) .bloc-img { transition-delay: .24s; }
 @media (prefers-reduced-motion: reduce) { html, body { transition: none; } .bloc-img { transform: none; opacity: 1; transition: none; } }
 
-/* ===== Système « digital et craft » (2026-12-04), d'après chandebootcamp.com : papier crème, vert forêt, vert acide, sable ; étiquettes monospace entre crochets ; filets pointillés ; trames de points ; barre d'en-tête qui se remplit ; photos en stickers ; badge qui tourne ===== */
+/* ===== Système « digital et craft » (2026-12-03), d'après chandebootcamp.com : papier crème, vert forêt, vert acide, sable ; étiquettes monospace entre crochets ; filets pointillés ; trames de points ; barre d'en-tête qui se remplit ; photos en stickers ; badge qui tourne ===== */
 :root {
   --papier: #F4F3EB; --foret: #0A1F10; --vert-f: #236C3C; --acide: #68F12B; --sable: #E8DCC4;
   --jaune: var(--acide); --jaune-ombre: #3FAE12; --bleu: var(--vert-f); --bleu-ombre: #174A28; --vert: var(--sable); --nuit: var(--foret);
@@ -1094,7 +1094,7 @@ main > section + section { border-top: 1px dashed var(--border-strong); margin-t
 .badge-rond .txt { font-size: 15px; letter-spacing: .14em; }
 .note summary::after { content: ""; }
 
-/* ===== surprises de défilement (2026-12-04, soir) : animations pilotées par le défilement du navigateur, sans bibliothèque ===== */
+/* ===== surprises de défilement (2026-12-03, soir) : animations pilotées par le défilement du navigateur, sans bibliothèque ===== */
 /* le hero reste épinglé et rétrécit pendant que la section suivante vient le recouvrir */
 main > section:not(.hero), .ticker, .ronds { position: relative; z-index: 2; background-color: var(--fond); transition: background-color .9s ease; }
 .ticker { background-color: var(--acide); }
@@ -1132,7 +1132,7 @@ main > section:not(.hero), .ticker, .ronds { position: relative; z-index: 2; bac
 main { overflow-x: clip; }
 @keyframes glisse-d { from { transform: translateX(5vw); } to { transform: none; } }
 
-/* ===== Typographie et couleurs de chandebootcamp.com, mesurées le 2026-12-04 dans le navigateur ===== */
+/* ===== Typographie et couleurs de chandebootcamp.com, mesurées le 2026-12-03 dans le navigateur ===== */
 /* Phudu 700 en capitales pour tout le titrage (80 px à 1440, interligne .8, approche −0,04 em), Geist Mono 500 en capitales pour les étiquettes et les textes courts ; cinq couleurs : crème, encre, vert, acide, panneau. Phudu est sous licence libre SIL, servie depuis fonts/. */
 @font-face { font-family: "Phudu"; src: url("fonts/phudu-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Phudu"; src: url("fonts/phudu-latin-ext.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -1251,7 +1251,7 @@ body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
 .geste-bloc:hover .bloc-img { transform: scale(1.02); }
 @media (prefers-reduced-motion: reduce) { .geste-bloc:hover .bloc-img { transform: none; } }
 
-/* ===== Superside, Noth, butter et Clint (2026-12-04, fin de nuit) ===== */
+/* ===== Superside, Noth, butter et Clint (2026-12-03, fin de nuit) ===== */
 /* couleurs de section variées comme chez Superside : lilas, jaune, rose, bleu électrique s'ajoutent au crème, au sable, à l'acide, au vert et au panneau */
 :root { --lilas: #DCD2FF; --jaune: #FFD23F; --rose: #FFC2DC; --bleu: #2E44E0; }
 main > section#manifeste { background-color: var(--cream); }
@@ -1290,7 +1290,7 @@ main > section#connexions, main > section#creer-mon-wrap { background-color: var
 /* sur le bleu, l orbe jaune virait au brun : on la retire de cette section */
 .creer-section::after { display: none; }
 
-/* ===== Plus aucune capitale (2026-12-04, à sa demande) : la manière de Clint et d'Akriti ===== */
+/* ===== Plus aucune capitale (2026-12-03, à sa demande) : la manière de Clint et d'Akriti ===== */
 /* Phudu n'a pas de vraies minuscules (mesuré : « abc » a la largeur de « ABC ») ; le titrage passe donc en Overused Grotesk, la plus proche de la Neue Montreal d'Akriti et de Noth, en minuscules comme on écrit, approche serrée */
 .display, .h2, .h3, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .step h3, .rcard b, .type .n, .type h3, .tile b, .foot p, .cat h3, .titre .display, .kit-ok .h3, .manifeste-txt, .faq-liste summary, .brand { font-family: "Overused Grotesk", sans-serif; text-transform: none; }
 .display, .h2, .titre .display, .manifeste-txt { font-weight: 600; letter-spacing: -.055em; line-height: .92; }
@@ -1318,7 +1318,7 @@ main > section:not(.hero) { position: sticky !important; transform-origin: 50% 3
 .titre .display em, .mois .h2 em, .creer-section .h2 em, .connexions .h2 em, .cartes .h2 em, .card.dark .t em, .card.clay .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.clay .t em { color: var(--ink) !important; background: var(--lime) !important; }
 #comment, #projets, #aboutis, #kit, #outils, #faq { --gray-600: #3F4545; }
 
-/* ===== Charte de bonpote.com (2026-12-04) : Apfel Grotezk pour le texte courant et les boutons (licence OFL 1.1, Collletttivo), bleu pervenche, encre marine, boutons jaune beurre ; les titres restent sans capitales ===== */
+/* ===== Charte de bonpote.com (2026-12-03) : Apfel Grotezk pour le texte courant et les boutons (licence OFL 1.1, Collletttivo), bleu pervenche, encre marine, boutons jaune beurre ; les titres restent sans capitales ===== */
 @font-face { font-family: "Apfel Grotezk"; src: url("fonts/apfel-grotezk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Apfel Grotezk"; src: url("fonts/apfel-grotezk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 :root { --pervenche: #6B74F5; --marine: #151D2B; --beurre: #FCDC6B; --jaune: #FCDC6B; --bleu: #6B74F5; --panel: #151D2B; --font-texte: "Apfel Grotezk", "Overused Grotesk", sans-serif; }
@@ -1338,7 +1338,7 @@ main > section#cartes { background-color: var(--marine); }
 /* pervenche éclairci d un cran, même teinte : marine dessus mesuré 4,38:1, il faut 4,5 */
 :root { --pervenche: #8088F8; --bleu: #8088F8; }
 
-/* boutons cohérents (2026-12-05) : un rôle, un style. Plein acide et encre pour agir, contour de la couleur du texte pour le reste ; même fonte, même forme, 44 px de haut au moins, texte à 13:1 sur l'acide */
+/* boutons cohérents (2026-12-03) : un rôle, un style. Plein acide et encre pour agir, contour de la couleur du texte pour le reste ; même fonte, même forme, 44 px de haut au moins, texte à 13:1 sur l'acide */
 .btn, .copier-prompt { font-family: var(--font-texte); font-weight: 700; font-size: .9375rem; letter-spacing: 0; border-radius: 999px; min-height: 44px; padding: 12px 22px; box-shadow: none; }
 .btn:not(.outline):not(.danger), .kit-form .btn, .chemin .btn:not(.outline), .faq .btn:not(.outline), .engagement .btn:not(.outline), .rythme .btn:not(.outline) { background: var(--lime); color: var(--ink); }
 .btn.outline, .copier-prompt { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -1346,12 +1346,12 @@ main > section#cartes { background-color: var(--marine); }
 .copier-prompt .pts { display: none; }
 .hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: 1.125rem; padding: 20px 44px; min-height: 64px; }
 
-/* Boutons, dernier réglage (2026-12-05) : même graisse partout et 44 px au doigt, y compris les petits boutons « Cadrer » et ceux de la barre sur mobile. */
+/* Boutons, dernier réglage (2026-12-03) : même graisse partout et 44 px au doigt, y compris les petits boutons « Cadrer » et ceux de la barre sur mobile. */
 .btn.sm-ghost { font-weight: 700; }
 .btn.sm, .chips li .btn.sm { min-height: 44px; }
 @media (max-width: 560px) { .nav .btn { min-height: 44px; } }
 
-/* Téléchargement contre un e-mail (2026-12-05) : le formulaire prend la place du bouton « Enregistrer » sous les cartes, champ et bouton sur une ligne, consentement dessous. */
+/* Téléchargement contre un e-mail (2026-12-03) : le formulaire prend la place du bouton « Enregistrer » sous les cartes, champ et bouton sur une ligne, consentement dessous. */
 .dl-form { margin-top: var(--sp-16); max-width: 40rem; padding: var(--sp-24); }
 .dl-ligne { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
 .dl-ligne input { flex: 1 1 16rem; }
