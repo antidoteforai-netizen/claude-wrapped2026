@@ -1093,3 +1093,41 @@ main > section + section { border-top: 1px dashed var(--border-strong); margin-t
 /* badge : texte raccourci pour tenir sur l'anneau ; résumés sans crochets, le bouton « + » tient lieu de marque */
 .badge-rond .txt { font-size: 15px; letter-spacing: .14em; }
 .note summary::after { content: ""; }
+
+/* ===== surprises de défilement (2026-12-04, soir) : animations pilotées par le défilement du navigateur, sans bibliothèque ===== */
+/* le hero reste épinglé et rétrécit pendant que la section suivante vient le recouvrir */
+main > section:not(.hero), .ticker, .ronds { position: relative; z-index: 2; background-color: var(--fond); transition: background-color .9s ease; }
+.ticker { background-color: var(--acide); }
+.cartes { background-color: var(--foret); }
+.engagement, .faq { background-color: var(--acide); } .titre, .mois, .creer-section { background-color: var(--vert-f); } .manques { background-color: var(--sable); }
+@supports (animation-timeline: view()) {
+  .hero { position: sticky; top: 0; z-index: 1; animation: hero-sort linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; transform-origin: 50% 20%; }
+  @keyframes hero-sort { to { transform: scale(.9); opacity: .25; border-radius: 48px; } }
+  /* les titres glissent depuis les côtés au rythme du défilement, un côté sur deux */
+  .h2 { animation: glisse-g linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  main > section:nth-child(even) .h2 { animation-name: glisse-d; }
+  @keyframes glisse-g { from { transform: translateX(-8vw); } to { transform: none; } }
+  @keyframes glisse-d { from { transform: translateX(8vw); } to { transform: none; } }
+  /* les cartes du slider tombent en place quand la section entre */
+  .slider .card { animation: tombe linear both; animation-timeline: view(block); animation-range: entry 0% entry 90%; }
+  @keyframes tombe { from { transform: translateY(70px) rotate(3deg); opacity: .4; } to { transform: none; opacity: 1; } }
+  .slider .card.tilt { animation: none; }
+  /* les blocs des gestes et du kit montent un peu plus vite que la page */
+  .geste-bloc, .kit-grid { animation: monte linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  @keyframes monte { from { transform: translateY(40px); } to { transform: none; } }
+}
+/* bande de cercles qui défile, cercles crème sur forêt */
+.ronds { overflow: hidden; background-color: var(--foret); padding-block: 14px; border-block: 1px dashed var(--acide); }
+.ronds-piste { display: flex; gap: 18px; width: max-content; animation: defile 28s linear infinite; }
+.ronds-piste i { display: block; width: 64px; height: 64px; border-radius: 50%; background: var(--papier); flex: 0 0 auto; }
+.ronds-piste i:nth-child(even) { background: var(--acide); }
+/* le sticker qui flotte dans le profil : bord blanc, rotation, va-et-vient lent, parallaxe au défilement */
+.profil { overflow: visible; }
+.flotte { position: absolute; right: clamp(8px, 6vw, 120px); top: 12%; width: clamp(120px, 14vw, 180px); height: auto; border: 8px solid #fff; border-radius: 6px; box-shadow: 0 16px 36px rgba(10, 31, 16, .2); rotate: 8deg; animation: flotte 5.5s ease-in-out infinite alternate; pointer-events: none; z-index: 3; }
+@keyframes flotte { to { rotate: -4deg; margin-top: -18px; } }
+@media (max-width: 900px) { .flotte { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero, .h2, .slider .card, .geste-bloc, .kit-grid, .ronds-piste, .flotte { animation: none; } .hero { position: relative; } }
+/* le hero épinglé rétrécit sur le premier écran de défilement (la ligne de temps view() ne progresse pas sur un élément collant) ; tout glissement latéral reste dans la page */
+@supports (animation-timeline: scroll()) { .hero { animation-timeline: scroll(root); animation-range: 0 100vh; } }
+main { overflow-x: clip; }
+@keyframes glisse-d { from { transform: translateX(5vw); } to { transform: none; } }

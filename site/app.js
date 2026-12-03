@@ -677,6 +677,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const fonds = { debut: "#F4F3EB", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E8DCC4", projets: "#F4F3EB", mois: "#236C3C", aboutis: "#F4F3EB", outils: "#E8DCC4", connexions: "#F4F3EB", rythme: "#68F12B", titre: "#236C3C", conclusion: "#F4F3EB", cartes: "#0A1F10", manques: "#E8DCC4", comment: "#F4F3EB", "creer-mon-wrap": "#236C3C", kit: "#E8DCC4", faq: "#68F12B" };
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
+
+  /* surprises de défilement (chandebootcamp.com) : une bande de cercles qui défile sous le bandeau, et un sticker qui flotte dans le profil avec sa parallaxe */
+  const tick = document.querySelector(".ticker");
+  if (tick) { const r = document.createElement("div"); r.className = "ronds"; r.setAttribute("aria-hidden", "true"); r.innerHTML = `<div class="ronds-piste">${"<i></i>".repeat(28)}</div>`; tick.insertAdjacentElement("afterend", r); }
+  const prof = $("#profil");
+  if (prof && !reduce) { const f = document.createElement("img"); f.className = "flotte"; f.src = "img/geste-1.jpg"; f.alt = ""; f.width = 180; f.height = 180; f.loading = "lazy"; f.dataset.speed = "-.18"; prof.appendChild(f); }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
