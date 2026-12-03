@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="lead-endpoint" content="/api/lead">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wrap Claude 2026 : ton année avec Claude, en chiffres mesurés et en cartes à partager</title>
 <meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, treize cartes à exporter. Tes chiffres restent dans ton navigateur, rien n'est collecté. Projet indépendant, sans lien avec Anthropic.">
@@ -52,7 +53,7 @@
     <div class="wrap">
       <h2 class="h3" id="engagement-titre">Deux choses à savoir avant de commencer</h2>
       <div class="engagement-grid">
-        <p><b>Je ne récolte <s class="corr">tout</s> aucune donnée.</b> Pas de compte, pas de formulaire envoyé, pas de mesure d'audience, pas de serveur : ce que tu colles ici reste dans ton navigateur, sur ton appareil, et tu l'effaces d'un clic.</p>
+        <p><b>Je ne récolte <s class="corr">tout</s> aucune donnée.</b> Pas de compte, pas de formulaire envoyé, pas de mesure d'audience, pas de serveur : ce que tu colles ici reste dans ton navigateur, sur ton appareil, et tu l'effaces d'un clic. Seul le kit, en bas de page, demande un e-mail, et il est facultatif.</p>
         <p><b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'entreprise qui édite Claude, et n'a aucun lien avec elle. C'est un projet personnel, indépendant, en code ouvert. « Claude » est une marque d'Anthropic.</p>
       </div>
     </div>
@@ -245,11 +246,44 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </div>
   </section>
 
+  <section class="kit" id="kit" aria-labelledby="kit-titre">
+    <div class="wrap">
+      <h2 class="h2 reveal" id="kit-titre">emporte le <em>kit</em></h2>
+      <div class="kit-grid reveal">
+        <div>
+          <p class="lede">Le prompt clé en main, le script qui mesure Claude Code, la page prête à héberger et le mode d'emploi : tout le Wrap Claude 2026 dans une archive, pour le refaire chez toi ou pour ton équipe.</p>
+          <ul class="kit-liste">
+            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 6h10v16H9z"/><path d="M12 11h4M12 15h4"/></svg></span>le prompt, en français, prêt à coller dans n'importe quel Claude</li>
+            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 8l6 6-6 6M14 20h7"/></svg></span>le script qui lit tes transcripts Claude Code en local</li>
+            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="16"/><path d="M6 11h16"/></svg></span>la page, ses treize cartes et l'export PNG, à héberger où tu veux</li>
+            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="8"/><path d="M14 10v4l3 2"/></svg></span>le mode d'emploi pour l'app, le téléphone et l'export claude.ai</li>
+          </ul>
+        </div>
+        <form class="kit-form" id="kit-form" novalidate>
+          <label for="kit-nom">Ton prénom <span class="opt">(facultatif)</span></label>
+          <input id="kit-nom" name="nom" type="text" autocomplete="given-name" maxlength="80">
+          <label for="kit-email">Ton e-mail</label>
+          <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
+          <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="kit-consent"><input type="checkbox" name="consentement" required> J'accepte que mon e-mail soit gardé par Opaline Mustière dans sa base Notion pour m'envoyer le kit et, de temps en temps, ses prochaines ressources. Je peux demander son retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</label>
+          <p class="erreur" id="kit-erreur" role="alert"></p>
+          <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
+          <p class="note">C'est la seule chose de cette page qui demande un e-mail, et elle est facultative : ton wrap, lui, ne quitte jamais ton navigateur.</p>
+        </form>
+        <div class="kit-ok" id="kit-ok" hidden tabindex="-1">
+          <p class="h3">C'est à toi.</p>
+          <p>L'archive se télécharge depuis GitHub, où le code reste ouvert sous licence MIT.</p>
+          <div class="actions"><a class="btn" href="https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip" download>Télécharger le kit (zip)</a><a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Voir le dépôt</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="faq vitrine-only" id="faq">
     <div class="wrap">
       <h2 class="h2 reveal">questions qu'on se <em>pose</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Cette page n'a pas de serveur, pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface.</p></details>
+        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Cette page n'a pas de serveur, pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface. Seule exception, et seulement si tu le veux : l'e-mail que tu laisses pour recevoir le kit part dans ma base Notion, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
         <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>

@@ -657,6 +657,27 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       } catch (x) { etatExport.textContent = `Import impossible : ${x.message}.`; fichier.value = ""; }
     });
   }
+
+  /* lead magnet : le kit contre un e-mail, avec consentement explicite ; la page parle à une fonction serveur (meta lead-endpoint) qui écrit dans Notion, le jeton ne descend jamais dans le navigateur. Sans point d'entrée configuré, le kit se télécharge directement. */
+  const kitForm = $("#kit-form"), kitOk = $("#kit-ok"), endpoint = (document.querySelector('meta[name="lead-endpoint"]') || {}).content;
+  if (kitForm) {
+    if (!endpoint) { kitForm.hidden = true; kitOk.hidden = false; }
+    if (localStorage.getItem("wrap-kit")) { kitForm.hidden = true; kitOk.hidden = false; }
+    kitForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = $("#kit-erreur"), email = kitForm.email.value.trim(), ok = kitForm.consentement.checked, b = kitForm.querySelector("button[type=submit]");
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { err.textContent = "Cette adresse ne ressemble pas à un e-mail."; kitForm.email.focus(); return; }
+      if (!ok) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; kitForm.consentement.focus(); return; }
+      err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
+      try {
+        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: location.hostname || "local" }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
+        localStorage.setItem("wrap-kit", new Date().toISOString());
+        kitForm.hidden = true; kitOk.hidden = false; kitOk.focus();
+      } catch (x) { err.textContent = `${x.message} Tu peux aussi prendre le kit directement : `; const a = document.createElement("a"); a.href = "https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip"; a.textContent = "télécharger le zip"; err.appendChild(a); b.disabled = false; b.textContent = "Recevoir le kit"; }
+    });
+  }
   $("#coller").addEventListener("submit", (e) => {
     e.preventDefault();
     const zone = $("#json"), err = $("#erreur-json");

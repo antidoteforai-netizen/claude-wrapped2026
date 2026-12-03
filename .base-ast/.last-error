@@ -1,4 +1,4 @@
-# Extracting 7 files from /Users/opalinem/Desktop/CLAUDE/Bacs/claude-wrapped2026
+# Extracting 8 files from /Users/opalinem/Desktop/CLAUDE/Bacs/claude-wrapped2026
 Traceback (most recent call last):
   File "/Users/opalinem/.base-gbl/scripts/ast/extractor.py", line 7711, in _check_tree_sitter_version
     from tree_sitter import LANGUAGE_VERSION
