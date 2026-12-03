@@ -22,20 +22,24 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="#4F4FC8" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>
     Wrap Claude 2026
   </a>
-  <a class="btn outline" href="#cartes">Mes cartes</a>
+  <a class="btn outline" href="#cartes" id="nav-cartes">Mes cartes</a>
+  <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
 </header>
 
 <main id="contenu">
   <section class="hero" id="debut">
     <div class="fan hide-sm" id="fan" data-speed="-.1" aria-hidden="true"></div>
     <div class="wrap">
-      <h1 class="display">ton année<br>avec claude</h1>
+      <h1 class="display" id="h1">ton année<br>avec claude</h1>
       <div class="row">
         <p class="lede" id="periode">Mesuré sur ta machine. Rien d'inventé.</p>
-        <a class="btn" href="#heures">Voir mon année ↓</a>
-        <button class="btn outline" type="button" data-ouvrir-creer>Créer mon wrap</button>
+        <a class="btn mesure-only" href="#heures">Voir mon année ↓</a>
+        <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
+        <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
+        <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
-      <p class="mode exemple">Tu regardes l'exemple d'Opaline. Ton wrap à toi se calcule sur ta machine et reste dans ton navigateur : rien n'est collecté, et ce projet n'a aucun lien avec Anthropic.</p>
+      <p class="mode exemple mesure-only">Tu regardes l'exemple d'Opaline. Ton wrap à toi se calcule sur ta machine et reste dans ton navigateur : rien n'est collecté, et ce projet n'a aucun lien avec Anthropic.</p>
+      <p class="mode vitrine-only">Un prompt à coller dans Claude, une dizaine de questions, et ta page est là, avec treize cartes à partager. Rien ne quitte ton navigateur : aucune donnée collectée, et ce projet n'a aucun lien avec Anthropic.</p>
       <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
     </div>
   </section>
@@ -141,7 +145,8 @@
   <section class="cartes" id="cartes" aria-labelledby="cartes-titre">
     <div class="wrap">
       <h2 class="h2 reveal" id="cartes-titre">tes cartes à partager</h2>
-      <p class="lede reveal" style="margin-top:1.5rem">Treize cartes, une idée chacune, au format d'une story.</p>
+      <p class="lede reveal mesure-only" style="margin-top:1.5rem">Treize cartes, une idée chacune, au format d'une story.</p>
+      <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Treize cartes au format story, une idée chacune, à exporter en PNG. Ici avec des chiffres fictifs : les tiens prendront leur place.</p>
     </div>
     <div class="wrap player">
       <div class="segs" id="segs" aria-hidden="true"></div>
@@ -167,6 +172,22 @@
     </div>
   </section>
 
+  <section class="comment vitrine-only" id="comment">
+    <div class="wrap">
+      <h2 class="h2 reveal">trois gestes, et c'est à toi</h2>
+      <div class="gestes reveal">
+        <article class="geste-bloc"><span class="geste-num" aria-hidden="true">1</span><h3 class="h3">Copie le prompt</h3><p>Il tient en une page : il explique à Claude ce qu'on cherche et la forme exacte de la réponse.</p></article>
+        <article class="geste-bloc"><span class="geste-num" aria-hidden="true">2</span><h3 class="h3">Réponds à Claude</h3><p>Dix questions sur ton année, posées par petits groupes. Tu ne connais pas tes chiffres ? Il t'aide à les estimer, et il le dit.</p></article>
+        <article class="geste-bloc"><span class="geste-num" aria-hidden="true">3</span><h3 class="h3">Colle sa réponse</h3><p>La page s'affiche avec tes chiffres, ton profil, ton titre de l'année et tes cartes. Tout reste dans ton navigateur.</p></article>
+      </div>
+      <div class="promesses reveal">
+        <p><b>Rien n'est collecté.</b> Pas de compte, pas de formulaire envoyé, pas de mesure d'audience : ton wrap vit dans le stockage local de ton navigateur, et tu l'effaces d'un clic.</p>
+        <p><b>Rien n'est inventé.</b> Chaque chiffre porte sa source et sa limite, y compris quand c'est une estimation faite avec Claude.</p>
+        <p><b>Indépendant.</b> Un projet personnel d'Opaline Mustière, en code ouvert, sans lien ni partenariat avec Anthropic, qui édite Claude.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="creer-section" id="creer-mon-wrap">
     <div class="wrap">
       <h2 class="h2 reveal">fais le tien</h2>
@@ -186,6 +207,21 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
         </article>
       </div>
       <p class="note reveal">Aucune donnée n'est collectée : ton wrap est gardé dans le stockage local de ton navigateur, sur ton appareil, et tu peux l'effacer d'un clic. Projet personnel d'Opaline Mustière, indépendant, sans partenariat ni lien avec Anthropic.</p>
+    </div>
+  </section>
+
+  <section class="faq vitrine-only" id="faq">
+    <div class="wrap">
+      <h2 class="h2 reveal">questions qu'on se pose</h2>
+      <div class="faq-liste reveal">
+        <details><summary>Où vont mes données ?</summary><p>Nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Cette page n'a pas de serveur, pas de compte, pas de mesure d'audience. Un clic sur « Revenir à l'exemple » l'efface.</p></details>
+        <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
+        <details><summary>Et si j'utilise Claude Code ?</summary><p>Un script lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Il est dans le dépôt GitHub, avec le skill qui l'accompagne.</p></details>
+        <details><summary>Je peux corriger ce que Claude a écrit ?</summary><p>Oui : le bloc est du texte, tu peux le modifier avant de le coller, et le recoller autant de fois que tu veux. Les chiffres sont les tiens, les textes sont des brouillons.</p></details>
+        <details><summary>C'est un produit Anthropic ?</summary><p>Non. C'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT. « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien.</p></details>
+        <details><summary>Et ChatGPT, Mistral, les autres ?</summary><p>Pas pour l'instant : le prompt et le script sont écrits pour Claude. Si l'outil s'ouvre à d'autres assistants, il changera de nom.</p></details>
+      </div>
+      <div class="actions reveal"><button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button></div>
     </div>
   </section>
 </main>

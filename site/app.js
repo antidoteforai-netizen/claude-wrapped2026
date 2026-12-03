@@ -127,7 +127,11 @@ const txt = (s, d = "") => (s == null ? d : String(s));
 (stock ? Promise.resolve(stock) : fetch("data.json").then((r) => r.json())).then((D) => {
   const lib = txt(D.periode && D.periode.libelle, "cette année");
   const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
-  $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
+  /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
+  const vitrine = !!D.exemple && !stock;
+  document.body.classList.toggle("vitrine", vitrine);
+  if (vitrine) { $("#h1").innerHTML = "ton année avec claude,<br>en treize cartes"; $("#periode").textContent = "Tes heures, tes projets, ton profil, ton rythme : une page à toi, et des cartes à partager. Gratuit, sans compte, sans code."; $("#cartes-titre").textContent = "ce que tu obtiens"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
   /* heures */
@@ -461,7 +465,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
 
   /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
   $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%">${k.body}</div>`).join("");
-  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local). Rien n'est envoyé, rien n'est collecté." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
+  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local). Rien n'est envoyé, rien n'est collecté." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur : rien n'est envoyé ni collecté." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
   document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { dlg.showModal(); }));

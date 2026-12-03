@@ -291,6 +291,31 @@ code { font: 400 .9em var(--font-mono); background: var(--gray-150); padding: .1
 .foot p { font: var(--w-600) clamp(1.75rem, 4vw, 3.25rem)/1.05 var(--font-sans); letter-spacing: -.02em; max-width: 20ch; }
 .foot small { display: block; margin-top: var(--sp-48); font-size: 1rem; max-width: 70ch; }
 
+/* vitrine : la page publique sans wrap collé montre l'outil, pas une année ; les sections mesurées attendent le bloc de la personne */
+.vitrine-only { display: none; }
+body.vitrine .vitrine-only { display: block; }
+body.vitrine .btn.vitrine-only { display: inline-flex; }
+body.vitrine .mesure-only, body.vitrine #nav-cartes, body.vitrine #heures, body.vitrine #profil, body.vitrine #projets, body.vitrine #mois, body.vitrine #aboutis, body.vitrine #outils, body.vitrine #connexions, body.vitrine #rythme, body.vitrine #titre, body.vitrine #conclusion { display: none; }
+body.vitrine .hero { min-height: 92svh; }
+body.vitrine .hero .display { font-size: clamp(3rem, 7vw, 6rem); max-width: 11ch; }
+body.vitrine .fan { width: 26rem; height: 23rem; right: 3%; }
+body.vitrine .mini-card { width: 10rem; }
+.gestes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-24); margin-top: var(--sp-48); }
+.geste-bloc { background: var(--gray-100); border-radius: var(--br-48); padding: var(--sp-32); display: grid; gap: var(--sp-12); align-content: start; }
+.geste-bloc .h3 { margin: 0; }
+.geste-num { font: var(--w-800) 3.5rem/1 var(--font-sans); letter-spacing: -.04em; color: var(--clay); }
+.promesses { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-32); margin-top: var(--sp-64); }
+.promesses p { font-size: 1rem; line-height: 1.5; color: var(--gray-600); }
+.promesses b { display: block; font-weight: var(--w-500); color: var(--gray-950); margin-bottom: var(--sp-4); }
+.faq-liste { margin-top: var(--sp-48); max-width: 48rem; }
+.faq-liste details { border-top: 1px solid var(--border-strong); padding: var(--sp-16) 0; }
+.faq-liste summary { cursor: pointer; font: var(--w-500) 1.125rem/1.4 var(--font-sans); list-style: none; display: flex; justify-content: space-between; gap: var(--sp-16); }
+.faq-liste summary::after { content: "+"; color: var(--clay); font-weight: var(--w-500); }
+.faq-liste details[open] summary::after { content: "–"; }
+.faq-liste summary::-webkit-details-marker { display: none; }
+.faq-liste details p { margin-top: var(--sp-12); color: var(--gray-600); max-width: 62ch; }
+.faq .actions { margin-top: var(--sp-48); }
+@media (max-width: 760px) { .gestes, .promesses { grid-template-columns: 1fr; } }
 /* exemple ou wrap personnel : une ligne sous le hero, et le bouton texte « revenir à l'exemple » */
 .mode { margin-top: var(--sp-24); font-size: .875rem; color: var(--gray-600); max-width: 62ch; }
 .mode.perso, body.perso .mode.exemple { display: none; }

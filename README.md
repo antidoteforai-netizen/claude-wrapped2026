@@ -2,7 +2,7 @@
 
 Ton année avec Claude, en chiffres mesurés et en treize cartes à partager : heures, projets, profil, rythme, skills et serveurs MCP, un flop assumé, des conseils pour ce que tu n'utilises pas encore, et un export PNG ou PDF des cartes au format story. Rien ne quitte ton ordinateur.
 
-Démo avec mes propres chiffres : [opaline.design/ressources/claudewrapped](https://opaline.design/ressources/claudewrapped/). English summary at the end.
+Page publique, avec un exemple fictif et le bouton « Créer mon wrap » : [opaline.design/ressources/claudewrapped](https://opaline.design/ressources/claudewrapped/). English summary at the end.
 
 ![aperçu de la page](docs/apercu.png)
 
@@ -40,7 +40,7 @@ Claude Code purge les transcripts plus anciens que `cleanupPeriodDays` (30 jours
 
 ## Le fichier de données
 
-Tout est dans `site/data.json` : le script l'écrit, le prompt d'interview en produit un équivalent, et la page le lit. Chaque section est optionnelle : une clé absente masque la section correspondante au lieu de casser la page. Les textes (verdict, titre de l'année, conseils, prompts) sont des brouillons à réécrire à ta façon ; les chiffres ne bougent pas. Le `data.json` du dépôt est mon propre wrap, qui sert d'exemple.
+Tout est dans `site/data.json` : le script l'écrit, le prompt d'interview en produit un équivalent, et la page le lit. Chaque section est optionnelle : une clé absente masque la section correspondante au lieu de casser la page. Les textes (verdict, titre de l'année, conseils, prompts) sont des brouillons à réécrire à ta façon ; les chiffres ne bougent pas. Le `data.json` du dépôt est un exemple fictif marqué `exemple: true` : avec cette clé, la page se présente comme une vitrine de l'outil tant que personne n'a collé son wrap ; sans elle, elle affiche directement l'année décrite.
 
 ## Héberger la page ailleurs
 
