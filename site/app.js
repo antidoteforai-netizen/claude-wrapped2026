@@ -90,7 +90,7 @@ document.addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(b.dataset.prompt);
     b.dataset.busy = "1"; b.classList.add("balaye");
     await fondu(b, "Copié");
-    etat.textContent = `Prompt « ${b.dataset.nom} » copié : colle-le dans une nouvelle session Claude Code.`;
+    etat.textContent = `Prompt « ${b.dataset.nom} » copié : colle-le dans Claude.`;
     setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
   }
   catch { etat.textContent = "Copie refusée par le navigateur : sélectionne le texte ci-dessous."; etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
@@ -145,9 +145,82 @@ const MANQUES = {
   titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
   conclusion: ["Et maintenant", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
 };
-const promptManque = (id) => `Dans mon bloc « Wrap Claude 2026 », la section « ${MANQUES[id][0]} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement ce fragment JSON (clés : ${MANQUES[id][1]}), que je collerai dans mon bloc existant au même niveau que les autres clés.`;
+const promptManque = (id) => `Dans mon bloc « Wrap Claude 2026 », la section « ${MANQUES[id][0]} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : ${MANQUES[id][1]}), que je recollerai tel quel dans la page.`;
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
+
+/* parcours : le bloc collé. La réponse de Claude arrive souvent entière, avec du texte autour, des balises ```json ou des guillemets typographiques :
+   la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un wrap complet), sinon une ou plusieurs sections
+   dont toutes les clés sont celles d'un wrap (le morceau qui complète un wrap affiché). Sans rien de bon, elle dit pourquoi : vide, rien, coupe ou abime. */
+const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source"];
+const finObjet = (s, i) => { let d = 0, chaine = false; for (let j = i; j < s.length; j++) { const c = s[j]; if (chaine) { if (c === "\\") j++; else if (c === '"') chaine = false; } else if (c === '"') chaine = true; else if (c === "{") d++; else if (c === "}" && !--d) return j; } return -1; };
+const reparerJson = (s) => s.replace(/[“”„‟″]/g, '"').replace(/[  ]/g, " ").replace(/,(\s*[}\]])/g, "$1");
+const extraireBloc = (texte) => {
+  const brut = String(texte || "").replace(/^﻿/, "").replace(/[​-‍⁠]/g, "");
+  if (!brut.trim()) return { raison: "vide" };
+  let coupe = false, abime = false;
+  const lire = (s) => {
+    /* un morceau n'est jamais pris à l'intérieur d'un bloc coupé ou abîmé : ce serait une sous-partie, pas une section */
+    let complet = null, morceau = null, apresCoupe = false, casseJusqua = -1;
+    for (let i = s.indexOf("{"); i >= 0 && !complet; i = s.indexOf("{", i + 1)) {
+      const f = finObjet(s, i);
+      if (f < 0) { coupe = apresCoupe = true; continue; }
+      let o = null; try { o = JSON.parse(s.slice(i, f + 1)); } catch { abime = true; casseJusqua = Math.max(casseJusqua, f); }
+      if (!o || typeof o !== "object" || Array.isArray(o)) continue;
+      if (o.periode) complet = o;
+      else if (!apresCoupe && i > casseJusqua && !morceau && Object.keys(o).length && Object.keys(o).every((k) => CLES_WRAP.includes(k))) morceau = o;
+      i = f;
+    }
+    return complet ? { bloc: complet } : morceau ? { bloc: morceau, morceau: true } : null;
+  };
+  /* sans accolades autour : « "heures": { … } » tel que Claude rend parfois un morceau */
+  const nu = brut.replace(/```(?:json)?/gi, "").trim();
+  return lire(brut) || lire(reparerJson(brut)) || (/^"[a-z_]+"\s*:/.test(nu) && lire(`{${reparerJson(nu)}}`)) || { raison: coupe ? "coupe" : abime ? "abime" : "rien" };
+};
+/* les messages d'aide de la boîte : la réassurance d'abord, puis le geste qui marche, jamais la cause technique */
+const AIDE_COLLAGE = {
+  rien: "Rien de grave, il me manque juste le bloc de Claude : sous son bloc de code, le bouton Copier prend tout ce qu'il faut, et tu peux le recoller ici même avec du texte autour.",
+  coupe: "Rien de grave, le bloc s'arrête juste avant la fin, ce qui arrive quand la réponse est longue : écris « continue » à Claude, puis recolle sa réponse en entier.",
+  abime: "Rien de grave, le bloc est presque bon mais un caractère le gêne : demande à Claude de te le rendre en un seul bloc de code, puis recolle-le ici.",
+  morceau: "Ce morceau complète un wrap déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début."
+};
+const AIDE_IMPORT = {
+  illisible: "Rien de grave, ce fichier ne s'ouvre simplement pas comme un export claude.ai : prends le zip reçu par e-mail après « Exporter les données », ou le fichier conversations.json qu'il contient.",
+  absent: "Rien de grave, ce zip ne contient pas tes conversations : prends celui que Claude t'a envoyé par e-mail après « Exporter les données ».",
+  "sans-date": "Rien de grave, je ne trouve aucun message daté dans ce fichier, et le prompt de l'onglet « Le prompt » marche dans n'importe quel Claude.",
+  zip: "Rien de grave, ton navigateur ne sait pas ouvrir ce zip : dézippe-le d'un double clic, puis dépose le fichier conversations.json qu'il contient."
+};
+/* l'étude, seulement si sa case est cochée : des chiffres et des catégories tirés du bloc, jamais un texte libre ni un nom de projet */
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const chiffre = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : undefined);
+const modeleCourt = (n) => { const p = String(n || "").toLowerCase().replace(/^claude[- ]/, "").split(/[-\s]+/).filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^(opus|sonnet|haiku)$/.test(x)); const v = p.filter((x) => /^\d{1,2}(\.\d)?$/.test(x)).join("."); return fam ? `${fam}${v ? " " + v : ""}` : "autre"; };
+const donneesEtude = (d, chemin) => {
+  const h = d.heures || {}, est = h.estimation && h.estimation.retenue, types = (d.profil && d.profil.types) || [];
+  const dom = types.filter((t) => t && t.actif).sort((a, b) => (b.appels || 0) - (a.appels || 0))[0];
+  const m0 = ((d.mois && d.mois.classement) || [])[0], mod = ((d.modeles && d.modeles.top) || [])[0];
+  const listes = [d.skills && d.skills.top, d.agents && d.agents.top, d.connexions && d.connexions.mcp, d.connexions && d.connexions.outils, d.connexions && d.connexions.cli].filter(Array.isArray);
+  const out = {
+    heures: chiffre(est || h.total),
+    projets: chiffre(d.aboutis && typeof d.aboutis.total === "number" ? d.aboutis.total : d.projets && Array.isArray(d.projets.top5) ? d.projets.top5.length : undefined),
+    mois: m0 ? (MOIS_FR.findIndex((m) => String(m0.mois).toLowerCase().startsWith(m)) + 1) || undefined : undefined,
+    profil: dom && Object.keys(LOGOS).includes(dom.id) ? dom.id : undefined,
+    modele: mod ? modeleCourt(mod.nom) : undefined,
+    part_modele: mod ? chiffre(mod.part) : undefined,
+    outils: listes.length ? listes.reduce((n, l) => n + l.length, 0) : undefined,
+    interface: d.source === "export claude.ai" ? "export claude.ai" : chemin === "claude-code" ? "claude code" : "prompt",
+    source: est || /estim/i.test(`${h.methode || ""} ${d.limite_generale || ""}`) ? "estime" : "compte"
+  };
+  Object.keys(out).forEach((k) => out[k] === undefined && delete out[k]);
+  return out;
+};
+/* l'accord de téléchargement est lié au wrap : son identité (période et heures) est gardée avec lui ; un autre wrap collé, ou l'effacement, le fait oublier */
+const ACCORD = "wrap-accord";
+const identite = (d) => ({ periode: txt(d && d.periode && d.periode.libelle), heures: d && d.heures && d.heures.total != null ? d.heures.total : null });
+const memeWrap = (a, b) => { if (!a || !b) return false; const x = identite(a), y = identite(b); return x.periode === y.periode && (x.heures == null || y.heures == null || x.heures === y.heures); };
+const lireAccord = () => { try { return JSON.parse(localStorage.getItem(ACCORD) || "null"); } catch { return null; } };
+const accordValide = (d) => { const a = lireAccord(); return !!(a && d && memeWrap(a.wrap, d)); };
+const garderAccord = (d) => { try { localStorage.setItem(ACCORD, JSON.stringify({ le: new Date().toISOString(), wrap: { periode: { libelle: identite(d).periode }, heures: { total: identite(d).heures } } })); } catch {} };
+const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} };
 
 (stock ? Promise.resolve(stock) : fetch("data.json").then((r) => r.json())).then((D) => {
   const lib = txt(D.periode && D.periode.libelle, "cette année");
@@ -458,6 +531,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const style = document.createElementNS(XH, "style");
     style.textContent = await cssPourExport();
     const clone = card.cloneNode(true);
+    /* parcours : le premier prompt s'écrit lettre à lettre quand on passe sur sa carte ; l'image le prend toujours en entier */
+    clone.querySelectorAll(".type-in").forEach((t) => { t.textContent = t.dataset.text || t.textContent; });
     clone.style.cssText = `width:${W}px;height:${H}px;aspect-ratio:auto;box-shadow:none;margin:0;border:0;border-radius:0`;
     racine.append(style, clone);
     const xml = new XMLSerializer().serializeToString(racine);
@@ -474,82 +549,139 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
   const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const nomCarte = (i) => `wrap-claude-2026-${String(i + 1).padStart(2, "0")}.png`;
-  const echec = (e) => etat(`Export PNG impossible dans ce navigateur (${e.message}). Passe par « Enregistrer en PDF », ou ouvre la page dans Chrome.`);
+  /* parcours : jamais de cause technique à l'écran, seulement le geste qui marche à la place */
+  const echec = (e) => { console.warn("export PNG :", e && e.message); etat("L'image n'a pas pu se fabriquer dans ce navigateur, alors choisis « Toutes en PDF » ou ouvre la page dans Chrome."); return false; };
   window.__carteEnPng = carteEnPng;
+  /* chaque carte fabriquée reste en mémoire le temps de la visite : le partage qui suit un téléchargement part aussitôt, sans refaire l'image,
+     ce qui garde la feuille de partage dans le geste de la personne (Safari la refuse sinon) */
+  const pretes = new Map(), enFabrication = new Map();
+  const rendre = (i) => {
+    if (!enFabrication.has(i)) enFabrication.set(i, carteEnPng(items[i]).then((b) => { pretes.set(i, b); return b; }, (e) => { enFabrication.delete(i); throw e; }));
+    return enFabrication.get(i);
+  };
   /* pendant la fabrication, le chargeur tourne à côté du texte d'état */
   const etatCharge = (m) => enCours($("#copie-etat"), m);
-  $("#png-one").addEventListener("click", async () => {
-    etatCharge(`Préparation de la carte ${idx + 1}…`);
-    try { telecharger(await carteEnPng(items[idx]), nomCarte(idx)); etat(`Carte ${idx + 1} enregistrée en PNG.`); } catch (e) { echec(e); }
-  });
-  $("#png-all").addEventListener("click", async () => {
-    try {
-      for (let i = 0; i < items.length; i++) { etatCharge(`Carte ${i + 1} sur ${items.length}…`); telecharger(await carteEnPng(items[i]), nomCarte(i)); await new Promise((r) => setTimeout(r, 350)); }
-      etat(`Les ${items.length} cartes sont enregistrées en PNG. Si le navigateur demande l'autorisation des téléchargements multiples, accepte-la puis relance.`);
-    } catch (e) { echec(e); }
-  });
-  /* la boîte d'impression bloque la page : le chargeur s'affiche d'abord, le temps de deux images, puis la boîte s'ouvre */
-  $("#pdf").addEventListener("click", () => {
-    etatCharge("Préparation du PDF…");
-    requestAnimationFrame(() => requestAnimationFrame(() => { window.print(); etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); }));
-  });
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const EXPORTS = {
+    "png-one": async () => {
+      etatCharge(`Préparation de la carte ${idx + 1}…`);
+      try { telecharger(await rendre(idx), nomCarte(idx)); etat(`Ta carte ${idx + 1} est dans tes téléchargements.`); return true; } catch (e) { return echec(e); }
+    },
+    "png-all": async () => {
+      try {
+        for (let i = 0; i < items.length; i++) { etatCharge(`Carte ${i + 1} sur ${items.length}…`); telecharger(await rendre(i), nomCarte(i)); await pause(350); }
+        etat(`Tes ${items.length} cartes sont dans tes téléchargements, et s'il en manque, autorise les téléchargements multiples puis relance.`);
+        return true;
+      } catch (e) { return echec(e); }
+    },
+    /* la boîte d'impression bloque la page : le chargeur s'affiche d'abord, le temps de deux images, puis la boîte s'ouvre */
+    pdf: () => new Promise((res) => {
+      etatCharge("Préparation du PDF…");
+      requestAnimationFrame(() => requestAnimationFrame(() => { window.print(); etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); res(true); }));
+    }),
+    copier: async () => { $("#copier").click(); return false; }
+  };
+  $("#png-one").addEventListener("click", () => EXPORTS["png-one"]());
+  $("#png-all").addEventListener("click", () => EXPORTS["png-all"]());
+  $("#pdf").addEventListener("click", () => EXPORTS.pdf());
 
-  /* export en un geste : les pastilles choisissent le format, le bouton plein fait l'action, « Partager » passe par le partage natif ou copie le lien */
+  /* export en un geste : les pastilles choisissent le format (les quatorze cartes en PNG par défaut), le bouton plein fait l'action */
   const formats = $(".formats"), exporter = $("#exporter");
-  let fmt = "png-one";
-  const choisirFmt = (b) => { fmt = b.dataset.fmt; exporter.textContent = b.dataset.label; formats.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); };
+  let fmt = "png-all";
+  const libelleFmt = (b) => (b.dataset.fmt === "png-all" ? `Télécharger mes ${items.length} cartes` : b.dataset.label);
+  const choisirFmt = (b) => { fmt = b.dataset.fmt; exporter.textContent = libelleFmt(b); formats.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); };
+  choisirFmt(formats.querySelector('[data-fmt="png-all"]'));
   formats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisirFmt(b); b.focus(); } });
   formats.addEventListener("keydown", (e) => { const bs = [...formats.children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisirFmt(bs[(i + 1) % bs.length]); bs[(i + 1) % bs.length].focus(); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = (i - 1 + bs.length) % bs.length; choisirFmt(bs[j]); bs[j].focus(); } });
-  exporter.addEventListener("click", () => { compter("wrap-export", { format: fmt }); $("#" + fmt).click(); });
 
-  /* téléchargement contre un e-mail : quand la page a un point d'entrée (meta lead-endpoint), l'export de son propre wrap passe d'abord par un e-mail, retenu ensuite dans ce navigateur, et le kit s'ouvre avec.
-     Le wrap, lui, ne part jamais. Si le serveur ne répond pas ou n'est pas branché, le téléchargement se fait quand même : la personne a fait sa part. Sans point d'entrée (copie du dépôt), rien ne change. */
-  const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, dlForm = $("#dl-form"), qForm = $("#questions");
-  let dernierEmail = "";
+  /* partage : la feuille de partage du téléphone avec l'image de la carte quand le navigateur sait partager un fichier, sinon le lien copié,
+     propre et marqué utm_source=partage pour que la boucle se mesure ; sur ordinateur, la personne apprend que son ami verra un exemple */
+  const partageImage = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "x.png", { type: "image/png" })] })); } catch { return false; } })();
+  const lienPartage = () => `${location.origin}${location.pathname}?utm_source=partage&utm_medium=wrap`;
+  /* rend true quand la carte ou le lien est parti, null quand la personne a refermé la feuille, false sinon ; sans repli, un échec de la feuille ne copie pas le lien */
+  const partager = async (i, depuis, sortie, repli = true) => {
+    const dire = (m) => { if (sortie) sortie.textContent = m; };
+    const url = lienPartage();
+    if (partageImage) {
+      try {
+        let b = pretes.get(i);
+        if (!b) { if (sortie) enCours(sortie, "Ta carte se prépare…"); b = await rendre(i); }
+        await navigator.share({ files: [new File([b], nomCarte(i), { type: "image/png" })], title: "Mon Wrap Claude 2026", text: `Mon année avec Claude, en cartes. Fais la tienne ici : ${url}` });
+        dire("Ta carte est partie, et si on te répond avec la sienne, comparez vos titres.");
+        compter("wrap-partage", { depuis, geste: "image" });
+        return true;
+      } catch (e) { if (e && e.name === "AbortError") { dire(""); return null; } dire(""); if (!repli) return false; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      dire("Lien copié : ton ami verra un exemple pour créer le sien, alors envoie-lui aussi ta carte.");
+      compter("wrap-partage", { depuis, geste: "lien" });
+      return true;
+    } catch { dire(`Ton navigateur a bloqué la copie, alors copie cette adresse : ${url}`); return false; }
+  };
+  /* juste après un téléchargement réussi : le bloc « partage tes cartes » s'ouvre avec le seul bouton plein, le bouton d'export passe en contour */
+  const blocPartage = $("#partage"), partagerApres = $("#partager-apres");
+  const carteAPartager = () => idx;
+  const apresTelechargement = () => {
+    const premier = blocPartage.hidden;
+    blocPartage.hidden = false; $("#partager").hidden = true; exporter.classList.add("outline");
+    if (!partageImage) { $("#partage-texte").textContent = "Envoie tes cartes à quelqu'un qui utilise Claude : le lien lui montre un exemple pour créer son wrap, alors joins-y ce que tu viens de télécharger."; partagerApres.textContent = "Copier le lien"; }
+    if (premier) partagerApres.focus();
+    if (dernierEmail && qForm && !qForm.dataset.fait) qForm.hidden = false;
+    if (partageImage) rendre(carteAPartager()).catch(() => {});
+  };
+  partagerApres.addEventListener("click", () => partager(carteAPartager(), "apres-telechargement", $("#partage-etat")));
+  const lancerExport = async () => { compter("wrap-export", { format: fmt }); const ok = await EXPORTS[fmt](); if (ok) apresTelechargement(); return ok; };
+  /* l'e-mail se donne avant d'afficher le wrap ; le bouton ne le redemande que si ce wrap n'en a pas reçu (serveur en panne, wrap gardé d'avant) */
+  exporter.addEventListener("click", () => (porteOuverte() ? lancerExport() : ouvrirEcranEmail("telechargement")));
+
+  /* parcours : l'e-mail est demandé une fois par wrap, sur l'écran « ton wrap est prêt » de la boîte, avant l'affichage ; l'accord (wrap-accord) porte l'identité du wrap,
+     un nouveau wrap le fait oublier. Sans point d'entrée (copie du dépôt, local), rien n'est demandé et tout est libre. */
+  const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, qForm = $("#questions");
+  let dernierEmail = ""; try { dernierEmail = sessionStorage.getItem("wrap-email-session") || ""; } catch {}
   if (!leadUrl) document.querySelectorAll(".si-lead").forEach((e) => e.remove());
-  let libre = !leadUrl || !stock || !!localStorage.getItem("wrap-kit");
-  const verrou = () => { dlForm.hidden = libre; exporter.hidden = !libre; };
-  verrou();
-  dlForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const err = $("#dl-erreur"), email = dlForm.email.value.trim(), b = dlForm.querySelector("button[type=submit]");
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { err.textContent = "Cette adresse ne ressemble pas à un e-mail."; dlForm.email.focus(); return; }
-    if (!dlForm.consentement.checked) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; dlForm.consentement.focus(); return; }
-    err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
-    let r = null, d = {};
-    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, consentement: true, site: dlForm.site.value, source: origine(), objet: "telechargement" }) }); d = await r.json().catch(() => ({})); } catch {}
-    b.disabled = false; b.textContent = "Télécharger mon wrap";
-    if (r && (r.status === 400 || r.status === 429)) { err.textContent = d.erreur || "L'envoi n'a pas abouti."; dlForm.email.focus(); return; }
-    if (r && r.ok && d.ok) { localStorage.setItem("wrap-kit", new Date().toISOString()); const kf = $("#kit-form"), ko = $("#kit-ok"); if (kf && ko) { kf.hidden = true; ko.hidden = false; } dernierEmail = email; qForm.hidden = false; compter("wrap-email", { objet: "telechargement" }); }
-    libre = true; verrou(); exporter.focus(); compter("wrap-export", { format: fmt }); $("#" + fmt).click();
-  });
+  let libreSession = false;
+  const porteOuverte = () => !leadUrl || !stock || accordValide(stock) || libreSession;
+  /* un bouton qui attend : il garde le focus (aria-disabled plutôt que disabled) et montre le chargeur avec son texte */
+  const attendre = (b, texte) => { b.setAttribute("aria-disabled", "true"); enCours(b, texte); };
+  const rendreMain = (b, texte) => { b.removeAttribute("aria-disabled"); b.textContent = texte; };
+  const messageServeur = (d, defaut) => (d && typeof d.erreur === "string" && d.erreur.length < 200 ? d.erreur : defaut);
+  const RE_MAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i;
   document.querySelectorAll("[data-reseau]").forEach((l) => l.addEventListener("click", () => compter("wrap-suivre", { reseau: l.dataset.reseau })));
   /* cinq questions facultatives, montrées juste après un e-mail bien reçu ; elles partent avec cet e-mail et rien d'autre */
   qForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(qForm), reponses = {}, etatQ = $("#questions-etat"), b = qForm.querySelector("button[type=submit]");
+    if (b.getAttribute("aria-disabled") === "true") return;
     for (const k of ["usage", "objectif", "frein", "preference", "libre"]) { const v = String(f.get(k) || "").trim(); if (v) reponses[k] = v.slice(0, 600); }
-    if (!Object.keys(reponses).length) { etatQ.textContent = "Choisis au moins une réponse."; return; }
-    b.disabled = true; etatQ.textContent = "Envoi…";
-    try {
-      const r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, consentement: true, site: "", source: origine(), objet: "questions", reponses }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
-      const merci = document.createElement("p"); merci.className = "h3"; merci.tabIndex = -1; merci.textContent = "Merci, c'est noté.";
-      qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
-    } catch (x) { etatQ.textContent = x.message; b.disabled = false; }
+    if (!Object.keys(reponses).length) { etatQ.textContent = "Choisis au moins une réponse, même une seule."; return; }
+    const libelle = b.textContent; attendre(b, "Envoi…"); etatQ.textContent = "";
+    let r = null, d = {};
+    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, consentement: true, site: "", source: origine(), objet: "questions", reponses }) }); d = await r.json().catch(() => ({})); } catch {}
+    rendreMain(b, libelle);
+    if (r && r.ok && d.ok) {
+      const merci = document.createElement("p"); merci.className = "h3"; merci.tabIndex = -1; merci.textContent = "Merci, tes réponses m'aident à choisir la prochaine ressource.";
+      qForm.dataset.fait = "1"; qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
+    } else etatQ.textContent = messageServeur(r && r.status < 500 ? d : null, "L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant.");
   });
-  $("#partager").addEventListener("click", async () => {
-    compter("wrap-partage");
-    const url = location.href.split("#")[0], titre = "Mon Wrap Claude 2026";
-    try {
-      if (navigator.share) {
-        let data = { title: titre, text: "Mon année avec Claude, en cartes.", url };
-        try { const blob = await carteEnPng(items[idx]); const file = new File([blob], nomCarte(idx), { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) data = { title: titre, files: [file] }; } catch {}
-        await navigator.share(data); etat("Partagé.");
-      } else { await navigator.clipboard.writeText(url); etat("Lien de la page copié : colle-le où tu veux."); }
-    } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(url); etat("Lien de la page copié."); } catch { etat("Partage impossible ici : copie l'adresse de la page."); } } }
-  });
+  $("#partager").addEventListener("click", () => partager(idx, "cartes", $("#copie-etat")));
+  /* le raccourci du hero, en mode perso : la feuille de partage avec la carte résumé quand le téléphone sait partager une image, sinon le bloc d'export.
+     Le bloc est au bas de la section des cartes, qui colle puis se fait recouvrir : on défile juste assez pour que son bas soit à l'écran, puis le focus va au bouton */
+  const resume = Math.max(0, items.findIndex((c) => c.classList.contains("final")));
+  const montrerExport = () => {
+    const zone = $("#telecharger"), m = document.querySelector("main");
+    m.classList.add("sans-pile"); const r = zone.getBoundingClientRect(), haut = r.top + scrollY, bas = r.bottom + scrollY; m.classList.remove("sans-pile");
+    const y = bas - haut > innerHeight - nav.offsetHeight - 80 ? haut - nav.offsetHeight - 16 : Math.max(0, bas + 32 - innerHeight);
+    scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    const cible = [$("#exporter"), $("#dl-email")].find((b) => b && b.offsetParent);
+    if (cible) cible.focus({ preventScroll: true });
+  };
+  document.querySelectorAll("[data-partager-hero]").forEach((a) => a.addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (partageImage && (await partager(resume, "hero", null, false)) !== false) return;
+    montrerExport();
+  }));
+  if (stock && partageImage) setTimeout(() => rendre(resume).catch(() => {}), 1500);
 
   $("#copier").addEventListener("click", async () => {
     const resume = [`Wrap Claude 2026 (${lib})`, HH ? `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""].filter(Boolean).join("\n");
@@ -592,14 +724,48 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local) et n'est envoyé nulle part." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur et n'est envoyé nulle part." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
-  document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta"); dlg.showModal(); }));
+  /* parcours : la boîte a deux modes. Création (vitrine) : trois onglets, le prompt, l'export ou Claude Code. Mise à jour (un wrap est affiché, bouton data-completer) :
+     une seule zone où recoller un bloc complet ou une section, que la page range dans le wrap sans l'effacer. Dans les deux, l'aide pas à pas se déplie en bas. */
+  const onglets = [...dlg.querySelectorAll('[role="tab"]')], aide = $("#aide"), message = $("#erreur-json"), cta = dlg.querySelector(".wd-cta");
+  const choisirOnglet = (o) => { onglets.forEach((x) => { const on = x === o; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; }); dire(""); };
+  /* le message d'aide : jamais une cause technique, toujours ce qu'on fait maintenant, avec le lien vers le pas à pas quand ça coince */
+  const dire = (texte, champ = null, avecAide = false) => {
+    message.replaceChildren();
+    dlg.querySelectorAll("textarea[aria-invalid]").forEach((t) => t.removeAttribute("aria-invalid"));
+    if (!texte) return;
+    const p = document.createElement("p"); p.textContent = texte; message.appendChild(p);
+    if (avecAide) { const b = document.createElement("button"); b.type = "button"; b.className = "lien"; b.textContent = "Voir l'aide pas à pas"; b.addEventListener("click", () => ouvrirAide("message")); message.appendChild(b); }
+    if (champ) { if (champ.tagName === "TEXTAREA") champ.setAttribute("aria-invalid", "true"); champ.focus(); }
+  };
+  let depuisAide = "boite";
+  const ouvrirAide = (depuis) => { depuisAide = depuis; aide.open = true; aide.querySelector("summary").focus(); aide.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }); };
+  aide.addEventListener("toggle", () => { if (aide.open) { compter("wrap-aide", { depuis: depuisAide }); depuisAide = "boite"; } });
+  const ouvrirBoite = (maj) => {
+    dlg.classList.toggle("maj", maj);
+    $("#creer-titre").textContent = maj ? "Complète ton wrap" : "Crée ton wrap";
+    cta.removeAttribute("aria-disabled"); cta.textContent = maj ? "Mettre à jour mon wrap" : "Afficher mon wrap";
+    dlg.querySelector(".wd-onglets").hidden = maj; $("#panneau-maj").hidden = !maj;
+    if (maj) onglets.forEach((x) => { $("#" + x.getAttribute("aria-controls")).hidden = true; });
+    else choisirOnglet(onglets.find((x) => x.getAttribute("aria-selected") === "true") || onglets[0]);
+    dire(""); aide.open = false;
+    dlg.showModal();
+    /* le prompt se charge dès l'ouverture, pour que sa copie reste dans le geste de la personne */
+    if (!maj) chargerPrompt().catch(() => {});
+  };
+  document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta"); ouvrirBoite(false); }));
+  document.querySelectorAll("[data-completer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta", { mode: "completer" }); ouvrirBoite(true); }));
   $("#json").addEventListener("input", () => compter("wrap-debut", { chemin: "collage" }), { once: true });
   $("#creer-fermer").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  /* boîte « Crée ton wrap » : deux onglets (prompt ou export), des ⓘ qui déplient le détail, une zone qui accepte le fichier glissé */
-  const onglets = [...dlg.querySelectorAll('[role="tab"]')];
-  const choisirOnglet = (o) => onglets.forEach((x) => { const on = x === o; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; });
-  onglets.forEach((o, i) => { o.addEventListener("click", () => choisirOnglet(o)); o.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = onglets[(i + d + onglets.length) % onglets.length]; choisirOnglet(n); n.focus(); }); });
+  /* trois onglets pilotables aux flèches, Début et Fin ; des ⓘ qui déplient le détail ; une zone qui accepte le fichier glissé */
+  onglets.forEach((o, i) => { o.addEventListener("click", () => choisirOnglet(o)); o.addEventListener("keydown", (e) => { const n = e.key === "ArrowRight" ? onglets[(i + 1) % onglets.length] : e.key === "ArrowLeft" ? onglets[(i - 1 + onglets.length) % onglets.length] : e.key === "Home" ? onglets[0] : e.key === "End" ? onglets[onglets.length - 1] : null; if (!n) return; e.preventDefault(); choisirOnglet(n); n.focus(); }); });
+  /* copier un texte affiché en clair (commandes, plan B) : la page garde le texte sous les yeux, et si le navigateur refuse, elle le sélectionne pour un copier à la main */
+  const copierTexte = async (source, etatEl, bravo) => {
+    try { await navigator.clipboard.writeText(source.textContent); etatEl.textContent = bravo; return true; }
+    catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(source); s.removeAllRanges(); s.addRange(r); etatEl.textContent = "Ton navigateur a bloqué la copie, alors le texte est sélectionné : copie-le avec ton clavier."; return false; }
+  };
+  $("#copier-commandes").addEventListener("click", async () => { if (await copierTexte($("#commandes"), $("#etat-commandes"), "Copié, et la dernière commande copiera ton bloc à son tour.")) compter("wrap-debut", { chemin: "claude-code" }); });
+  $("#copier-planb").addEventListener("click", async () => { if (await copierTexte($("#planb"), $("#etat-planb"), "Copié : colle-le dans une nouvelle conversation, puis recolle ici le bloc que Claude te rend.")) compter("wrap-planb"); });
   dlg.querySelectorAll(".wd-info").forEach((b) => b.addEventListener("click", () => { const t = $("#" + b.getAttribute("aria-controls")), ouvert = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", !ouvert); t.hidden = ouvert; }));
   const depot = $("#depot");
   ["dragenter", "dragover"].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.add("survol"); }));
@@ -609,41 +775,49 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* recommencer : une action destructrice demande confirmation (« Supprimer les données ? »), le focus revient au bouton d'origine si on garde */
   const confirme = $("#confirme");
   const demanderSuppression = () => { confirme.returnValue = "non"; confirme.showModal(); confirme.querySelector(".btn.outline").focus(); };
-  confirme.addEventListener("close", () => { if (confirme.returnValue === "oui") { localStorage.removeItem(CLE); location.hash = "#debut"; location.reload(); } });
+  confirme.addEventListener("close", () => { if (confirme.returnValue === "oui") { localStorage.removeItem(CLE); oublierAccord(); location.hash = "#debut"; location.reload(); } });
   confirme.addEventListener("click", (e) => { if (e.target === confirme) confirme.close("non"); });
   ["#effacer", "#recommencer"].forEach((s) => { const b = $(s); if (b) b.addEventListener("click", demanderSuppression); });
   let promptTexte = null;
-  const chargerPrompt = async () => promptTexte || (promptTexte = await (await fetch("prompt-wrap.md")).text());
+  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch("prompt-wrap.md"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
+  /* le prompt ne se charge pas (réseau) : le plan B de l'aide fait le même travail ; la copie est refusée : le prompt s'affiche, sélectionné, pour un copier à la main */
   $("#copier-interview").addEventListener("click", async () => {
     compter("wrap-debut", { chemin: "prompt" });
     const b = $("#copier-interview"), e = $("#etat-interview");
-    try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Copié. À toi de le coller dans Claude."; b.classList.add("fait"); }
-    catch { e.textContent = "La copie a été refusée : ouvre prompt-wrap.md dans un nouvel onglet et copie son contenu."; }
+    let texte = promptTexte;
+    if (!texte) { enCours(e, "Le prompt arrive…"); try { texte = await chargerPrompt(); } catch { e.textContent = ""; dire("Le prompt ne s'est pas chargé, sûrement une connexion qui a calé : réessaie dans un instant, ou prends le prompt du plan B dans l'aide, qui fait le même travail.", null, true); return; } }
+    try { await navigator.clipboard.writeText(texte); e.textContent = "Le prompt est copié et n'attend plus que Claude."; b.classList.add("fait"); }
+    catch {
+      e.textContent = "Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier.";
+      let t = $("#prompt-a-copier");
+      if (!t) { t = document.createElement("textarea"); t.id = "prompt-a-copier"; t.className = "wd-zone"; t.readOnly = true; t.rows = 6; t.setAttribute("aria-label", "Le prompt, à copier"); e.insertAdjacentElement("afterend", t); }
+      t.value = texte; t.focus(); t.select();
+    }
   });
   /* Import d'un export claude.ai (Réglages → Confidentialité → Exporter les données) : conversations.json, seul ou dans le zip reçu par e-mail, lu et mesuré dans le navigateur. C'est le chemin mesuré de celles et ceux qui n'ont pas Claude Code : app, site, mobile, Claude dans Chrome. Rien ne part : le fichier est lu en mémoire, le bloc produit va dans le stockage local. */
   const extraireDuZip = async (file, nom) => {
     const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), td = new TextDecoder();
     let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
-    if (e < 0) throw new Error("ce zip est illisible");
+    if (e < 0) throw new Error("illisible");
     const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
     for (let i = 0; i < n; i++) {
-      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("ce zip est illisible");
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("illisible");
       const methode = dv.getUint16(p + 10, true), taille = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
       const fn = td.decode(buf.subarray(p + 46, p + 46 + nl));
       p += 46 + nl + xl + cl;
       if (!fn.endsWith(nom)) continue;
       const debut = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = buf.subarray(debut, debut + taille);
       if (methode === 0) return td.decode(data);
-      if (methode !== 8 || typeof DecompressionStream === "undefined") throw new Error("ce navigateur ne sait pas décompresser le zip : dézippe-le et importe conversations.json");
+      if (methode !== 8 || typeof DecompressionStream === "undefined") throw new Error("zip");
       return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
     }
-    throw new Error(`${nom} est absent de ce zip`);
+    throw new Error("absent");
   };
   const mesurerExport = (conv) => {
     const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     const msgs = [];
     conv.forEach((c, ci) => (c.chat_messages || c.messages || []).forEach((m) => { const t = new Date(m.created_at || m.timestamp || 0); if (!isNaN(t)) msgs.push({ t, ci, humain: (m.sender || m.role) === "human" || (m.sender || m.role) === "user", texte: m.text || (Array.isArray(m.content) ? m.content.map((x) => x.text || "").join(" ") : "") }); }));
-    if (!msgs.length) throw new Error("aucun message daté dans ce fichier");
+    if (!msgs.length) throw new Error("sans-date");
     const annees = {}; msgs.forEach((m) => { annees[m.t.getFullYear()] = (annees[m.t.getFullYear()] || 0) + 1; });
     const annee = +Object.keys(annees).sort((a, b) => annees[b] - annees[a] || b - a)[0];
     const M = msgs.filter((m) => m.t.getFullYear() === annee).sort((a, b) => a.t - b.t);
@@ -687,13 +861,24 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     fichier.addEventListener("change", async () => {
       const f = fichier.files && fichier.files[0]; if (!f) return;
       compter("wrap-debut", { chemin: "import" });
-      enCours(etatExport, "Lecture en cours, dans ton navigateur…");
+      dire(""); enCours(etatExport, "Lecture en cours, dans ton navigateur…");
       try {
         const texte = /\.zip$/i.test(f.name) || f.type === "application/zip" ? await extraireDuZip(f, "conversations.json") : await f.text();
-        const conv = JSON.parse(texte); if (!Array.isArray(conv)) throw new Error("ce fichier n'est pas une liste de conversations");
+        let conv; try { conv = JSON.parse(texte); } catch { throw new Error("illisible"); }
+        if (!Array.isArray(conv)) throw new Error("illisible");
         const d = mesurerExport(conv); Object.keys(d).forEach((k) => d[k] === undefined && delete d[k]);
-        localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "import"); location.hash = "#debut"; location.reload();
-      } catch (x) { etatExport.textContent = `Import impossible : ${x.message}.`; fichier.value = ""; }
+        /* un export importé est un nouveau wrap : l'accord du précédent s'efface */
+        oublierAccord(); localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "import");
+        enCours(etatExport, "Bien lu, ton année arrive…");
+        setTimeout(() => { location.hash = "#debut"; location.reload(); }, reduce ? 0 : 450);
+      } catch (x) {
+        /* parcours : aucune cause technique à l'écran ; une raison inconnue est traitée comme un fichier qui ne se lit pas */
+        const code = AIDE_IMPORT[x && x.message] ? x.message : "illisible";
+        if (!AIDE_IMPORT[x && x.message]) console.warn("import :", x && x.message);
+        etatExport.textContent = ""; fichier.value = "";
+        compter("wrap-refus", { chemin: "import", raison: code });
+        dire(AIDE_IMPORT[code], $("#btn-export"), true);
+      }
     });
   }
 
@@ -705,28 +890,105 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     kitForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const err = $("#kit-erreur"), email = kitForm.email.value.trim(), ok = kitForm.consentement.checked, b = kitForm.querySelector("button[type=submit]");
-      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { err.textContent = "Cette adresse ne ressemble pas à un e-mail."; kitForm.email.focus(); return; }
-      if (!ok) { err.textContent = "Coche la case pour que je puisse garder ton adresse."; kitForm.consentement.focus(); return; }
-      err.textContent = ""; b.disabled = true; b.textContent = "Envoi…";
-      try {
-        const r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: origine(), objet: "kit" }) });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.ok) throw new Error(d.erreur || "L'envoi n'a pas abouti.");
-        localStorage.setItem("wrap-kit", new Date().toISOString()); compter("wrap-email", { objet: "kit" });
-        kitForm.hidden = true; kitOk.hidden = false; kitOk.focus();
-      } catch (x) { err.textContent = `${x.message} Tu peux aussi prendre le kit directement : `; const a = document.createElement("a"); a.href = "https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip"; a.textContent = "télécharger le zip"; err.appendChild(a); b.disabled = false; b.textContent = "Recevoir le kit"; }
+      if (b.getAttribute("aria-disabled") === "true") return;
+      if (!RE_MAIL.test(email)) { err.textContent = "Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point."; kitForm.email.focus(); return; }
+      if (!ok) { err.textContent = "Coche la case juste au-dessus du bouton, et le kit est à toi."; kitForm.consentement.focus(); return; }
+      err.textContent = ""; attendre(b, "Envoi…");
+      let r = null, d = {};
+      try { r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: origine(), objet: "kit" }) }); d = await r.json().catch(() => ({})); } catch {}
+      rendreMain(b, "Recevoir le kit");
+      if (r && r.ok && d.ok) { try { localStorage.setItem("wrap-kit", new Date().toISOString()); } catch {} compter("wrap-email", { objet: "kit" }); kitForm.hidden = true; kitOk.hidden = false; kitOk.focus(); return; }
+      /* le message du serveur (adresse refusée, trop d'essais) est écrit pour la personne ; une panne, elle, ne montre jamais sa cause */
+      if (r && (r.status === 400 || r.status === 429)) { err.textContent = messageServeur(d, "L'envoi n'a pas abouti, réessaie dans un instant."); kitForm.email.focus(); return; }
+      err.textContent = "L'envoi n'a pas abouti, mais le kit t'attend quand même : ";
+      const a = document.createElement("a"); a.href = "https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip"; a.textContent = "télécharger le zip"; err.appendChild(a); err.append(".");
     });
   }
+  /* parcours : le collage. La page extrait seule le bloc de ce qui est collé ; en mise à jour, une section seule se range dans le wrap gardé,
+     un bloc complet du même wrap le complète, et un autre wrap le remplace et fait oublier l'accord de téléchargement */
   $("#coller").addEventListener("submit", (e) => {
     e.preventDefault();
-    const zone = $("#json"), err = $("#erreur-json");
-    let d; const brut = zone.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    if (!brut) { if (!$("#panneau-prompt").hidden) { err.textContent = "Colle d'abord la réponse de Claude."; zone.focus(); } else { $("#etat-export").textContent = "Choisis ton fichier : ton wrap s'affiche tout seul."; $("#btn-export").focus(); } return; }
-    try { d = JSON.parse(brut); } catch (x) { err.textContent = `Ce n'est pas encore du JSON valide (${x.message}). Copie tout le bloc rendu par Claude, accolades comprises.`; zone.focus(); return; }
-    if (!d || typeof d !== "object" || !d.periode) { err.textContent = "Il manque au moins la période (periode.libelle). Redemande à Claude de rendre le bloc complet."; zone.focus(); return; }
-    localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "collage");
-    location.hash = "#debut"; location.reload();
+    if (cta.getAttribute("aria-disabled") === "true") return;
+    const maj = dlg.classList.contains("maj");
+    const panneau = maj ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
+    if (!panneau || panneau.id === "panneau-export") { dire("Choisis ton fichier, et ton wrap s'affiche tout seul.", $("#btn-export")); return; }
+    const zone = panneau.querySelector("textarea"), r = extraireBloc(zone.value);
+    if (!r.bloc) {
+      if (r.raison !== "vide") compter("wrap-refus", { chemin: "collage", raison: r.raison });
+      dire(r.raison === "vide" ? (maj ? "Colle d'abord ce que Claude t'a rendu juste au-dessus, et ton wrap se met à jour aussitôt." : "Colle d'abord la réponse de Claude juste au-dessus, et ton wrap s'affiche aussitôt.") : AIDE_COLLAGE[r.raison], zone, r.raison !== "vide");
+      return;
+    }
+    let d = r.bloc, meme = false;
+    if (!d.periode) {
+      if (!stock) { compter("wrap-refus", { chemin: "collage", raison: "morceau" }); dire(AIDE_COLLAGE.morceau, zone, true); return; }
+      d = Object.assign({}, stock, d); meme = true;
+    } else if (maj && memeWrap(stock, d)) { d = Object.assign({}, stock, d); meme = true; }
+    const chemin = maj ? "mise-a-jour" : panneau.id === "panneau-code" ? "claude-code" : "collage";
+    if (maj) compter("wrap-maj", { morceau: r.morceau ? "oui" : "non" });
+    dire(""); cta.setAttribute("aria-disabled", "true"); enCours(cta, maj ? "Bien reçu, ton wrap se met à jour…" : "Bien reçu, ton année arrive…");
+    /* le même wrap complété garde son accord ; un nouveau wrap passe d'abord par l'écran de l'e-mail sur opaline.design, le loader patientant entre les deux */
+    if (!leadUrl || (maj && meme)) { setTimeout(() => afficherWrap(d, chemin, maj && meme && accordValide(stock)), reduce ? 0 : 450); return; }
+    attente = { d, chemin };
+    setTimeout(() => ouvrirEcranEmail("wrap"), reduce ? 0 : 450);
   });
+  const afficherWrap = (d, chemin, garde) => {
+    if (garde) garderAccord(d); else oublierAccord();
+    localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", chemin);
+    location.hash = "#debut"; location.reload();
+  };
+  /* parcours : l'écran « ton wrap est prêt ». L'e-mail est obligatoire, les trois cases sont facultatives et décochées, la ligne des 15 ans et le lien de confidentialité
+     sont dessous. En mode téléchargement, le même écran débloque les cartes d'un wrap qui n'a pas encore reçu d'e-mail. Le serveur en panne deux fois de suite ne bloque personne. */
+  let attente = null, porte = "wrap", echecs = 0;
+  const ecran = $("#ecran-email"), formColler = $("#coller");
+  const ouvrirEcranEmail = (mode) => {
+    if (!ecran) { if (mode === "telechargement") lancerExport(); return; }
+    porte = mode; echecs = 0;
+    const d = mode === "wrap" ? attente.d : stock, h = d.heures && ((d.heures.estimation && d.heures.estimation.retenue) || d.heures.total);
+    ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid");
+    $("#email-titre").textContent = mode === "wrap" ? "Ton wrap est prêt !" : "Tes cartes sont prêtes !";
+    $("#email-bravo").textContent = mode !== "wrap" ? "Laisse ton e-mail une fois pour ce wrap, et tes cartes se téléchargent tout de suite, puis sans rien te redemander."
+      : h ? `Bravo, ton année tient en ${fr(h)} heures avec Claude, et ton wrap t'attend juste derrière avec tes cartes à garder ou à envoyer : laisse ton e-mail pour le découvrir.`
+      : "Bravo, Claude a fait ses devoirs, et ton wrap t'attend juste derrière avec tes cartes à garder ou à envoyer : laisse ton e-mail pour le découvrir.";
+    rendreMain($("#email-envoyer"), mode === "wrap" ? "Voir mon wrap" : "Télécharger mes cartes");
+    formColler.hidden = true; ecran.hidden = false;
+    if (!dlg.open) dlg.showModal();
+    $("#email-titre").focus();
+    compter("wrap-email-ecran", { mode });
+  };
+  dlg.addEventListener("close", () => { if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? "Mettre à jour mon wrap" : "Afficher mon wrap"); attente = null; });
+  if (ecran) {
+    ecran.querySelector("[data-fermer-creer]").addEventListener("click", () => dlg.close());
+    ecran.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = $("#email-envoyer"); if (b.getAttribute("aria-disabled") === "true") return;
+      const champ = ecran.elements.email, email = champ.value.trim(), msg = $("#email-erreur");
+      const direE = (t, fautif) => { msg.replaceChildren(); if (t) { const p = document.createElement("p"); p.textContent = t; msg.appendChild(p); } if (fautif) { fautif.setAttribute("aria-invalid", "true"); fautif.focus(); } else champ.removeAttribute("aria-invalid"); };
+      if (!RE_MAIL.test(email)) { direE(email ? "Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point." : "Il me manque juste ton e-mail, et ton wrap s'affiche aussitôt.", champ); return; }
+      direE("");
+      const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
+      const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.resultats.checked };
+      const libelle = b.textContent; attendre(b, "Un instant…");
+      let r = null, rep = {};
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04", source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined }) }); rep = await r.json().catch(() => ({})); } catch {}
+      const recu = !!(r && r.ok && rep.ok);
+      if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direE(messageServeur(rep, "L'envoi n'a pas abouti, réessaie dans un instant."), champ); return; }
+      if (!recu && ++echecs < 2) { rendreMain(b, libelle); direE("Rien de grave, l'envoi n'a pas abouti : réessaie dans un instant, ton wrap t'attend."); return; }
+      if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
+      /* le serveur a envoyé l'e-mail de double confirmation : une ligne joyeuse le dit, le temps de la lire */
+      const joie = recu && rep.confirmation ? "Bien reçu ! Regarde ta boîte mail pour confirmer ton adresse, et pendant ce temps ton année arrive…" : "";
+      if (porte === "wrap") { enCours(b, recu ? "Ton année arrive…" : "Ton wrap s'affiche quand même…"); if (joie) direE(joie); setTimeout(() => afficherWrap(d, chemin, recu), joie ? 2200 : 0); return; }
+      rendreMain(b, libelle); if (recu) garderAccord(stock); else libreSession = true;
+      dlg.close(); exporter.focus(); await lancerExport();
+      if (joie) etat("Tes cartes sont dans tes téléchargements, et un e-mail t'attend dans ta boîte pour confirmer ton adresse.");
+    });
+  }
+  /* le panneau confidentialité, ouvert depuis l'écran de l'e-mail ou la FAQ ; il se referme sur l'élément d'où on vient */
+  const conf = $("#confidentialite");
+  if (conf) {
+    document.querySelectorAll("[data-confidentialite]").forEach((b) => b.addEventListener("click", () => { conf.showModal(); $("#conf-titre").focus(); compter("wrap-confidentialite"); }));
+    $("#conf-fermer").addEventListener("click", () => conf.close());
+    conf.addEventListener("click", (e) => { if (e.target === conf) conf.close(); });
+  }
   /* sources et limites repliées : la page montre le chiffre, le détail reste à portée */
   document.querySelectorAll("p.note[id^=note-]").forEach((n) => { const d = document.createElement("details"); d.className = "note reveal"; d.innerHTML = `<summary>Source et limite</summary><div>${n.innerHTML}</div>`; n.replaceWith(d); });
   /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
@@ -737,7 +999,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     if (D.source === "export claude.ai") {
       const tout = `Voici mon « Wrap Claude 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections ${ids.map((id) => `« ${MANQUES[id][0]} »`).join(", ")} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : ${ids.map((id) => MANQUES[id][1]).join(" ; ")}).\n\n${JSON.stringify(D, null, 1)}`;
       $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(tout, "Tout compléter", "Copier mon bloc mesuré avec la demande de complément")}</div>`);
-      $("#manques .note").textContent = "Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis colle le bloc complet qu'il te rend dans « Créer mon wrap ». Ou, section par section, avec les prompts de la liste.";
+      $("#manques .note").textContent = "Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis recolle le bloc complet qu'il te rend avec le bouton « Recoller ma réponse », juste en dessous, ou fais-le section par section avec les prompts de la liste.";
     }
     $("#manques").hidden = false;
   }
@@ -874,8 +1136,64 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     addEventListener("scroll", () => { if (!rafK) rafK = requestAnimationFrame(placeCoin); }, { passive: true }); addEventListener("resize", placeCoin); placeCoin();
   }
   observe(); parallax(); paint();
+  /* parcours : juste après un collage ou un import, le focus part du titre du hero, si bien que le clavier et le lecteur d'écran reprennent en haut de l'année */
+  if (genere && $("#h1")) { $("#h1").setAttribute("tabindex", "-1"); $("#h1").focus({ preventScroll: true }); }
 }).catch((err) => {
   console.error(err);
-  const manque = location.protocol === "file:" ? "data.json ne se charge pas en ouvrant le fichier directement : lance la page avec le serveur local." : `Une erreur empêche l'affichage des données : ${err.message}`;
+  /* parcours : jamais la cause technique à l'écran, seulement ce qui rassure et ce qu'on fait */
+  const manque = location.protocol === "file:" ? "Cette page a besoin d'un petit serveur pour s'afficher : lance-la avec le serveur local décrit dans le dépôt, et ton année apparaît." : "Ton année n'a pas pu s'afficher cette fois-ci, alors recharge la page dans un instant : si tu avais collé ton wrap, il est toujours gardé dans ce navigateur.";
   $("main").insertAdjacentHTML("afterbegin", `<p class="wrap note" style="padding-top:8rem">${esc(manque)}</p>`);
 });
+
+/* le mot doux (bloc du chantier D, dans « derrière le wrap ») : un message de 1 500 caractères au plus et un e-mail facultatif, envoyés à la fonction
+   de la meta lead-endpoint (objet "mot"), qui les fait suivre à bonjour@opaline.design par Brevo ; sans point d'entrée, le bloc disparaît, comme tout ce qui porte si-lead */
+(() => {
+  const bloc = document.getElementById("mot");
+  if (!bloc) return;
+  const url = (document.querySelector('meta[name="lead-endpoint"]') || {}).content;
+  if (!url) { bloc.remove(); return; }
+  const $m = (s) => bloc.querySelector(s);
+  const ouvrir = $m("#mot-ouvrir"), form = $m("#mot-form"), merci = $m("#mot-merci"), question = $m("#mot-question");
+  const champ = form.elements.message, mail = form.elements.email, accord = $m("#mot-accord"), erreur = $m("#mot-erreur"), compte = $m("#mot-compte"), envoyer = $m(".mot-envoyer");
+  const MAX = 1500, RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i, LIBELLE = envoyer.textContent;
+  const dire = (texte, fautif) => {
+    erreur.textContent = texte;
+    [champ, mail].forEach((c) => (c === fautif ? c.setAttribute("aria-invalid", "true") : c.removeAttribute("aria-invalid")));
+    if (fautif) fautif.focus();
+  };
+  const basculer = (ouvert) => { ouvrir.setAttribute("aria-expanded", String(ouvert)); form.hidden = !ouvert; if (ouvert) champ.focus(); };
+  ouvrir.addEventListener("click", () => basculer(ouvrir.getAttribute("aria-expanded") !== "true"));
+  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { basculer(false); ouvrir.focus(); } });
+  champ.addEventListener("input", () => {
+    const reste = MAX - champ.value.length;
+    compte.hidden = reste > 300;
+    compte.textContent = compte.hidden ? "" : `Il te reste ${reste} caractère${reste > 1 ? "s" : ""}.`;
+    if (champ.value.trim() && champ.hasAttribute("aria-invalid")) dire("", null);
+  });
+  /* la case d'accord n'apparaît qu'avec une adresse, et se décoche quand l'adresse s'efface */
+  mail.addEventListener("input", () => { const vide = !mail.value.trim(); accord.hidden = vide; if (vide) form.elements.consentement.checked = false; });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (envoyer.getAttribute("aria-disabled") === "true") return;
+    const message = champ.value.trim(), email = mail.value.trim();
+    if (!message) { dire("Ton mot est resté vide : écris-moi une ligne, même toute petite.", champ); return; }
+    if (email && !RE.test(email)) { dire("Cette adresse ne ressemble pas encore à un e-mail : corrige-la ou laisse le champ vide.", mail); return; }
+    dire("", null);
+    /* état d'envoi : le bouton garde le focus (aria-disabled plutôt que disabled) et montre le chargeur avec ce qui se passe */
+    envoyer.setAttribute("aria-disabled", "true"); form.setAttribute("aria-busy", "true"); enCours(envoyer, "Ton mot s'envole…");
+    let r = null, d = {};
+    try {
+      r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ objet: "mot", message, email, consentement: !!email && form.elements.consentement.checked, site: form.elements.site.value, source: origine(), utm }) });
+      d = await r.json().catch(() => ({}));
+    } catch {}
+    envoyer.removeAttribute("aria-disabled"); form.removeAttribute("aria-busy"); envoyer.textContent = LIBELLE;
+    if (r && r.ok && d.ok) {
+      $m("#mot-merci-texte").textContent = email ? "Je le lis tranquillement et je te réponds très vite, promis." : "Je le lis tranquillement, et merci d'avoir pris le temps de me l'écrire.";
+      question.hidden = true; ouvrir.hidden = true; form.hidden = true; merci.hidden = false; merci.focus();
+      compter("wrap-mot", { email: email ? "oui" : "non" });
+      return;
+    }
+    /* l'erreur rassure : le texte reste dans le champ ; le message du serveur n'est repris que pour un refus écrit pour la personne */
+    dire(r && (r.status === 400 || r.status === 429) && typeof d.erreur === "string" && d.erreur.length < 200 ? d.erreur : "Le réseau a calé, mais ton mot t'attend toujours ici : réessaie dans un instant.", null);
+  });
+})();

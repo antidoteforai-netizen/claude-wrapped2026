@@ -39,6 +39,7 @@
         <a class="btn mesure-only" href="#heures">Voir mon année ↓</a>
         <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
         <button class="btn outline perso-only" type="button" data-rejouer>Recommencer l'expérience</button>
+        <a class="btn outline perso-only" href="#telecharger" data-partager-hero>Partager mes cartes</a>
         <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
         <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
@@ -69,7 +70,7 @@
     <div class="wrap">
       <h2 class="h3" id="engagement-titre">Avant de dérouler ton année</h2>
       <div class="engagement-grid">
-        <p><b>Tes chiffres restent chez toi.</b> Ton wrap ne quitte pas ton navigateur, et tu l'effaces d'un clic.<span class="si-lead"> Seul le téléchargement demande ton e-mail.</span></p>
+        <p><b>Tes chiffres restent chez toi.</b> Ton wrap ne quitte pas ton navigateur, et tu l'effaces d'un clic.<span class="si-lead"> Seul l'affichage de ton wrap demande ton e-mail, une fois.</span></p>
         <p><b>Aucun lien avec Anthropic.</b> Un projet personnel d'Opaline Mustière, en code ouvert.</p>
       </div>
     </div>
@@ -190,25 +191,26 @@
     </div>
     <div class="wrap">
       <div class="dots" id="dots" role="tablist" aria-label="Aller à une carte"></div>
-      <div class="export">
-        <p class="k" id="export-titre">Enregistrer en</p>
+      <div class="export" id="telecharger">
+        <p class="k" id="export-titre">Format</p>
         <div class="formats" role="radiogroup" aria-labelledby="export-titre">
-          <button type="button" role="radio" aria-checked="true" data-fmt="png-one" data-label="Enregistrer cette carte en PNG" tabindex="0">PNG, cette carte</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="png-all" data-label="Enregistrer toutes les cartes en PNG" tabindex="-1">PNG, toutes</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Enregistrer en PDF" tabindex="-1">PDF</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé en texte" tabindex="-1">Texte</button>
+          <button type="button" role="radio" aria-checked="true" data-fmt="png-all" data-label="Télécharger mes cartes" tabindex="0">Toutes en PNG</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Télécharger mes cartes en PDF" tabindex="-1">Toutes en PDF</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="png-one" data-label="Télécharger cette carte" tabindex="-1">Cette carte</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé" tabindex="-1">Résumé en texte</button>
         </div>
-        <form class="kit-form dl-form" id="dl-form" hidden novalidate>
-          <p class="dl-bonus">En plus, ton e-mail t'ouvre le kit pour refaire le wrap avec ton équipe.</p>
-          <label for="dl-email">Ton e-mail</label>
-          <div class="dl-ligne">
-            <input id="dl-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="dl-erreur">
-            <button class="btn" type="submit">Télécharger mon wrap</button>
-          </div>
-          <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
-          <p class="erreur" id="dl-erreur" role="alert"></p>
-        </form>
+        <div class="actions">
+          <button class="btn" id="exporter" type="button">Télécharger mes cartes</button>
+          <button class="btn outline" id="partager" type="button">Partager</button>
+          <a class="btn outline" href="#debut">Revoir depuis le début ↑</a>
+        </div>
+        <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
+        <div class="partage" id="partage" role="region" aria-labelledby="partage-titre" hidden>
+          <h3 class="h3" id="partage-titre">Partage tes cartes</h3>
+          <p class="partage-texte" id="partage-texte">Envoie ta carte à quelqu'un qui utilise Claude, et il créera la sienne depuis le lien.</p>
+          <button class="btn" id="partager-apres" type="button">Partager ma carte</button>
+          <p class="note" id="partage-etat" role="status" aria-live="polite"></p>
+        </div>
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
           <h3 class="h3" id="questions-titre" tabindex="-1">Cinq questions pour la suite, si tu veux</h3>
           <fieldset><legend>Tu utilises surtout Claude pour</legend><div class="choix">
@@ -241,14 +243,8 @@
           <div class="actions"><button class="btn outline" type="submit">Envoyer mes réponses</button></div>
           <p class="note" id="questions-etat" role="status" aria-live="polite"></p>
         </form>
-        <div class="actions">
-          <button class="btn" id="exporter" type="button">Enregistrer cette carte en PNG</button>
-          <button class="btn outline" id="partager" type="button">Partager</button>
-          <a class="btn outline" href="#debut">Revoir depuis le début ↑</a>
-        </div>
         <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
-      <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       <p class="note">Le PDF passe par l'impression du navigateur.</p>
     </div>
   </section>
@@ -256,8 +252,9 @@
   <section class="manques" id="manques" hidden aria-labelledby="manques-titre">
     <div class="wrap">
       <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
-      <p class="note">Masquées tant que leurs chiffres manquent. Copie le prompt, colle-le dans Claude, ajoute le fragment à ton bloc et recolle-le.</p>
+      <p class="note">Ces sections restent masquées tant que leurs chiffres manquent, alors copie le prompt d'une section, colle-le dans Claude et recolle sa réponse avec le bouton juste en dessous.</p>
       <ul class="manques-liste" id="manques-liste"></ul>
+      <div class="actions"><button class="btn outline" type="button" data-completer>Recoller ma réponse</button></div>
     </div>
   </section>
 
@@ -307,7 +304,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
-          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail, chez Brevo, pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:opalinemustiere@gmail.com">opalinemustiere@gmail.com</a>.</span></label>
+          <label class="kit-consent"><input type="checkbox" name="consentement" required><span>J'accepte qu'Opaline garde mon e-mail chez Brevo pour m'envoyer le kit et ses prochaines ressources, et un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a> suffit pour le retirer.</span></label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>
           <p class="note">Facultatif : ton wrap, lui, ne quitte jamais ton navigateur.</p>
@@ -335,7 +332,26 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
             <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
             <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
           </div>
-          <p class="suite-note">Une question, ou juste envie de discuter ? Écris-moi en message privé.</p>
+          <!-- le mot doux (chantier D) : une question, un bouton qui déplie le champ, un e-mail facultatif ; envoyé à la fonction de la meta lead-endpoint avec objet "mot" -->
+          <div class="mot si-lead" id="mot">
+            <p class="mot-question" id="mot-question">Un mot, un commentaire à me faire ?</p>
+            <button class="btn outline mot-ouvrir" id="mot-ouvrir" type="button" aria-expanded="false" aria-controls="mot-form">Je te laisse un mot doux<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+            <form class="mot-form" id="mot-form" hidden novalidate aria-labelledby="mot-question">
+              <label for="mot-message">Ton mot</label>
+              <textarea id="mot-message" name="message" rows="5" maxlength="1500" required aria-describedby="mot-compte mot-erreur"></textarea>
+              <p class="mot-compte" id="mot-compte" hidden></p>
+              <label for="mot-email">Ton e-mail <span class="opt">si tu veux que je te réponde</span></label>
+              <input id="mot-email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="mot-erreur">
+              <label class="kit-consent" id="mot-accord" hidden><input type="checkbox" name="consentement"><span>J'accepte aussi qu'Opaline garde mon e-mail chez Brevo pour m'envoyer ses prochaines ressources, et un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a> suffit pour le retirer.</span></label>
+              <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
+              <p class="mot-erreur" id="mot-erreur" role="alert"></p>
+              <button class="btn mot-envoyer" type="submit">Envoyer mon mot</button>
+            </form>
+            <div class="mot-merci" id="mot-merci" hidden tabindex="-1">
+              <p class="mot-merci-titre"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Bien reçu, et tu viens de me faire sourire !</p>
+              <p class="mot-merci-texte" id="mot-merci-texte"></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -345,7 +361,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap">
       <h2 class="h2 reveal">les questions qu'on me <em>pose</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour télécharger ton wrap ou recevoir le kit part dans ma liste Brevo, avec ton accord horodaté, et tu peux le faire retirer d'un mot.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>Celles de ton wrap, nulle part. Le bloc que tu colles est gardé dans le stockage local de ton navigateur, sur ton appareil. Un clic sur « Revenir à l'exemple » l'efface.<span class="si-lead"> Il n'y a pas de compte à créer, et une mesure d'audience sans cookie (Umami) compte les visites et les étapes, sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception : l'e-mail que tu laisses pour voir ton wrap ou recevoir le kit part dans ma liste Brevo avec tes choix horodatés, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton wrap partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non. Le prompt marche dans une conversation Claude gratuite sur claude.ai, comme dans Claude Code. Il faut juste pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui. Depuis l'app ou le site, demande ton export de données (Réglages → Confidentialité → Exporter les données) : tu reçois un zip par e-mail. Dépose-le dans « Créer mon wrap » : la page lit les dates de tes messages dans ton navigateur et mesure tes heures, tes mois, ton rythme et ta première demande. Le fichier ne quitte pas ton appareil. Claude complète ensuite le profil et les textes avec un prompt que la page te prépare.</p></details>
         <details><summary>Et si j'utilise Claude Code ?</summary><p>Le même prompt, collé dans Claude Code (terminal, VS Code, Cursor ou JetBrains), lui fait lancer le script du dépôt : il lit tes transcripts en local et mesure vraiment tes heures, tes projets, tes outils et ton rythme, au lieu de les estimer. Rien ne sort de ta machine.</p></details>
@@ -367,8 +383,9 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </header>
     <div class="wd-corps">
       <div class="wd-onglets" role="tablist" aria-label="Comment créer ton wrap">
-        <button type="button" role="tab" id="onglet-prompt" aria-selected="true" aria-controls="panneau-prompt">Avec le prompt</button>
-        <button type="button" role="tab" id="onglet-export" aria-selected="false" aria-controls="panneau-export" tabindex="-1">Avec mon export</button>
+        <button type="button" role="tab" id="onglet-prompt" aria-selected="true" aria-controls="panneau-prompt">Le prompt</button>
+        <button type="button" role="tab" id="onglet-export" aria-selected="false" aria-controls="panneau-export" tabindex="-1">Mon export</button>
+        <button type="button" role="tab" id="onglet-code" aria-selected="false" aria-controls="panneau-code" tabindex="-1">Claude Code</button>
       </div>
       <div class="wd-panneau" id="panneau-prompt" role="tabpanel" aria-labelledby="onglet-prompt">
         <ol class="wd-etapes">
@@ -391,8 +408,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
             <span class="wd-num" aria-hidden="true">3</span>
             <div class="wd-etape">
               <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/></svg></span><label for="json"><b>Colle sa réponse ici</b></label></div>
-              <textarea id="json" rows="5" spellcheck="false" placeholder='{ "periode": … }' aria-describedby="erreur-json confid"></textarea>
-              <p class="erreur" id="erreur-json" role="alert"></p>
+              <textarea id="json" rows="5" spellcheck="false" placeholder="Toute sa réponse, même avec du texte autour" aria-describedby="erreur-json confid"></textarea>
             </div>
           </li>
         </ol>
@@ -407,6 +423,64 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <span class="wd-etat" id="etat-export" role="status" aria-live="polite"></span>
         </div>
       </div>
+      <div class="wd-panneau" id="panneau-code" role="tabpanel" aria-labelledby="onglet-code" hidden>
+        <ol class="wd-etapes">
+          <li>
+            <span class="wd-num" aria-hidden="true">1</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10l2.5 2-2.5 2M12.5 14.5h4"/></svg></span><b>Copie les commandes</b></div>
+              <pre class="wd-code"><code id="commandes">git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 /tmp/claude-wrapped2026
+python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wrap.json
+pbcopy &lt; /tmp/wrap.json</code></pre>
+              <button class="btn outline" id="copier-commandes" type="button">Copier les commandes</button>
+              <span class="wd-etat" id="etat-commandes" role="status" aria-live="polite"></span>
+            </div>
+          </li>
+          <li>
+            <span class="wd-num" aria-hidden="true">2</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.5l12 7.5-12 7.5z"/></svg></span><b>Lance-les dans ton terminal</b><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-code" aria-label="Plus d'infos sur l'étape 2">i</button></div>
+              <p class="wd-info-texte" id="info-code" hidden>Dans le Terminal de ton Mac ou dans celui de VS Code : le script lit tes sessions Claude Code sans rien envoyer, et sa dernière ligne copie ton bloc. Sous Windows ou Linux, ouvre /tmp/wrap.json et copie son contenu. Claude Code efface les sessions de plus de 30 jours, si bien que ton année commence à la plus ancienne qui reste.</p>
+            </div>
+          </li>
+          <li>
+            <span class="wd-num" aria-hidden="true">3</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/></svg></span><label for="json-code"><b>Colle ton bloc ici</b></label></div>
+              <textarea id="json-code" rows="5" spellcheck="false" placeholder="Le bloc copié par la dernière commande" aria-describedby="erreur-json confid"></textarea>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="wd-panneau wd-maj" id="panneau-maj" hidden>
+        <p class="wd-maj-texte">Colle ce que Claude t'a rendu, un bloc entier ou une seule section, et ton wrap garde tout le reste.</p>
+        <div class="wd-ligne"><label for="json-maj"><b>Colle sa réponse ici</b></label></div>
+        <textarea class="wd-zone" id="json-maj" rows="6" spellcheck="false" placeholder="Toute sa réponse, même avec du texte autour" aria-describedby="erreur-json confid"></textarea>
+      </div>
+      <div class="wd-message" id="erreur-json" role="alert"></div>
+      <details class="wd-aide" id="aide">
+        <summary>Besoin d'aide ? Suis le pas à pas</summary>
+        <div class="wd-aide-corps">
+          <p>Pas d'inquiétude, rien n'est perdu, et on reprend ensemble une étape après l'autre.</p>
+          <h3>Où coller le prompt</h3>
+          <ul class="wd-ou">
+            <li><b>Sur claude.ai, dans ton navigateur</b><span>Ouvre une nouvelle conversation, colle le prompt et envoie-le, puis copie sa réponse avec le bouton Copier sous le bloc de code.</span></li>
+            <li><b>Dans l'application Claude, sur ordinateur ou sur téléphone</b><span>Le même geste, dans une nouvelle conversation, et tu recolles sa réponse ici depuis le même appareil.</span></li>
+            <li><b>Dans Claude Code, au terminal</b><span>Tape <code>claude</code> dans un dossier, colle le prompt, et il lance le script qui mesure tes sessions au lieu de les estimer.</span></li>
+            <li><b>Dans Claude Code, dans VS Code</b><span>Ouvre le panneau Claude Code, colle le prompt dans la conversation, et il mesure de la même façon.</span></li>
+          </ul>
+          <h3>Si ton wrap se trompe</h3>
+          <p>Claude ne raconte que ce qu'il voit depuis l'endroit où tu lui parles : ton historique et sa mémoire quand tu les as activés sur claude.ai et dans l'application, ou tes sessions encore sur le disque dans Claude Code, qui efface celles de plus de 30 jours. Relance le prompt là où tu travailles le plus, dépose ton export dans l'onglet « Mon export », ou complète ensuite les sections qui manquent.</p>
+          <h3>En dernier recours, le plan B</h3>
+          <p>Ce prompt envoie Claude lire les consignes du wrap sur GitHub, si bien qu'il marche même quand la page ne te donne pas le sien.</p>
+          <pre class="wd-code"><code id="planb">Va lire les consignes du « Wrap Claude 2026 » à cette adresse : https://raw.githubusercontent.com/antidoteforai-netizen/claude-wrapped2026/main/site/prompt-wrap.md (le dépôt entier est sur https://github.com/antidoteforai-netizen/claude-wrapped2026). Suis-les pour faire le bilan de mon année avec toi, puis rends-moi un seul bloc de code JSON valide qui suit leur schéma. Si tu ne peux pas ouvrir l'adresse, dis-le-moi au lieu d'inventer le schéma.</code></pre>
+          <div class="wd-aide-actions">
+            <button class="btn outline" id="copier-planb" type="button">Copier le prompt du plan B</button>
+            <a class="lien" href="https://github.com/antidoteforai-netizen/claude-wrapped2026" target="_blank" rel="noopener">Le dépôt sur GitHub<span class="sr-only"> (nouvel onglet)</span></a>
+          </div>
+          <span class="wd-etat" id="etat-planb" role="status" aria-live="polite"></span>
+        </div>
+      </details>
     </div>
     <footer class="wd-pied">
       <div class="wd-ligne wd-confid" id="confid"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span>Tout reste dans ton navigateur.</span><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-confid" aria-label="Plus d'infos sur tes données">i</button></div>
@@ -414,6 +488,54 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <button class="btn wd-cta" type="submit">Afficher mon wrap</button>
     </footer>
   </form>
+  <!-- parcours : l'écran de l'e-mail, entre le collage et l'affichage du wrap (opaline.design seulement, si-lead) -->
+  <form class="wd-form wd-email si-lead" id="ecran-email" hidden novalidate aria-labelledby="email-titre">
+    <header class="wd-head">
+      <h2 class="wd-titre" id="email-titre" tabindex="-1">Ton wrap est prêt !</h2>
+      <button class="wd-fermer" type="button" data-fermer-creer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="wd-corps">
+      <p class="wd-bravo" id="email-bravo">Bravo, Claude a fait ses devoirs et ton année t'attend juste derrière, avec tes cartes à garder ou à envoyer.</p>
+      <label class="wd-label" for="wrap-email">Ton e-mail</label>
+      <input class="wd-champ" id="wrap-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-erreur email-age">
+      <div class="wd-message" id="email-erreur" role="alert"></div>
+      <fieldset class="wd-choix">
+        <legend>Et si tu veux</legend>
+        <label class="kit-consent"><input type="checkbox" name="ressources"><span>Je reçois les ressources d'Opaline par e-mail, de temps en temps.</span></label>
+        <label class="kit-consent"><input type="checkbox" name="etude"><span>Je partage mes résultats, sans mon nom ni mes projets, pour l'étude d'Opaline sur l'usage de Claude.</span></label>
+        <label class="kit-consent"><input type="checkbox" name="resultats"><span>Je suis prévenu·e quand les résultats de l'étude sortent.</span></label>
+      </fieldset>
+      <p class="wd-age" id="email-age">Tu confirmes avoir 15 ans ou plus, et ce que je fais de ton e-mail tient en quelques lignes dans <button class="lien" type="button" data-confidentialite>confidentialité</button>.</p>
+      <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
+    </div>
+    <footer class="wd-pied">
+      <button class="btn wd-cta" id="email-envoyer" type="submit">Voir mon wrap</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="wd conf si-lead" id="confidentialite" aria-labelledby="conf-titre">
+  <div class="wd-form">
+    <header class="wd-head">
+      <h2 class="wd-titre" id="conf-titre" tabindex="-1">Confidentialité</h2>
+      <button class="wd-fermer" type="button" id="conf-fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="wd-corps conf-corps">
+      <h3>Qui</h3>
+      <p>Moi, Opaline Mustière, et tu peux m'écrire à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</p>
+      <h3>Pour quoi faire</h3>
+      <p>Ton e-mail t'ouvre ton wrap, il te fait recevoir mes ressources si tu as coché leur case, et tes résultats nourrissent mon étude sur l'usage de Claude si tu as coché celle de l'étude.</p>
+      <h3>Ce que je garde</h3>
+      <p>Ton e-mail, tes choix et leur date, et pour l'étude des chiffres et des catégories seulement (heures, nombre de projets, mois record, profil, modèle préféré, nombre d'outils, interface), jamais ton nom, tes textes ni tes projets. Ton wrap, lui, reste dans ton navigateur.</p>
+      <h3>Où</h3>
+      <p>Chez Brevo, dans l'Union européenne ; le site est hébergé par Vercel, et Umami compte les visites sans cookie, sans jamais voir ton wrap.</p>
+      <h3>Combien de temps</h3>
+      <p>Les résultats de l'étude sont supprimés au plus tard 24 mois après leur collecte, et un contact inactif est effacé au bout de trois ans.</p>
+      <h3>Tes droits</h3>
+      <p>Un e-mail à bonjour@opaline.design suffit pour voir ou supprimer tes données, et je te réponds sous un mois. Tu peux retirer ton accord quand tu veux, te désinscrire par le lien de chaque e-mail, et faire une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL<span class="sr-only"> (nouvel onglet)</span></a>.</p>
+      <p><a href="https://opaline.design/mentions-legales#wrap">Les mentions légales complètes</a></p>
+    </div>
+  </div>
 </dialog>
 
 <dialog class="creer confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
