@@ -196,7 +196,8 @@
       "jours": 12,
       "sur_jours_actifs": 164
     },
-    "limite": "De mémoire, dates approximatives."
+    "limite": "De mémoire, dates approximatives.",
+    "horaire": "du soir"
   },
   "calendrier": {
     "n": 164,
@@ -269,5 +270,42 @@
     "source": "tes réponses"
   },
   "exemple": true,
-  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n’a collé son propre wrap. Remplace-le par le tien avec le bouton « Créer mon wrap » ou avec scripts/analyse.py."
+  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n’a collé son propre wrap. Remplace-le par le tien avec le bouton « Créer mon wrap » ou avec scripts/analyse.py.",
+  "modeles": {
+    "top": [
+      {
+        "nom": "claude-sonnet-5-5",
+        "messages": 3100,
+        "part": 61
+      },
+      {
+        "nom": "claude-opus-5-5",
+        "messages": 1580,
+        "part": 31
+      },
+      {
+        "nom": "claude-haiku-5-5",
+        "messages": 410,
+        "part": 8
+      }
+    ],
+    "source": "exemple fictif"
+  },
+  "recus": {
+    "merci": 214,
+    "stp": 96,
+    "desole": 12,
+    "raison": 38,
+    "questions": 640,
+    "interruptions": 9,
+    "jurons": 0,
+    "source": "exemple fictif"
+  },
+  "ecriture": {
+    "mots_claude": 412000,
+    "mots_toi": 58000,
+    "lignes": 0,
+    "fichiers": 0,
+    "source": "exemple fictif"
+  }
 }

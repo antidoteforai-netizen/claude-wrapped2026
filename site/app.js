@@ -46,7 +46,7 @@ const STICKERS = {
   heart: `<svg viewBox="0 0 80 80" fill="#CDFE00" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M40 70C10 50 6 30 20 18c10-8 18-2 20 6 2-8 10-14 20-6 14 12 10 32-20 52z"/><circle cx="30" cy="36" r="3" fill="${ink}"/><circle cx="48" cy="36" r="3" fill="${ink}"/></svg>`,
   bolt: `<svg viewBox="0 0 80 80" fill="#0055FF" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M46 4L14 46h20l-6 30 38-46H46z"/></svg>`
 };
-const MARK = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>`;
+const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>`;
 
 /* Révélations et compteurs */
 const io = new IntersectionObserver((entries) => {
@@ -145,7 +145,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").textContent = "Tes heures, tes projets, ton rythme : treize cartes pour revoir ton année. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en cartes à partager"; }
   else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -257,6 +257,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* rythme */
   essaie("rythme", () => {
   if (!R.jour_semaine) throw new Error("pas de rythme");
+  if (R.heure_pic && !R.horaire) { const hh = parseInt(R.heure_pic.heure, 10); R.horaire = hh < 5 || hh >= 23 ? "oiseau de nuit" : hh < 9 ? "lève-tôt" : hh < 12 ? "du matin" : hh < 18 ? "de l'après-midi" : "du soir"; }
+  if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}profil ${R.horaire}`;
   $("#rythme h2").innerHTML = `ton créneau : le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--d:${i * 0.08}s"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
@@ -290,7 +292,9 @@ const txt = (s, d = "") => (s == null ? d : String(s));
 
   /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe */
   const top = (P.top5 || [])[0] || {};
-  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt;
+  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
+  /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
+  const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
   const hd = () => `<header><span>wrap claude 2026</span>${MARK}</header>`;
   const ft = (cat) => `<footer><span>${esc(D.periode.libelle)}</span><span>${esc(cat)}</span></footer>`;
   const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
@@ -309,6 +313,9 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "où ça a commencé", cls: "dark", body: `<div class="body"><p class="t">Tout a commencé le ${esc(PP.date.split(",")[0])}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}</div>${shape("disc")}` }),
+    () => (besoin(MO && MO.top && MO.top.length, "modèles"), { cat: "ton modèle", cls: "lime", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p><p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p></div>${shape("ring")}` }),
+    () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">Toi, ${fr(EC.mots_toi || 0)}.${EC.mots_claude >= 80000 ? ` De quoi remplir ${fr(Math.round(EC.mots_claude / 80000))} roman${Math.round(EC.mots_claude / 80000) > 1 ? "s" : ""} de 80 000 mots.` : ""}${EC.lignes ? ` Et ${fr(EC.lignes)} lignes de code.` : ""}</p></div>${shape("disc")}` }),
+    () => (besoin(RC && RC.questions != null, "reçus"), { cat: "tes reçus", cls: "dark", body: `<div class="body"><p class="t">${RC.merci ? `Tu as dit merci <b>${fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p><p class="s">${[RC.questions ? `${fr(RC.questions)} questions posées` : "", RC.stp ? `${fr(RC.stp)} « s'il te plaît »` : "", RC.raison ? `${fr(RC.raison)} fois, Claude t'a donné raison` : "", RC.interruptions ? `${fr(RC.interruptions)} fois, tu l'as coupé` : ""].filter(Boolean).join(". ")}.</p></div>${shape("star")}` }),
     () => (besoin(K && K.jours_actifs && K.n, "calendrier"), { cat: "présence", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${calendrier()}${K.serie_max ? `<p class="s">${K.serie_max} d'affilée, record.</p>` : ""}</div>` }),
     () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("star")}` }),
     () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "lime", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("star")}` }),
@@ -320,6 +327,9 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
+  /* le titre compte les cartes vraiment rendues, puisque chacune dépend des données collées */
+  const NB = ["", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
+  $("#cartes-titre").innerHTML = `ton année en <em>${NB[cards.length] || cards.length}</em> carte${cards.length > 1 ? "s" : ""}`;
   const slider = $("#slider");
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
   /* quiz */
@@ -432,7 +442,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Bebas Neue", "fonts/bebas-neue.woff2", "400", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
+    const polices = [["Phudu", "fonts/phudu-latin.woff2", "300 900", "normal"], ["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
     const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
     const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
@@ -518,7 +528,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* bandeau défilant : les promesses de la page en boucle, glyphes entre les mots, à l'arrêt au survol et sous mouvement réduit */
   const piste = $("#ticker");
   if (piste) {
-    const mots = ["ton année, en chiffres", "treize cartes à partager", "compté, pas inventé", "aucune donnée collectée", "sans lien avec anthropic", "code ouvert"];
+    const mots = ["tes heures", "tes projets", "ton rythme", "ton année en cartes", "gratuit", "sans compte"];
     const item = mots.map((m, i) => `<span class="tk">${esc(m)}</span><span class="tk-hz"><svg viewBox="0 0 28 28">${["<path d='M14 6l9 16H5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/>", "<path d='M14 6v16M6 14h16'/>"][i % 3]}</svg></span>`).join("");
     piste.innerHTML = item + item;
   }
@@ -674,7 +684,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
 
   /* l'univers change au défilement (chandebootcamp.com) : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
-  const fonds = { debut: "#F4F3EB", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E8DCC4", projets: "#F4F3EB", mois: "#236C3C", aboutis: "#F4F3EB", outils: "#E8DCC4", connexions: "#F4F3EB", rythme: "#68F12B", titre: "#236C3C", conclusion: "#F4F3EB", cartes: "#0A1F10", manques: "#E8DCC4", comment: "#F4F3EB", "creer-mon-wrap": "#236C3C", kit: "#E8DCC4", faq: "#68F12B" };
+  const fonds = { debut: "#F4F3EB", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#F4F3EB", mois: "#245535", aboutis: "#F4F3EB", outils: "#E9E2C8", connexions: "#F4F3EB", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#1B2625", manques: "#E9E2C8", comment: "#F4F3EB", "creer-mon-wrap": "#245535", kit: "#E9E2C8", faq: "#68F12B" };
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 

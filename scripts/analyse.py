@@ -33,6 +33,11 @@ def parse(t):
 fichiers = glob.glob(os.path.join(A.projets, "**", "*.jsonl"), recursive=True)
 sessions, tools, skills, agents, mcp, cli, exts = [], collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
 tok_proj, tok_jour, writes, prompts, premier = collections.Counter(), collections.Counter(), set(), 0, None
+# repris de claude-wrapped (nateherkai) : modèles, « reçus », mots et lignes écrits, fichiers touchés
+mod_msg, mod_tok, recus = collections.Counter(), collections.Counter(), collections.Counter()
+mots_claude, mots_toi, lignes, touches = 0, 0, 0, set()
+RECUS = {"merci": r"\b(merci|thanks?|thank you)\b", "stp": r"\b(s'il (te|vous) pla[iî]t|stp|svp|please)\b", "desole": r"\b(d[ée]sol[ée]e?s?|sorry)\b", "jurons": r"\b(putain|merde|bordel|fuck|shit|wtf)\b"}
+RAISON = re.compile(r"(you'?re absolutely right|tu as (tout à fait |parfaitement |entièrement )?raison|vous avez (tout à fait |parfaitement )?raison)", re.I)
 CLI = {"node", "npm", "pnpm", "npx", "yarn", "bun", "python", "python3", "pip", "gh", "git", "vercel", "curl", "ffmpeg", "docker", "cargo", "go", "make", "claude", "base", "rtk", "jq"}
 for f in fichiers:
     sub = "/subagents/" in f
@@ -58,6 +63,14 @@ for f in fichiers:
             txt = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text") if isinstance(c, list) else ""
             if txt.strip() and not txt.lstrip().startswith("<") and not (isinstance(c, list) and any(isinstance(x, dict) and x.get("type") == "tool_result" for x in c)):
                 prompts += 1
+                mots_toi += len(txt.split())
+                for k, rx in RECUS.items():
+                    if re.search(rx, txt, re.I):
+                        recus[k] += 1
+                if "?" in txt:
+                    recus["questions"] += 1
+                if "[Request interrupted by user" in txt:
+                    recus["interruptions"] += 1
                 if premier is None or t < premier[0]:
                     premier = (t, txt.strip().split("\n")[0][:160], cwd)
         if o["type"] == "assistant":
@@ -66,6 +79,15 @@ for f in fichiers:
             proj = os.path.basename((cwd or "").rstrip("/")) or "(sans dossier)"
             tok_proj[proj] += n
             tok_jour[t.astimezone(TZ).date().isoformat()] += n
+            mdl = m.get("model") or ""
+            if mdl and not mdl.startswith("<"):
+                mod_msg[mdl] += 1
+                mod_tok[mdl] += n
+            for x in (c or []) if isinstance(c, list) else []:
+                if isinstance(x, dict) and x.get("type") == "text" and not sub:
+                    mots_claude += len(x.get("text", "").split())
+                    if RAISON.search(x.get("text", "")):
+                        recus["raison"] += 1
             for x in (c or []) if isinstance(c, list) else []:
                 if not (isinstance(x, dict) and x.get("type") == "tool_use"):
                     continue
@@ -79,6 +101,14 @@ for f in fichiers:
                     mcp[name.split("__")[1].replace("claude_ai_", "")] += 1
                 if name == "Write" and inp.get("file_path"):
                     writes.add(inp["file_path"])
+                if name in ("Write", "Edit", "MultiEdit") and inp.get("file_path"):
+                    touches.add(inp["file_path"])
+                    if name == "Write":
+                        lignes += (inp.get("content") or "").count("\n") + 1
+                    elif name == "Edit":
+                        lignes += (inp.get("new_string") or "").count("\n") + 1
+                    else:
+                        lignes += sum((e.get("new_string") or "").count("\n") + 1 for e in inp.get("edits") or [] if isinstance(e, dict))
                 if name == "Bash":
                     cmd = re.sub(r"^(cd\s+\S+\s*(&&|;)\s*)+", "", (inp.get("command") or "").strip())
                     w = cmd.split()
@@ -118,7 +148,23 @@ for a, b in fus:
         par_jour[loc.date().isoformat()] += d; par_heure[loc.hour] += d; par_dow[loc.weekday()] += d
         t = nxt
 plus_long = max(fus, key=lambda s: s[1] - s[0])
-jours = sorted(set(par_jour) | set(tok_jour))
+# historique des prompts (~/.claude/history.jsonl) : il survit à la purge des transcripts, donc il rend les jours anciens et la vraie première demande
+hist_jours = set()
+hist = os.path.join(os.path.dirname(A.projets.rstrip("/")), "history.jsonl")
+if os.path.isfile(hist):
+    for line in open(hist, errors="ignore"):
+        try:
+            o = json.loads(line)
+            t = dt.datetime.fromtimestamp(int(o.get("timestamp", 0)) / 1000, tz=dt.timezone.utc)
+        except Exception:
+            continue
+        if t.year != A.annee:
+            continue
+        hist_jours.add(t.astimezone(TZ).date().isoformat())
+        txt = str(o.get("display") or "").strip()
+        if txt and not txt.startswith("/") and (premier is None or t < premier[0]):
+            premier = (t, txt.split("\n")[0][:160], o.get("project"))
+jours = sorted(set(par_jour) | set(tok_jour) | hist_jours)
 best = cur = 1; fin = jours[0]
 for a, b in zip(jours, jours[1:]):
     cur = cur + 1 if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days == 1 else 1
@@ -206,5 +252,14 @@ D = {
     "flop": {"titre": "Ton flop de l'année", "n": sum(1 for p in tok_proj if p not in {n for n, _ in top5}), "texte": "projets ouverts puis laissés derrière les cinq premiers", "verdict": "Claude dit : archive ou date, mais choisis.", "source": "dossiers vus dans les sessions hors top 5"},
 }
 os.makedirs(os.path.dirname(A.sortie), exist_ok=True)
+tot_mod = sum(mod_msg.values()) or 1
+D["modeles"] = {"top": [{"nom": k, "messages": v, "tokens_milliards": round(mod_tok[k] / 1e9, 2), "part": round(100 * v / tot_mod)} for k, v in mod_msg.most_common(4)], "source": "champ model des réponses de Claude dans les transcripts"}
+D["recus"] = {k: recus.get(k, 0) for k in ("merci", "stp", "desole", "raison", "questions", "interruptions", "jurons")}
+D["recus"]["source"] = "tes prompts et les réponses de Claude, recherche de mots en français et en anglais"
+D["ecriture"] = {"mots_claude": mots_claude, "mots_toi": mots_toi, "lignes": lignes, "fichiers": len(touches), "source": "texte des réponses, de tes prompts, et des outils Write et Edit"}
+hp = int(str(D["rythme"]["heure_pic"]["heure"]).split()[0])
+D["rythme"]["horaire"] = "oiseau de nuit" if hp < 5 or hp >= 23 else "lève-tôt" if hp < 9 else "du matin" if hp < 12 else "de l'après-midi" if hp < 18 else "du soir"
+if hist_jours:
+    D["calendrier"]["source"] = "jours présents dans les transcripts et dans l'historique des prompts"
 json.dump(D, open(A.sortie, "w"), ensure_ascii=False, indent=2)
 print(f"OK : {A.sortie} · {len(fichiers)} transcripts · {total_h:.1f} h · {len(jours)} jours · projet n° 1 {n1[0]}")

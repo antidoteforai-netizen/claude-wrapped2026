@@ -49,6 +49,10 @@ Puis ouvre `http://127.0.0.1:5190/`. Python 3.9 ou plus, aucune dépendance. Dan
 | Profil | sept familles d'outils, noms de la doc Claude Code | les hooks et la mémoire ne se mesurent pas |
 | Rythme | jour et heure de pic, plus longue session, série de jours, répartition par heure | heure locale (`--fuseau`) |
 | Skills, agents, MCP, CLI | appels d'outils | les commandes hors liste ne sont pas classées |
+| Modèles | champ `model` de chaque réponse de Claude, part des échanges | les sous-agents comptent aussi |
+| Reçus | merci, s'il te plaît, désolé, questions, interruptions dans tes prompts ; « tu as raison » dans les réponses | recherche de mots en français et en anglais, pas une lecture du sens |
+| Mots et code | mots de Claude et des tiens, lignes écrites par les outils Write et Edit, fichiers touchés | les lignes comptent aussi les réécritures |
+| Jours anciens | `~/.claude/history.jsonl`, qui garde tes prompts après la purge des transcripts | il donne les jours et la première demande, pas les heures |
 
 Claude Code purge les transcripts plus anciens que `cleanupPeriodDays` (30 jours par défaut). Pour un vrai wrap l'an prochain, passe cette valeur à 400 dans `~/.claude/settings.json` : la page le rappelle, avec un prompt prêt à copier.
 
@@ -76,3 +80,7 @@ Licence MIT.
 ## English
 
 A yearly recap of your time with Claude: hours, projects, profile, rhythm, and thirteen story-sized cards to export as PNG or PDF. Two paths: paste the interview prompt from `site/prompt-wrap.md` into a new Claude conversation and paste the JSON it returns into the page, or run `scripts/analyse.py` on your local Claude Code transcripts. Nothing leaves your machine: the page stores your data in your browser's local storage only, collects nothing, and this is a personal project with no affiliation to Anthropic. MIT licensed.
+
+## Crédits
+
+Les mesures des modèles, des « reçus », des mots écrits et la lecture de `history.jsonl` reprennent des idées de [claude-wrapped](https://github.com/nateherkai/claude-wrapped) de Nate Herk (licence MIT), réécrites ici en Python ; aucun code n'en est copié.

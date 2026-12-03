@@ -5,15 +5,15 @@
 <meta name="lead-endpoint" content="/api/lead">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wrap Claude 2026 : ton année avec Claude, en chiffres mesurés et en cartes à partager</title>
-<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, treize cartes à exporter. Tes chiffres restent dans ton navigateur, rien n'est collecté. Projet indépendant, sans lien avec Anthropic.">
+<meta name="description" content="Un wrap de ton année avec Claude : heures, projets, profil, rythme, des cartes à exporter. Tes chiffres restent dans ton navigateur, rien n'est collecté. Projet indépendant, sans lien avec Anthropic.">
 <meta property="og:title" content="Wrap Claude 2026">
-<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en treize cartes à partager. Rien n'est collecté.">
+<meta property="og:description" content="Ton année avec Claude, en chiffres mesurés et en cartes à partager. Rien n'est collecté.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF3C34' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%230F1513'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/phudu-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
@@ -21,7 +21,7 @@
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="nav">
   <a class="brand" href="#debut" aria-label="Wrap Claude 2026, retour en haut">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="#FF3C34" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>
     Wrap Claude 2026
   </a>
   <button class="btn outline perso-only" id="recommencer" type="button">Recommencer</button>
@@ -32,7 +32,7 @@
 <main id="contenu">
   <section class="hero" id="debut">
     <svg class="badge-rond" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="cercle" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs><circle cx="100" cy="100" r="98" class="fond"/><text class="txt"><textPath href="#cercle">wrap claude 2026 · ton année en cartes · </textPath></text><circle cx="100" cy="100" r="22" class="coeur"/></svg>
-    <img class="hero-img" src="img/hero.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+    <img class="hero-img" src="img/noise-hero.jpg" alt="" width="1600" height="1000" fetchpriority="high">
         <div class="fan hide-sm" id="fan" aria-hidden="true"></div>
     <div class="wrap">
       <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
@@ -160,7 +160,7 @@
 
   <section class="cartes" id="cartes" aria-labelledby="cartes-titre">
     <div class="wrap">
-      <h2 class="h2 reveal" id="cartes-titre">ton année en <em>treize</em> cartes</h2>
+      <h2 class="h2 reveal" id="cartes-titre">ton année en <em>cartes</em></h2>
       <p class="lede reveal mesure-only" style="margin-top:1.5rem">Une révélation par carte, au format d'une story.</p>
       <p class="lede reveal vitrine-only" style="margin-top:1.5rem">Une révélation par carte, à exporter en PNG. Ici avec des chiffres inventés : les tiens prendront la place.</p>
     </div>
@@ -257,7 +257,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <ul class="kit-liste">
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 6h10v16H9z"/><path d="M12 11h4M12 15h4"/></svg></span>le prompt, en français, prêt à coller dans n'importe quel Claude</li>
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 8l6 6-6 6M14 20h7"/></svg></span>le script qui lit tes transcripts Claude Code en local</li>
-            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="16"/><path d="M6 11h16"/></svg></span>la page, ses treize cartes et l'export PNG, à héberger où tu veux</li>
+            <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="16"/><path d="M6 11h16"/></svg></span>la page, ses cartes et l'export PNG, à héberger où tu veux</li>
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="8"/><path d="M14 10v4l3 2"/></svg></span>le mode d'emploi pour l'app, le téléphone et l'export claude.ai</li>
           </ul>
         </div>
@@ -266,7 +266,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <input id="kit-nom" name="nom" type="text" autocomplete="given-name" maxlength="80">
           <label for="kit-email">Ton e-mail</label>
           <input id="kit-email" name="email" type="email" autocomplete="email" required inputmode="email" aria-describedby="kit-erreur">
-          <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
           <label class="kit-consent"><input type="checkbox" name="consentement" required> J'accepte qu'Opaline garde mon e-mail dans sa base Notion pour m'envoyer le kit et ses prochaines ressources. Retrait d'un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</label>
           <p class="erreur" id="kit-erreur" role="alert"></p>
           <div class="actions"><button class="btn" type="submit">Recevoir le kit</button></div>

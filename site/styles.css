@@ -1131,3 +1131,108 @@ main > section:not(.hero), .ticker, .ronds { position: relative; z-index: 2; bac
 @supports (animation-timeline: scroll()) { .hero { animation-timeline: scroll(root); animation-range: 0 100vh; } }
 main { overflow-x: clip; }
 @keyframes glisse-d { from { transform: translateX(5vw); } to { transform: none; } }
+
+/* ===== Typographie et couleurs de chandebootcamp.com, mesurées le 2026-12-04 dans le navigateur ===== */
+/* Phudu 700 en capitales pour tout le titrage (80 px à 1440, interligne .8, approche −0,04 em), Geist Mono 500 en capitales pour les étiquettes et les textes courts ; cinq couleurs : crème, encre, vert, acide, panneau. Phudu est sous licence libre SIL, servie depuis fonts/. */
+@font-face { font-family: "Phudu"; src: url("fonts/phudu-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Phudu"; src: url("fonts/phudu-latin-ext.woff2") format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root {
+  --cream: #F4F3EB; --ink: #0F1513; --green: #245535; --lime: #68F12B; --panel: #1B2625; --sand: #E9E2C8; --grey: #5C6161;
+  --papier: var(--cream); --foret: var(--ink); --nuit: var(--ink); --vert-f: var(--green); --acide: var(--lime); --sable: var(--sand);
+  --gray-600: var(--grey); --gray-950: var(--ink); --font-display: "Phudu", sans-serif; --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+body { font-family: var(--font-mono); font-weight: 500; color: var(--ink); background-image: url("img/grain.png"); background-size: 256px 256px; }
+.display, .h2, .h3, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .step h3, .rcard b, .type .n, .type h3, .tile b, .foot p, .cat h3, .titre .display, .kit-ok .h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-style: normal; }
+.display, .hero .display, body.vitrine .hero .display, .h2, .titre .display { font-size: clamp(3rem, 5.56vw, 5rem); line-height: .8; letter-spacing: -.04em; max-width: none; }
+.h3 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: .78; letter-spacing: -.02em; color: var(--grey); }
+.type h3 { font-size: 1.5rem; line-height: .9; letter-spacing: -.02em; color: var(--ink); }
+.big, .card .num, .stat b, .step .v, .rcard b, .type .n { letter-spacing: -.04em; line-height: .85; }
+.card .t, .mini-card .t { letter-spacing: -.03em; line-height: .9; }
+.display em, .h2 em, .h3 em, .card .t em { color: var(--green); font-style: normal; }
+/* étiquettes et textes courts : Geist Mono 500, capitales, approche −0,02 em */
+.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou, .rcard span, .stat span, .lede, .note, .geste-bloc p, .chemin p, .kit-liste li, .engagement p, .card .s, .card footer, .card header, .brand { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; }
+.lede, .engagement p, .geste-bloc p, .chemin p, .kit-liste li { font-size: .8125rem; line-height: 1.4; max-width: 46ch; }
+.note, .type p, .rcard span, .stat span, .step .r, .mode, .ou, .k, .export .k, .note summary, .pill, .tk { font-size: .75rem; line-height: 1.3; }
+.note, .type p, .rcard span, .stat span, .step .r, .ou { color: var(--grey); }
+/* textes longs (réponses de la FAQ, boîte, formulaire) : même fonte, en minuscules, pour rester lisibles */
+.faq-liste details p, .etapes li, .kit-consent, .import p, .confirme p, .manques .note { font-family: var(--font-mono); font-size: .875rem; line-height: 1.55; text-transform: none; letter-spacing: -.01em; }
+.faq-liste summary { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1.375rem; letter-spacing: -.02em; }
+/* marque : le signe de Wildcard (six pilules autour d'un centre ouvert) suivi du nom en Phudu 600 */
+.brand { font-family: var(--font-display); font-weight: 600; font-size: .9375rem; line-height: .9; text-decoration: none; color: var(--ink); }
+.brand svg { width: 22px; height: 22px; color: var(--ink); transition: transform .5s var(--ease-out-quart); }
+.brand:hover svg { transform: rotate(60deg); }
+/* boutons : pilule, Geist Mono capitales ; acide plein pour l'action, contour encre pour le reste */
+.btn, .copier-prompt, .formats button { font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; font-size: .75rem; }
+.btn, .copier-prompt { background: var(--lime); color: var(--ink); box-shadow: none; }
+.btn.outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.outline:hover { background: var(--ink); color: var(--cream); }
+.btn.danger { background: var(--green); color: var(--cream); }
+/* hero : l'illustration en grain beige et jaune remplit le fond, le titre à l'encre, le bouton principal centré sous le titre, la mention sur une seule ligne */
+.hero { background: var(--cream); color: var(--ink); }
+.hero::before { display: none; }
+.hero .display { color: var(--ink); text-shadow: none; text-align: center; }
+.hero .display em { color: var(--green); }
+.hero-img { object-position: 50% 100%; }
+.hero .wrap { justify-items: center; }
+.hero .row { display: flex; flex-direction: column; align-items: center; gap: var(--sp-16); margin-top: var(--sp-48); }
+body.vitrine #periode { display: none; }
+.hero #periode { color: var(--ink); text-shadow: none; text-align: center; }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: .9375rem; padding: 22px 48px 21px; min-height: 64px; }
+.hero .row .btn.outline { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.hero .row .btn.outline:hover { background: var(--ink); color: var(--cream); }
+.hero .mode, .hero .lien { color: var(--ink); text-shadow: none; }
+.hero .mode.vitrine-only { max-width: none; white-space: nowrap; }
+@media (max-width: 600px) { .hero .mode.vitrine-only { white-space: normal; max-width: 30ch; } }
+.badge-rond .fond { fill: var(--lime); } .badge-rond .coeur { fill: var(--ink); } .badge-rond .txt { fill: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+/* bandes : acide (engagements, rythme, FAQ, bandeau), vert (titre, mois, à ton tour), panneau (cartes), sable (manques, kit) ; le texte suit pour garder le contraste */
+.engagement, .faq, .ticker { background-color: var(--lime); color: var(--ink); }
+.titre, .mois, .creer-section { background-color: var(--green); color: var(--cream); }
+.cartes { background-color: var(--panel); color: var(--cream); }
+.manques { background-color: var(--sand); }
+.engagement *, .faq .h2, .faq-liste summary, .faq-liste details p, .ticker .tk { color: var(--ink); }
+.engagement b, .faq .h2 em { color: var(--green); }
+.titre .display, .titre .lede, .titre .note, .titre .note *, .mois .h2, .mois .note, .mois .note *, .creer-section .h2, .creer-section .lede, .creer-section .note, .creer-section .note *, .cartes .h2, .cartes .lede, .cartes .note, .cartes .note *, .cartes .export .k, .cartes .k { color: var(--cream); }
+.titre .display em, .mois .h2 em, .creer-section .h2 em, .cartes .h2 em { color: var(--lime); }
+.mois .step { background: var(--ink); color: var(--cream); }
+#podium .step:nth-child(1) { background: var(--lime); color: var(--ink); }
+.creer-section .chemin { background: var(--cream); color: var(--ink); } .creer-section .chemin .h3 { color: var(--grey); } .creer-section .chemin pre { background: var(--ink); color: var(--cream); }
+.creer-section .btn.outline, .cartes .btn.outline { color: var(--cream); box-shadow: inset 0 0 0 1px var(--cream); }
+.cartes .formats button { color: var(--cream); } .cartes .formats button[aria-checked="true"] { background: var(--lime); color: var(--ink); }
+.foot { background: var(--ink); color: var(--cream); } .foot p { color: var(--lime); }
+.card.dark, .mini-card.dark { background-color: var(--ink); color: var(--cream); } .card.clay, .card.sky, .mini-card.clay, .mini-card.sky { background-color: var(--green); color: var(--cream); } .card.lime, .mini-card.lime { background-color: var(--lime); color: var(--ink); }
+.card.dark .t em, .card.sky .t em, .card.clay .t em { color: var(--lime); } .card.lime .t em { color: var(--green); }
+.card b { color: inherit; }
+/* touches de grain : des orbes beige et jaune de la même matière que le hero, qui dérivent lentement derrière le contenu de quelques sections */
+.profil, .rythme, .comment, .creer-section, .kit, .faq, .cartes, .heures { position: relative; overflow: clip; }
+.profil::after, .rythme::after, .comment::after, .creer-section::after, .kit::after, .faq::after, .cartes::after, .heures::after { content: ""; position: absolute; width: clamp(280px, 38vw, 560px); aspect-ratio: 1; background: url("img/noise-orbe.webp") center / contain no-repeat; pointer-events: none; z-index: 0; animation: derive 14s ease-in-out infinite alternate; }
+.heures::after { right: -6%; top: 8%; }
+.profil::after { left: -10%; bottom: -12%; }
+.rythme::after { right: -8%; top: -14%; mix-blend-mode: multiply; }
+.comment::after { right: -10%; top: 30%; }
+.creer-section::after { left: -12%; top: -10%; opacity: .55; }
+.kit::after { right: -8%; bottom: -16%; }
+.faq::after { left: 55%; top: -20%; mix-blend-mode: multiply; }
+.cartes::after { right: -14%; top: -18%; opacity: .28; }
+main > section > .wrap, main > section > .slider-wrap { position: relative; z-index: 1; }
+@keyframes derive { to { transform: translate(-4%, 6%) scale(1.08) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .profil::after, .rythme::after, .comment::after, .creer-section::after, .kit::after, .faq::after, .cartes::after, .heures::after { animation: none; } }
+/* chaque section garde sa propre couleur (le texte est réglé pour elle), le fondu de couleur reste sur le fond de page autour : un titre crème ne passe jamais sur l'acide pendant le défilement */
+main > section#heures, main > section#projets, main > section#aboutis, main > section#connexions, main > section#conclusion, main > section#comment { background-color: var(--cream); }
+main > section#profil, main > section#outils, main > section#manques, main > section#kit { background-color: var(--sand); }
+main > section#engagement, main > section#rythme, main > section#faq { background-color: var(--lime); }
+main > section#mois, main > section#titre, main > section#creer-mon-wrap { background-color: var(--green); }
+main > section#cartes { background-color: var(--panel); }
+/* contrastes relevés par la sonde après la bascule : le gras des notes sur le vert passe en crème (l'encre y mesurait 2,1:1), le gris sur l'acide passe en encre (4,3:1 pour 4,5 exigés) */
+.mois .note b, .titre .note b, .creer-section .note b, .cartes .note b, .mois .note div, .titre .note div, .mois .note summary, .titre .note summary { color: var(--cream); }
+.rythme .rcard span, .rythme .note, .rythme .note *, .engagement .note, .faq .note, .faq .note * { color: var(--ink); }
+.kit-consent input { width: 24px; height: 24px; }
+/* dans les blocs crème de « à ton tour », les boutons de contour reviennent à l encre (crème sur crème mesuré 1:1) */
+.creer-section .chemin .btn.outline { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.creer-section .chemin .btn.outline:hover { background: var(--ink); color: var(--cream); }
+/* le mot accentué garde la fonte et la graisse du titre, seule sa couleur change */
+.display em, .h2 em, .h3 em, .card .t em, .mini-card .t em, .titre .display em { font-family: inherit; font-weight: inherit; font-size: 1em; letter-spacing: inherit; }
+/* sur l'acide, l'orbe se pose sans mélange et plus discrète ; le bouton plein passe à l'encre pour rester visible */
+.rythme::after, .faq::after { mix-blend-mode: normal; opacity: .45; }
+.faq .btn:not(.outline), .engagement .btn:not(.outline), .rythme .btn:not(.outline) { background: var(--ink); color: var(--cream); }
+/* air entre un titre de section et le texte qui le suit (interligne du titre à .8) */
+.h2 + .lede, .h2 + p, .h2 + .lede.reveal { margin-top: var(--sp-24); }
