@@ -92,11 +92,15 @@ main > section + section::before { content: ""; position: absolute; left: 0; rig
 /* profils : une liste classée, les actifs sur fond clair, le jamais utilisé sur fond bleu pâle, le conseil sur toute la largeur */
 .types { list-style: none; padding: 0; display: grid; gap: var(--sp-8); margin-top: var(--sp-64); }
 .type { display: grid; grid-template-columns: 3.25rem 1fr auto auto; grid-template-areas: "logo nom pill n" "logo conseil conseil conseil"; gap: var(--sp-12) var(--sp-24); align-items: center; padding: var(--sp-24); border-radius: var(--br-16); }
-.type > svg, .type > .ico3d { grid-area: logo; width: 3.5rem; height: 3.5rem; align-self: start; object-fit: contain; }
-/* icônes 3D (thiings.co) : un objet par famille, un par geste */
-.ico3d { display: block; }
-.geste-bloc .ico3d { width: 4.5rem; height: 4.5rem; margin-bottom: var(--sp-8); }
-.chemin .ico3d { width: 4rem; height: 4rem; }
+.type > svg, .type > .ico3d { grid-area: logo; width: 5.5rem; height: 5.5rem; align-self: start; object-fit: contain; }
+.type { grid-template-columns: 5.5rem 1fr auto auto; }
+/* icônes 3D (thiings.co) : grandes, et elles réagissent au survol de leur bloc, un petit bond avec rotation sur le ressort Wildcard */
+.ico3d { display: block; transition: transform var(--d-600) var(--spring); will-change: transform; }
+.type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: translateY(-8px) rotate(-8deg) scale(1.12); }
+.geste-bloc .ico3d { width: 7rem; height: 7rem; margin-bottom: var(--sp-12); }
+.chemin .ico3d { width: 5rem; height: 5rem; }
+@media (max-width: 760px) { .type { grid-template-columns: 4rem 1fr; } .type > svg, .type > .ico3d { width: 4rem; height: 4rem; } }
+@media (prefers-reduced-motion: reduce) { .ico3d { transition: none; } .type:hover > .ico3d, .geste-bloc:hover .ico3d, .ico3d:hover { transform: none; } }
 .type .tname { grid-area: nom; }
 .type .pill { grid-area: pill; }
 .type .n { grid-area: n; }
@@ -404,6 +408,13 @@ body.perso .mode.perso { display: block; }
 .manques-liste { list-style: none; padding: 0; margin-top: var(--sp-24); display: grid; gap: var(--sp-12); }
 .manques-liste li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12) var(--sp-24); font-weight: var(--w-500); }
 .manques-liste li .copie { margin: 0; }
+
+/* d'après krepling.com : des blocs blancs à dégradé pastel très léger, rayon 14 px à l'intérieur, et un léger soulèvement au survol */
+.geste-bloc, .chemin, .ccl, .type.on { background-image: linear-gradient(160deg, #FFFFFF 0%, var(--gray-100) 55%, var(--peach) 100%); background-color: var(--gray-100); transition: transform var(--d-500) var(--ease-out-quart), box-shadow var(--d-500) var(--ease-out-quart); }
+.geste-bloc:hover, .chemin:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(23, 20, 18, .10); }
+.chemin pre, .formats button, .etapes textarea, .conseil textarea { border-radius: .875rem; }
+.type.locked { background-image: linear-gradient(160deg, #FFFFFF 0%, var(--peach) 100%); }
+@media (prefers-reduced-motion: reduce) { .geste-bloc:hover, .chemin:hover { transform: none; } }
 
 /* révélations */
 .reveal { opacity: 0; transform: translateY(2rem); transition: opacity var(--d-900) var(--ease-out-quart), transform var(--d-900) var(--ease-out-quart); transition-delay: var(--d, 0s); }
