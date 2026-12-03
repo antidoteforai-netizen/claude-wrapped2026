@@ -442,7 +442,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Phudu", "fonts/phudu-latin.woff2", "300 900", "normal"], ["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
+    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-400.woff2", "400", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-700.woff2", "700", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
     const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
     const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
@@ -684,7 +684,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
 
   /* l'univers change au défilement (chandebootcamp.com) : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
-  const fonds = { debut: "#F4F3EB", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#F4F3EB", mois: "#245535", aboutis: "#F4F3EB", outils: "#E9E2C8", connexions: "#F4F3EB", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#1B2625", manques: "#E9E2C8", comment: "#F4F3EB", "creer-mon-wrap": "#245535", kit: "#E9E2C8", faq: "#68F12B" };
+  const fonds = { debut: "#F4F3EB", manifeste: "#F4F3EB", comment: "#DCD2FF", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#DCD2FF", mois: "#245535", aboutis: "#FCDC6B", outils: "#FFC2DC", connexions: "#8088F8", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#151D2B", manques: "#E9E2C8", "creer-mon-wrap": "#8088F8", kit: "#FCDC6B", faq: "#FFC2DC" };
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 
@@ -699,6 +699,27 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     let x = 0, y = 0, tx = 0, ty = 0, rafC = 0;
     const suit = () => { x += (tx - x) * 0.2; y += (ty - y) * 0.2; cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`; rafC = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(suit) : 0; };
     addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; const dedans = !!(e.target.closest && e.target.closest("#slider")); if (dedans && !cur.classList.contains("on")) { x = tx; y = ty; } cur.classList.toggle("on", dedans); document.body.classList.toggle("curseur-on", dedans); if (!rafC) rafC = requestAnimationFrame(suit); }, { passive: true });
+  }
+  /* le texte se remplit mot à mot au défilement (butter.video) : chaque mot part pâle et prend sa couleur quand le paragraphe traverse l'écran ; rien sous mouvement réduit */
+  if (!reduce) {
+    const aRemplir = [...document.querySelectorAll(".manifeste-txt, .engagement p, main > section:not(.hero) .lede")];
+    aRemplir.forEach((el) => {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), noeuds = []; while (tw.nextNode()) noeuds.push(tw.currentNode);
+      noeuds.forEach((n) => { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((m) => { if (!m) return; if (/^\s+$/.test(m)) f.appendChild(document.createTextNode(m)); else { const w = document.createElement("span"); w.className = "wf"; w.textContent = m; f.appendChild(w); } }); n.replaceWith(f); });
+      el.classList.add("remplit");
+    });
+    let rafR = 0;
+    const remplir = () => { rafR = 0; const vh = innerHeight; aRemplir.forEach((el) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; const p = Math.min(1, Math.max(0, (vh * 0.88 - r.top) / (vh * 0.5 + r.height * 0.5))); const mots = el.querySelectorAll(".wf"); const k = Math.round(p * mots.length); mots.forEach((w, i) => w.classList.toggle("on", i < k)); }); };
+    addEventListener("scroll", () => { if (!rafR) rafR = requestAnimationFrame(remplir); }, { passive: true }); remplir();
+  }
+  /* superposition des sections (localstudio.fr) : chaque section colle quand son bas touche le bas de l'écran (top négatif pour les sections plus hautes que l'écran), la suivante passe dessus ; celle qui se fait recouvrir recule et s'assombrit, sauf sous mouvement réduit */
+  const piles = [...document.querySelectorAll("main > section")];
+  const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
+  cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
+  if (!reduce) {
+    let rafP = 0;
+    const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = p > 0.001 ? `scale(${(1 - 0.06 * p).toFixed(4)})` : ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.45 * p).toFixed(3)})` : ""; }); };
+    addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
   observe(); parallax(); paint();
 }).catch((err) => {

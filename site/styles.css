@@ -1250,3 +1250,90 @@ body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
 .bloc-img, .reveal.in .bloc-img, .in .bloc-img, .reveal.in .geste-bloc:nth-child(2) .bloc-img, .reveal.in .geste-bloc:nth-child(3) .bloc-img { border: 0; border-radius: 14px; box-shadow: none; transform: none; }
 .geste-bloc:hover .bloc-img { transform: scale(1.02); }
 @media (prefers-reduced-motion: reduce) { .geste-bloc:hover .bloc-img { transform: none; } }
+
+/* ===== Superside, Noth, butter et Clint (2026-12-04, fin de nuit) ===== */
+/* couleurs de section variées comme chez Superside : lilas, jaune, rose, bleu électrique s'ajoutent au crème, au sable, à l'acide, au vert et au panneau */
+:root { --lilas: #DCD2FF; --jaune: #FFD23F; --rose: #FFC2DC; --bleu: #2E44E0; }
+main > section#manifeste { background-color: var(--cream); }
+main > section#comment, main > section#projets { background-color: var(--lilas); }
+main > section#aboutis, main > section#kit { background-color: var(--jaune); }
+main > section#outils, main > section#faq { background-color: var(--rose); }
+main > section#connexions, main > section#creer-mon-wrap { background-color: var(--bleu); }
+.connexions, .connexions .h2, .connexions .note, .connexions .note *, .connexions .lede, .connexions h3, .connexions li, .connexions .k { color: var(--cream); }
+.connexions .h2 em, .creer-section .h2 em { color: var(--jaune); }
+.creer-section .h2.reveal::after { background: var(--jaune); }
+.faq .h2, .faq-liste summary, .faq-liste details p { color: var(--ink); } .faq .h2 em { color: var(--bleu); }
+.faq-liste summary::before { background: var(--bleu); }
+.kit .h2 em, .aboutis .h2 em { color: var(--bleu); }
+.comment .h2 em, .projets .h2 em { color: var(--bleu); }
+.comment { background-image: radial-gradient(rgba(15, 21, 19, .18) 1px, transparent 1.2px); background-size: 18px 18px; }
+/* le manifeste (Noth) : une phrase en grand dont les mots se remplissent au défilement (butter), puis un cadre qui s'ouvre jusqu'au plein écran */
+.manifeste { padding-block: var(--sp-128) 0; }
+.manifeste .k { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: -.02em; color: var(--grey); margin-bottom: var(--sp-24); }
+.manifeste-txt { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(2.25rem, 4.4vw, 4rem); line-height: .9; letter-spacing: -.035em; max-width: 20ch; color: var(--ink); }
+.vitrine-cadre { margin: var(--sp-96) 0 0; overflow: hidden; }
+.vitrine-cadre img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+/* mots qui se remplissent : pâles d'abord, pleins quand le paragraphe traverse l'écran */
+.remplit .wf { opacity: .18; transition: opacity .35s ease; }
+.remplit .wf.on { opacity: 1; }
+@supports (animation-timeline: view()) {
+  /* le cadre s'ouvre : il part encadré et arrondi, et finit bord à bord */
+  .vitrine-cadre { animation: cadre linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+  @keyframes cadre { from { clip-path: inset(0 14% 0 14% round 32px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+  .vitrine-cadre img { animation: cadre-img linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  @keyframes cadre-img { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1) translateY(3%); } }
+  /* chaque bande de couleur entre comme une carte arrondie qui s'élargit (Noth) */
+  main > section:not(.hero):not(.manifeste) { animation: ouvre linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+  @keyframes ouvre { from { clip-path: inset(0 2.5% 0 2.5% round 40px); } to { clip-path: inset(0 0 0 0 round 0px); } }
+}
+@media (prefers-reduced-motion: reduce) { .remplit .wf { opacity: 1; transition: none; } .vitrine-cadre, .vitrine-cadre img, main > section { animation: none !important; clip-path: none !important; } }
+/* sur le bleu, l orbe jaune virait au brun : on la retire de cette section */
+.creer-section::after { display: none; }
+
+/* ===== Plus aucune capitale (2026-12-04, à sa demande) : la manière de Clint et d'Akriti ===== */
+/* Phudu n'a pas de vraies minuscules (mesuré : « abc » a la largeur de « ABC ») ; le titrage passe donc en Overused Grotesk, la plus proche de la Neue Montreal d'Akriti et de Noth, en minuscules comme on écrit, approche serrée */
+.display, .h2, .h3, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .step h3, .rcard b, .type .n, .type h3, .tile b, .foot p, .cat h3, .titre .display, .kit-ok .h3, .manifeste-txt, .faq-liste summary, .brand { font-family: "Overused Grotesk", sans-serif; text-transform: none; }
+.display, .h2, .titre .display, .manifeste-txt { font-weight: 600; letter-spacing: -.055em; line-height: .92; }
+.hero .display, body.vitrine .hero .display { font-size: clamp(3.75rem, 8.5vw, 8rem); }
+.big, .card .num, .stat b, .step .v, .rcard b, .type .n { font-weight: 600; letter-spacing: -.05em; }
+.h3, .type h3, .step h3, .cat h3 { font-weight: 600; letter-spacing: -.035em; line-height: .95; }
+.card .t, .mini-card .t { font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.faq-liste summary { font-weight: 600; letter-spacing: -.025em; font-size: 1.375rem; }
+.brand { font-weight: 600; font-size: 1rem; letter-spacing: -.02em; }
+/* étiquettes, boutons et petits textes : Geist Mono, sans capitales */
+.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou, .rcard span, .stat span, .lede, .note, .geste-bloc p, .chemin p, .kit-liste li, .engagement p, .card .s, .card footer, .card header, .btn, .copier-prompt, .formats button, .manifeste .k, .badge-rond .txt { text-transform: none; }
+.btn, .copier-prompt, .formats button { font-size: .8125rem; letter-spacing: -.01em; }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: 1rem; }
+/* le mot clé du titre dans une pastille penchée, comme le « Clever internet. » de Clint : encre et acide sur les fonds clairs, acide et encre sur les fonds sombres */
+.display em, .h2 em, .card .t em, .mini-card .t em, .titre .display em { display: inline-block; background: var(--ink); color: var(--lime); padding: .02em .2em .1em; margin: 0 .04em; border-radius: .34em; transform: rotate(-2.5deg); line-height: 1; letter-spacing: -.04em; }
+.titre .display em, .mois .h2 em, .creer-section .h2 em, .connexions .h2 em, .cartes .h2 em, .card.dark .t em, .card.clay .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.clay .t em { background: var(--lime); color: var(--ink); }
+.card.lime .t em, .mini-card.lime .t em { background: var(--ink); color: var(--lime); }
+.h2 em .m { overflow: visible; }
+/* gris secondaire foncé sur les fonds lilas, jaune et rose (mesuré 4,2 à 4,4:1 avec le gris clair) */
+#comment, #projets, #aboutis, #kit, #outils, #faq { --grey: #3F4545; }
+/* ===== Sections qui se superposent (localstudio.fr) : chaque section, une fois lue jusqu'en bas, reste épinglée ; la suivante glisse par-dessus pendant que celle du dessous recule et s'assombrit ===== */
+main > section:not(.hero) { position: sticky !important; transform-origin: 50% 30%; }
+/* la pastille garde ses deux couleurs, quelles que soient les anciennes règles de couleur d'accent (mesuré : vert ou bleu sur encre, 2,1 à 2,7:1) */
+.display em, .h2 em, .card .t em, .mini-card .t em { color: var(--lime) !important; background: var(--ink) !important; }
+.titre .display em, .mois .h2 em, .creer-section .h2 em, .connexions .h2 em, .cartes .h2 em, .card.dark .t em, .card.clay .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.clay .t em { color: var(--ink) !important; background: var(--lime) !important; }
+#comment, #projets, #aboutis, #kit, #outils, #faq { --gray-600: #3F4545; }
+
+/* ===== Charte de bonpote.com (2026-12-04) : Apfel Grotezk pour le texte courant et les boutons (licence OFL 1.1, Collletttivo), bleu pervenche, encre marine, boutons jaune beurre ; les titres restent sans capitales ===== */
+@font-face { font-family: "Apfel Grotezk"; src: url("fonts/apfel-grotezk-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Apfel Grotezk"; src: url("fonts/apfel-grotezk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root { --pervenche: #6B74F5; --marine: #151D2B; --beurre: #FCDC6B; --jaune: #FCDC6B; --bleu: #6B74F5; --panel: #151D2B; --font-texte: "Apfel Grotezk", "Overused Grotesk", sans-serif; }
+body, .lede, .note, .geste-bloc p, .chemin p, .kit-liste li, .engagement p, .type p, .rcard span, .stat span, .step .r, .mode, .ou, .faq-liste details p, .etapes li, .kit-consent, .import p, .confirme p, .manques .note, .card .s, .promesses p, .kit-form label { font-family: var(--font-texte); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.lede, .engagement p, .geste-bloc p, .chemin p, .kit-liste li { font-size: 1.0625rem; line-height: 1.45; max-width: 44ch; }
+.note, .type p, .rcard span, .stat span, .step .r, .mode, .ou { font-size: .9375rem; line-height: 1.45; }
+.engagement p b, .note b { font-weight: 700; }
+/* boutons : Apfel Grotezk grasse, comme « Soutenir Bon Pote » ; le principal reste acide, les secondaires passent au jaune beurre */
+.btn, .copier-prompt, .formats button { font-family: var(--font-texte); font-weight: 700; font-size: .9375rem; letter-spacing: 0; }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: 1.125rem; }
+.kit-form .btn, .chemin .btn:not(.outline), .faq .btn:not(.outline) { background: var(--beurre); color: var(--marine); }
+/* sections pervenche (à ton tour, branchements) : texte à l'encre marine, mesuré 4,7:1 ; l'écran des cartes passe à la marine */
+main > section#connexions, main > section#creer-mon-wrap { background-color: var(--pervenche); }
+main > section#cartes { background-color: var(--marine); }
+.creer-section .h2, .creer-section .lede, .creer-section .note, .creer-section .note *, .connexions, .connexions .h2, .connexions .note, .connexions .note *, .connexions .lede, .connexions h3, .connexions li, .connexions .k { color: var(--marine); }
+.creer-section .h2 em, .connexions .h2 em { background: var(--marine) !important; color: var(--beurre) !important; }
+/* pervenche éclairci d un cran, même teinte : marine dessus mesuré 4,38:1, il faut 4,5 */
+:root { --pervenche: #8088F8; --bleu: #8088F8; }

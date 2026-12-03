@@ -49,8 +49,30 @@
       <p class="mode perso">Ceci est ton wrap, gardé dans ce navigateur seulement. <button class="lien" id="effacer" type="button">Revenir à l'exemple</button></p>
     </div>
   </section>
+  <section class="manifeste vitrine-only" id="manifeste" aria-labelledby="manifeste-titre">
+    <div class="wrap">
+      <p class="k">[ le wrap ]</p>
+      <h2 class="manifeste-txt" id="manifeste-titre">Ton année avec Claude tient en quelques chiffres. Ton Wrap va les chercher là où ils sont, puis les met en cartes.</h2>
+    </div>
+    <figure class="vitrine-cadre"><img src="img/vitrine.jpg" alt="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil." width="1600" height="900" loading="lazy"></figure>
+  </section>
 
-  <div class="ticker" aria-hidden="true"><div class="ticker-piste" id="ticker"></div></div>
+  <section class="comment vitrine-only" id="comment">
+    <div class="wrap">
+      <h2 class="h2 reveal">trois gestes, et ton Wrap est <em>prêt</em></h2>
+      <div class="gestes reveal">
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-1.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Copie le prompt</h3><p>Une page de consignes qui dit à Claude quoi compter et sous quelle forme te le rendre.</p></article>
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-2.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle-le dans Claude</h3><p>Une conversation dans l'app, sur le site ou dans Claude Code, qui te rend ton bloc de données.</p></article>
+        <article class="geste-bloc"><img class="bloc-img" src="img/geste-3.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle sa réponse</h3><p>Une page qui s'affiche avec tes chiffres et tes cartes, sans que rien ne sorte de ton navigateur.</p></article>
+      </div>
+      <div class="promesses reveal">
+        <p>Je ne récolte aucune donnée. Pas de compte, pas de formulaire envoyé, pas de mesure d'audience : ton wrap vit dans le stockage local de ton navigateur, et tu l'effaces d'un clic.</p>
+        <p>Je n'invente aucun chiffre. Chaque nombre porte sa source et sa limite, y compris quand c'est une estimation faite avec Claude, et tu peux le corriger avant de coller le bloc.</p>
+        <p>J'ai fait ça seule, sur mon temps. C'est un projet personnel en code ouvert, sans lien ni partenariat avec Anthropic, qui édite Claude.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="engagement" id="engagement" aria-labelledby="engagement-titre">
     <div class="wrap">
       <h2 class="h3" id="engagement-titre">Avant de dérouler ton année</h2>
@@ -205,42 +227,27 @@
     </div>
   </section>
 
-  <section class="comment vitrine-only" id="comment">
-    <div class="wrap">
-      <h2 class="h2 reveal">trois gestes, et ton Wrap est <em>prêt</em></h2>
-      <div class="gestes reveal">
-        <article class="geste-bloc"><img class="bloc-img" src="img/geste-1.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Copie le prompt</h3><p>Une page, et Claude sait quoi compter.</p></article>
-        <article class="geste-bloc"><img class="bloc-img" src="img/geste-2.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle-le dans Claude</h3><p>Dans l'app, sur le site ou dans Claude Code : il te rend ton bloc.</p></article>
-        <article class="geste-bloc"><img class="bloc-img" src="img/geste-3.jpg" alt="" width="1024" height="1024" loading="lazy"><h3 class="h3">Colle sa réponse</h3><p>Et voilà ton année, carte après carte.</p></article>
-      </div>
-      <div class="promesses reveal">
-        <p>Je ne récolte aucune donnée. Pas de compte, pas de formulaire envoyé, pas de mesure d'audience : ton wrap vit dans le stockage local de ton navigateur, et tu l'effaces d'un clic.</p>
-        <p>Je n'invente aucun chiffre. Chaque nombre porte sa source et sa limite, y compris quand c'est une estimation faite avec Claude, et tu peux le corriger avant de coller le bloc.</p>
-        <p>J'ai fait ça seule, sur mon temps. C'est un projet personnel en code ouvert, sans lien ni partenariat avec Anthropic, qui édite Claude.</p>
-      </div>
-    </div>
-  </section>
 
   <section class="creer-section" id="creer-mon-wrap">
     <div class="wrap">
-      <h2 class="h2 reveal">à ton <em>tour</em></h2>
-      <p class="lede reveal">Trois façons de compter, zéro serveur.</p>
+      <h2 class="h2 reveal">prêt à revoir ton <em>année</em> ?</h2>
+      <p class="lede reveal">Un import, un script ou un prompt : choisis selon le Claude que tu utilises.</p>
       <div class="chemins reveal">
         <article class="chemin">
-          <h3 class="h3">Avec ton export claude.ai</h3>
-          <p>Dépose ton export claude.ai : la page mesure tes heures, tes mois et ton rythme, sans rien envoyer.</p>
+          <h3 class="h3">Ton export devient ton année</h3>
+          <p>Un import qui lit les dates de tes messages dans ton navigateur et en tire tes heures, tes mois et ton rythme.</p>
           <button class="btn" type="button" data-ouvrir-creer>Créer mon wrap</button>
         </article>
         <article class="chemin">
-          <h3 class="h3">Avec Claude Code</h3>
-          <p>Un script lit tes transcripts en local et écrit tes données.</p>
+          <h3 class="h3">Tes transcripts parlent pour toi</h3>
+          <p>Un script qui lit tes sessions Claude Code en local et mesure tout, des heures aux modèles.</p>
           <pre><code>git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 ~/.claude/skills/claude-wrapped2026
 python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</code></pre>
           <a class="btn outline" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">Le dépôt sur GitHub</a>
         </article>
         <article class="chemin">
-          <h3 class="h3">Un prompt, clé en main</h3>
-          <p>Colle le prompt dans n'importe quel Claude : il te rend ton bloc, mesuré ou estimé.</p>
+          <h3 class="h3">Pas de fichier ? Claude estime</h3>
+          <p>Un prompt qui fait estimer ton année par Claude, en te disant ce qu'il a estimé.</p>
           <button class="btn outline" type="button" data-ouvrir-creer>Copier le prompt</button>
         </article>
       </div>
@@ -250,11 +257,11 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 
   <section class="kit" id="kit" aria-labelledby="kit-titre">
     <div class="wrap">
-      <h2 class="h2 reveal" id="kit-titre">emporte le <em>kit</em></h2>
+      <h2 class="h2 reveal" id="kit-titre">refais-le pour ton <em>équipe</em></h2>
       <div class="kit-grid reveal">
         <div>
           <img class="bloc-img kit-img" src="img/kit.jpg" alt="" width="1536" height="1024" loading="lazy">
-          <p class="lede">Le prompt, le script, la page et le mode d'emploi, dans une archive.</p>
+          <p class="lede">Une archive avec le prompt, le script, la page et le mode d'emploi, pour lancer ton propre Wrap.</p>
           <ul class="kit-liste">
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 6h10v16H9z"/><path d="M12 11h4M12 15h4"/></svg></span>le prompt, en français, prêt à coller dans n'importe quel Claude</li>
             <li><span class="hz hz-sm" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M7 8l6 6-6 6M14 20h7"/></svg></span>le script qui lit tes transcripts Claude Code en local</li>
