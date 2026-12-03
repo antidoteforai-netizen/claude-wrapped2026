@@ -8,13 +8,25 @@ Page publique, avec un exemple fictif et le bouton « Créer mon wrap » : [opal
 
 ![aperçu de la page](docs/apercu.png)
 
-## Deux façons de faire le tien
+## Trois façons de faire le tien, selon le Claude que tu utilises
 
-### Sans code, avec Claude
+| Tu utilises | Ce qui est mesuré | Comment |
+|---|---|---|
+| Claude dans l'app, sur le site, sur ton téléphone ou dans Chrome | heures, mois, rythme, première demande, d'après les dates de tes messages | ton export de données, déposé dans la page |
+| Claude Code (terminal, VS Code, Cursor, JetBrains) | tout : heures, projets, outils, serveurs MCP, skills, agents, rythme | le script, lancé par le prompt ou à la main |
+| N'importe quel Claude, sans fichier | rien n'est mesuré, Claude estime et le dit | le prompt clé en main |
 
-1. Ouvre la [page en ligne](https://opaline.design/ressources/claudewrapped/) et clique sur « Créer mon wrap ».
-2. Copie le prompt d'interview (il est aussi dans [`site/prompt-wrap.md`](site/prompt-wrap.md)) et colle-le dans une nouvelle conversation Claude, sur claude.ai ou dans Claude Code.
-3. Réponds à ses questions. Il te rend un bloc JSON : colle-le dans la boîte, et ta page s'affiche.
+### Avec ton export claude.ai, sans code
+
+1. Dans Claude, demande ton export : Réglages → Confidentialité → Exporter les données. Un zip arrive par e-mail.
+2. Ouvre la [page en ligne](https://opaline.design/ressources/claudewrapped/), clique sur « Créer mon wrap » et dépose le zip (ou son `conversations.json`). La page lit les dates de tes messages dans ton navigateur, le fichier ne quitte pas ton appareil, et ta page s'affiche avec tes heures, tes mois, ton rythme et ta première demande.
+3. Pour le profil, les projets aboutis, le titre de l'année et le plan, la page te prépare un prompt qui emporte ton bloc mesuré : colle-le dans Claude, puis colle le bloc complet qu'il te rend.
+
+### Avec le prompt, sans fichier
+
+1. Ouvre la page et clique sur « Créer mon wrap ».
+2. Copie le prompt (il est aussi dans [`site/prompt-wrap.md`](site/prompt-wrap.md)) et colle-le dans une nouvelle conversation Claude, sur claude.ai, dans l'app ou dans Claude Code.
+3. Clé en main par défaut : il te rend un bloc JSON sans te questionner, estimé et annoncé comme tel. Écris-lui « interview » pour répondre toi-même. Colle le bloc dans la boîte, et ta page s'affiche.
 
 Le bloc est gardé dans le stockage local de ton navigateur, sur ton appareil. Il n'est envoyé nulle part, et un clic sur « Revenir à l'exemple » l'efface.
 
@@ -50,7 +62,7 @@ Le dossier `site/` est statique : copie-le tel quel sur n'importe quel hébergeu
 
 ## Design
 
-Ossature du design system Wildcard (pilules de 38 px, cadre de page, rayons, Geist), palette propre à la page, graisse 800 pour les grands chiffres, aucune bibliothèque. Le slider des cartes suit le pointeur et repart à sa vitesse (ressort), les animations respectent `prefers-reduced-motion`, les cartes se parcourent au clavier, et l'export PNG se fait dans le navigateur.
+Ossature du design system Wildcard (pilules de 38 px, cadre de page, rayons), une seule famille de caractères, Overused Grotesk (licence libre SIL), avec Instrument Serif italique pour un mot par titre, papier crème, encre chaude et rouge-orangé, icônes 3D en chrome irisé sur tuiles sombres, titres qui roulent au défilement, aucune bibliothèque. Le slider des cartes suit le pointeur et repart à sa vitesse (ressort), les animations respectent `prefers-reduced-motion`, les cartes se parcourent au clavier, et l'export PNG se fait dans le navigateur.
 
 ## Vie privée et indépendance
 

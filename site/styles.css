@@ -1,19 +1,21 @@
 /* Tokens mesurés sur claude.com/fr (variables CSS de la page, 2026-12-02) */
-@font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Une seule famille pour tout (titres, texte, chiffres, cartes exportées) : Overused Grotesk (variable, licence libre SIL), la grotesque serrée la plus proche de PP Neue Montreal que Brand Appart emploie ; un seul accent, Instrument Serif italique (licence libre SIL), pour un mot par titre ; Geist Mono reste pour le code */
+@font-face { font-family: "Overused Grotesk"; src: url("fonts/overused-grotesk-vf.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-/* Titrage : Clash Display (Fontshare, licence libre), la géométrique grasse la plus proche du « Youth » de Brand Appart, qui est une fonte commerciale */
-@font-face { font-family: "Clash Display"; src: url("fonts/clash-display-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   /* Couleurs : la charte de superside.com (variables lues dans ses feuilles de style le 2026-12-03), posées sur les noms que la page utilise.
      Espacements, rayons, durées et graisses restent ceux de Wildcard (design-system-wildcard/prototype/tokens.css). */
   /* Charte Brand Appart (brandappart.com, couleurs lues dans ses feuilles de style le 2026-12-03) : crème, encre chaude, rouge-orangé, orange, indigo */
-  --gray-050: #FBF9EF; --gray-100: #F2F0E7; --gray-150: #EBE9DF; --gray-200: #E0DCD0; --gray-300: #D6D1C4;
-  --gray-400: #B5ADA3; --gray-500: #8E827C; --gray-600: #6B625C; --gray-700: #241F1D; --gray-950: #171412;
+  /* Passe du 2026-12-03 (après-midi) : le papier descend d'un demi-ton pour que les blocs blancs et les tuiles noires se détachent, l'encre se referme, et l'indigo cède à une brique sombre, parce que les icônes chrome tirent toute la page vers le chaud */
+  --gray-050: #F7F2E8; --gray-100: #EFE9DC; --gray-150: #E7E0D1; --gray-200: #DDD4C3; --gray-300: #D2C8B6;
+  --gray-400: #ADA296; --gray-500: #877A72; --gray-600: #665B54; --gray-700: #221C19; --gray-950: #141110;
   --clay: #FF3C34; --clay-hover: #D92A23; --clay-dark: #C4231C;
-  --orange: #FF3C34; --lime: #F5923E; --green: #F5923E; --green-400: #F5923E; --night: #0B0A0A; --night-900: #241F1D;
-  --sky: #3D2FA9; --cactus: #F2F0E7; --heather: #D6D1C4; --plum: #241F1D; --mineral: #241F1D; --peach: #EEE1D7;
-  --font-display: "Clash Display", "Geist", ui-sans-serif, system-ui, sans-serif; --font-serif: "Geist", ui-sans-serif, system-ui, sans-serif; --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --orange: #FF3C34; --lime: #F5923E; --green: #F5923E; --green-400: #F5923E; --night: #0B0A0A; --night-900: #221C19;
+  --sky: #6E2A20; --cactus: #EFE9DC; --heather: #D2C8B6; --plum: #221C19; --mineral: #221C19; --peach: #EFDCCB;
+  --font-display: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-serif: "Instrument Serif", Georgia, serif; --font-sans: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px; --sp-48: 48px; --sp-64: 64px; --sp-96: 100px; --sp-128: 128px;
   --br-8: 8px; --br-12: 12px; --br-16: 16px; --br-24: 24px; --br-48: 32px;
   --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.05); --shadow-md: 0 4px 20px rgba(10, 10, 10, 0.05); --shadow-lg: 0 4px 16px rgba(10, 10, 10, 0.1);
@@ -622,3 +624,45 @@ details.note > div { margin-top: var(--sp-12); line-height: 1.55; }
 .card footer { font-family: var(--font-sans); opacity: .78; }
 
 .approx { font-size: .45em; vertical-align: .55em; margin-right: .05em; opacity: .7; }
+
+/* ===== Passe typographique et couleur du 2026-12-03 (après-midi) : une famille, un accent, un rouleau de texte au défilement ===== */
+/* graisses : 600 serré pour tout le titrage et les grands chiffres (le 800 de Geist devenait lourd en Overused Grotesk), 500 pour les intertitres et les boutons, 400 pour le texte */
+body { letter-spacing: 0; }
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.045em; }
+.display, .big, .card .num, .mini-card .num { font-weight: 600; letter-spacing: -.055em; }
+.h2 { letter-spacing: -.045em; line-height: 1; }
+.h3, .type h3, .btn, .pill, .formats button, .sw-btn { font-weight: 500; }
+.h3 { letter-spacing: -.03em; }
+.lede, .engagement p, .note, .type p, .card .s { font-weight: 400; }
+/* l'accent : un mot par titre en Instrument Serif italique, couleur argile, un peu plus grand parce que la serif paraît plus petite à corps égal */
+.display em, .h2 em, .h3 em, .lede em, .card .t em, .mini-card .t em, .engagement .h3 em, .ccl em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; font-size: 1.06em; color: var(--clay); }
+.card.clay .t em, .card.lime .t em, .mini-card.clay .t em, .mini-card.lime .t em { color: var(--gray-950); }
+.card.dark .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.sky .t em, .titre .display em { color: var(--lime); }
+/* le titre de l'année devient une bande sombre, comme la bande des engagements : la page alterne papier et nuit, au rythme des tuiles des icônes */
+.titre { background: var(--gray-950); color: var(--gray-050); border-radius: var(--br-48); margin-inline: var(--margin); padding-block: var(--sp-96); background-image: radial-gradient(120% 90% at 100% 0%, rgba(255, 60, 52, .22) 0%, rgba(255, 60, 52, 0) 55%), radial-gradient(80% 60% at 0% 100%, rgba(245, 146, 62, .14) 0%, rgba(245, 146, 62, 0) 60%); }
+.titre .display { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; line-height: .95; max-width: 16ch; }
+.titre .lede { color: var(--gray-300); }
+.titre .fiche { background: var(--gray-050); color: var(--gray-950); } .titre .fiche dt { color: var(--gray-600); } .titre .fiche dd { color: var(--gray-950); }
+.titre .note, .titre .note summary, .titre .note div { color: var(--gray-400); }
+.titre .h2.reveal::after { background: var(--lime); }
+main > section + section.titre::before { border-color: transparent; }
+/* « Scroll and swap » (fancycomponents.dev, transposé sans React) : chaque titre porte trois copies de son texte, une invisible qui tient la place, deux absolues ; au défilement la première glisse vers le haut pendant que la seconde monte prendre sa place, le tout lissé par un ressort dans app.js */
+.swap { position: relative; display: block; overflow: hidden; }
+.swap > .sz { display: block; visibility: hidden; }
+.swap > .cp { position: absolute; left: 0; right: 0; top: 0; display: block; will-change: transform; }
+.swap > .cp.b { transform: translateY(100%); }
+.h2.reveal .swap { padding-bottom: .08em; margin-bottom: -.08em; }
+@media (prefers-reduced-motion: reduce) { .swap > .cp.b { display: none; } .swap > .cp.a { transform: none !important; } }
+/* les titres de section n'ont plus besoin de glisser à l'apparition : le rouleau fait l'entrée, la révélation ne garde que le fondu et le trait */
+.h2.reveal { transform: none; }
+.h2.reveal.in { transform: none; }
+.fixe { display: block; }
+/* trois chemins depuis le 2026-12-03 (export claude.ai, Claude Code, prompt) ; bloc d'import dans la boîte « Créer mon wrap » */
+.chemins { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1000px) { .chemins { grid-template-columns: 1fr; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.import { background: var(--gray-100); border-radius: var(--br-24); padding: var(--sp-24); display: grid; gap: var(--sp-12); justify-items: start; }
+.import p { line-height: 1.5; }
+.import .etat { font-size: .875rem; color: var(--gray-600); }
+.ou { font-size: .875rem; color: var(--gray-600); }
+.manques .complet { margin-top: var(--sp-24); }

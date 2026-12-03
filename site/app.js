@@ -145,7 +145,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année avec claude,<br>en treize cartes"; $("#periode").textContent = "Combien d'heures, sur quoi, à quel rythme, avec quel profil : ta page, et des cartes à montrer. Gratuit, sans compte."; $("#cartes-titre").textContent = "ce que tu obtiens"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année avec <em>claude</em>,<br>en treize cartes"; $("#h1").dataset.alt = "=|fais le <em>tien</em>"; $("#periode").textContent = "Combien d'heures, sur quoi, à quel rythme, avec quel profil : ta page, et des cartes à montrer. Gratuit, sans compte."; $("#cartes-titre").innerHTML = "ce que tu <em>obtiens</em>"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en treize cartes à partager"; }
   else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -154,8 +154,9 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const c = $("#c-heures"); est = h.estimation && h.estimation.retenue; HH = est || h.total;
     if (HH == null) throw new Error("pas d'heures");
     c.dataset.count = HH; c.dataset.dec = est ? 0 : (HH % 1 ? 1 : 0);
+    if (D.source === "export claude.ai") $("#heures .lede").textContent = "heures avec Claude, mesurées sur les dates de tes messages, pauses de plus de dix minutes retirées.";
     if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `heures estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}. Mesurées sur les transcripts restants : ${fr(h.total, 1)} h.`; }
-    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.valeur_api_dollars, 0, "dollars de valeur API estimée"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
+    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars, 0, "dollars de valeur API estimée"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
     $("#stats-heures").innerHTML = stats.map(([n, d, l]) => `<div class="stat"><b data-count="${n}" data-dec="${d}">0</b><span>${l}</span></div>`).join("");
     $("#note-heures").innerHTML = `<b>Ce qui limite ce chiffre.</b> ${esc(txt(D.limite_generale))} ${esc(txt(h.limite))} ${h.methode ? `Méthode de mesure : ${esc(h.methode.toLowerCase())}` : ""}${est ? ` Estimation : ${esc(txt(h.estimation.methode))} ${esc(txt(h.estimation.limite))}` : ""}${copyBtn(h.prompt, "Garder tes transcripts", "Copier le prompt qui règle la purge", "sm")}`;
   });
@@ -187,6 +188,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* projets */
   essaie("projets", () => {
   if (!P.top5 || !P.top5.length) throw new Error("pas de projets");
+  /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
+  if (P.top5[0].role === "ta conversation") $("#projets h2").innerHTML = `tes conversations les plus <em>longues</em>`;
   /* le poids d'un projet : des tokens quand ils sont mesurés, sinon des heures déclarées */
   const poids = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures != null ? x.heures : 0);
   const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
@@ -214,7 +217,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     <div class="step reveal" style="--d:${i * 0.12}s"><h3>${esc(m.mois.toLowerCase())}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
     <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
-  $("#mois h2").textContent = `${M[0].mois.split(" ")[0].toLowerCase()} a gagné, ${M[1].mois.split(" ")[0].toLowerCase()} l'a suivi`;
+  $("#mois h2").innerHTML = `<em>${esc(M[0].mois.split(" ")[0].toLowerCase())}</em> a gagné, ${esc(M[1].mois.split(" ")[0].toLowerCase())} l'a suivi`;
   $("#note-mois").innerHTML = `<b>Classement par tokens.</b> ${esc(txt(D.mois.limite))}`;
   });
 
@@ -223,7 +226,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   essaie("aboutis", () => {
   A = D.aboutis;
   if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
-  $("#aboutis-titre").textContent = `${A.categories[0].n} publiés sur ${A.total} projets`;
+  $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} <em>publiés</em> sur ${esc(A.total)} projets`;
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
       ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
@@ -254,7 +257,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* rythme */
   essaie("rythme", () => {
   if (!R.jour_semaine) throw new Error("pas de rythme");
-  $("#rythme h2").textContent = `tu travailles surtout le ${R.jour_semaine}${R.heure_pic ? `, vers ${R.heure_pic.heure}` : ""}`;
+  $("#rythme h2").innerHTML = `tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--d:${i * 0.08}s"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   $("#note-rythme").innerHTML = `<b>Limite.</b> ${esc(txt(R.limite))}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
@@ -264,7 +267,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   essaie("titre", () => {
   T = D.titre_annee;
   if (!T || !T.titre) { T = null; throw new Error("pas de titre"); }
-  $("#titre-annee").textContent = `« ${T.titre} »`;
+  $("#titre-annee").innerHTML = `« <em>${esc(T.titre)}</em> »`;
   $("#titre-legende").textContent = `Si ton année était un titre de projet, ce serait celui-là. ${txt(T.legende)}`;
   $("#fiche").innerHTML = (T.fiche || []).map((f) => `<div><dt>${esc(f.champ)}</dt><dd>${esc(f.valeur)}</dd></div>`).join("");
   $("#note-titre").innerHTML = `<b>D'où ça vient.</b> ${esc(txt(T.source))}.`;
@@ -322,7 +325,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
   /* thèmes de la carte finale */
-  const themes = [["dark", "nuit"], ["clay", "rouge"], ["lime", "orange"], ["sky", "indigo"]];
+  const themes = [["dark", "nuit"], ["clay", "rouge"], ["lime", "orange"], ["sky", "brique"]];
   const finale = slider.querySelector(".card.final");
   /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
   const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
@@ -429,8 +432,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Geist", "fonts/geist.woff2", "100 900"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900"], ["Clash Display", "fonts/clash-display-700.woff2", "700"]];
-    const faces = await Promise.all(polices.map(async ([f, u, w]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w}}`));
+    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Instrument Serif", "fonts/instrument-serif.woff2", "400", "normal"], ["Instrument Serif", "fonts/instrument-serif-italic.woff2", "400", "italic"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
+    const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
     const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
     return exportCss;
@@ -438,7 +441,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   async function carteEnPng(card) {
     const racine = document.createElementNS(XH, "div");
     racine.setAttribute("xmlns", XH);
-    racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:Geist,sans-serif`;
+    racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:"Overused Grotesk",sans-serif`;
     const style = document.createElementNS(XH, "style");
     style.textContent = await cssPourExport();
     const clone = card.cloneNode(true);
@@ -501,6 +504,40 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
   if (!reduce) { const h1 = $("#h1"); let i = 0; h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((ligne) => ligne.trim().split(/\s+/).map((m) => `<span class="mot-entree" style="--i:${i++}">${m}</span>`).join(" ")).join("<br>"); }
   document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
+  /* « Scroll and swap » (fancycomponents.dev), transposé sans React : chaque titre porte trois copies de son texte (une invisible qui tient la place, deux absolues) ; au défilement la première glisse vers le haut pendant que la seconde monte prendre sa place, et un ressort (raideur 200, amortissement 30) lisse la progression comme le ferait useSpring. Le h1 roule en sortant de l'écran, vers un autre texte (data-alt), les titres de section roulent sur eux-mêmes en traversant le tiers central de l'écran. Rien sous mouvement réduit. */
+  if (!reduce) {
+    const items = [];
+    document.querySelectorAll("h1.display, .h2").forEach((h) => {
+      if (!h.textContent.trim() || h.querySelector(".swap")) return;
+      const alts = (h.dataset.alt || "").split("|");
+      /* une ligne dont l'alternative est « = » reste immobile : dans le hero seule la seconde ligne roule, vers un autre texte */
+      h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l, k) => alts[k] === "=" ? `<span class="fixe">${l}</span>` : `<span class="swap"><span class="sz" aria-hidden="true">${l}</span><span class="cp a">${l}</span><span class="cp b" aria-hidden="true">${alts[k] || l}</span></span>`).join("");
+      h.querySelectorAll(".swap").forEach((s, k) => items.push({ s, a: s.querySelector(".a"), b: s.querySelector(".b"), hero: h.id === "h1", k, pos: 0, vel: 0 }));
+    });
+    let raf = 0, dernier = 0;
+    const cibleDe = (it) => {
+      const vh = innerHeight;
+      if (it.hero) return Math.min(1, Math.max(0, (scrollY - it.k * vh * .07) / (vh * .55)));
+      const top = it.s.getBoundingClientRect().top, debut = vh * .9, fin = vh * .42;
+      return Math.min(1, Math.max(0, (debut - top) / (debut - fin)));
+    };
+    const pas = (t) => {
+      const dt = Math.min(.05, (t - dernier) / 1000 || .016); dernier = t;
+      let actif = false;
+      items.forEach((it) => {
+        const cible = cibleDe(it), f = -200 * (it.pos - cible) - 30 * it.vel;
+        it.vel += f * dt; it.pos += it.vel * dt;
+        if (Math.abs(it.pos - cible) > .0005 || Math.abs(it.vel) > .0005) actif = true; else { it.pos = cible; it.vel = 0; }
+        it.a.style.transform = `translateY(${(-it.pos * 100).toFixed(3)}%)`;
+        it.b.style.transform = `translateY(${((1 - it.pos) * 100).toFixed(3)}%)`;
+        /* au repos, la copie sortie est cachée : sinon ses jambages dépassent dans la boîte (interligne à 1) */
+        it.a.style.visibility = it.pos > .999 ? "hidden" : ""; it.b.style.visibility = it.pos < .001 ? "hidden" : "";
+      });
+      raf = actif ? requestAnimationFrame(pas) : 0;
+    };
+    const reveille = () => { if (!raf) { dernier = performance.now(); raf = requestAnimationFrame(pas); } };
+    addEventListener("scroll", reveille, { passive: true }); addEventListener("resize", reveille); reveille();
+  }
   /* inclinaison sous la souris, seulement au pointeur fin et sans mouvement réduit */
   if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     slider.addEventListener("pointermove", (e) => { const c = e.target.closest(".card"); if (!c || drag) return; const r = c.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; c.classList.add("tilt"); c.style.setProperty("--ry", `${(px * 8).toFixed(2)}deg`); c.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`); });
@@ -520,6 +557,81 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Prompt copié. Colle-le dans une nouvelle conversation Claude, réponds à ses questions, puis colle ici le bloc JSON qu'il te rend."; }
     catch { e.textContent = "La copie a été refusée : ouvre prompt-wrap.md dans un nouvel onglet et copie son contenu."; }
   });
+  /* Import d'un export claude.ai (Réglages → Confidentialité → Exporter les données) : conversations.json, seul ou dans le zip reçu par e-mail, lu et mesuré dans le navigateur. C'est le chemin mesuré de celles et ceux qui n'ont pas Claude Code : app, site, mobile, Claude dans Chrome. Rien ne part : le fichier est lu en mémoire, le bloc produit va dans le stockage local. */
+  const extraireDuZip = async (file, nom) => {
+    const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), td = new TextDecoder();
+    let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("ce zip est illisible");
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("ce zip est illisible");
+      const methode = dv.getUint16(p + 10, true), taille = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const fn = td.decode(buf.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (!fn.endsWith(nom)) continue;
+      const debut = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), data = buf.subarray(debut, debut + taille);
+      if (methode === 0) return td.decode(data);
+      if (methode !== 8 || typeof DecompressionStream === "undefined") throw new Error("ce navigateur ne sait pas décompresser le zip : dézippe-le et importe conversations.json");
+      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    throw new Error(`${nom} est absent de ce zip`);
+  };
+  const mesurerExport = (conv) => {
+    const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    const msgs = [];
+    conv.forEach((c, ci) => (c.chat_messages || c.messages || []).forEach((m) => { const t = new Date(m.created_at || m.timestamp || 0); if (!isNaN(t)) msgs.push({ t, ci, humain: (m.sender || m.role) === "human" || (m.sender || m.role) === "user", texte: m.text || (Array.isArray(m.content) ? m.content.map((x) => x.text || "").join(" ") : "") }); }));
+    if (!msgs.length) throw new Error("aucun message daté dans ce fichier");
+    const annees = {}; msgs.forEach((m) => { annees[m.t.getFullYear()] = (annees[m.t.getFullYear()] || 0) + 1; });
+    const annee = +Object.keys(annees).sort((a, b) => annees[b] - annees[a] || b - a)[0];
+    const M = msgs.filter((m) => m.t.getFullYear() === annee).sort((a, b) => a.t - b.t);
+    /* segments actifs : la pause de plus de 10 minutes coupe, toutes conversations confondues */
+    const PAUSE = 600e3, seg = []; let a = M[0].t, prev = M[0].t;
+    for (const m of M.slice(1)) { if (m.t - prev > PAUSE) { seg.push([a, prev]); a = m.t; } prev = m.t; }
+    seg.push([a, prev]);
+    const parJour = {}, parHeure = Array(24).fill(0), parDow = Array(7).fill(0), parMois = {}, parConv = {}, cle = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    let total = 0;
+    for (const [d0, d1] of seg) {
+      const h = Math.max(5 / 60, (d1 - d0) / 36e5); total += h;
+      parJour[cle(d0)] = (parJour[cle(d0)] || 0) + h; parHeure[d0.getHours()] += h; parDow[d0.getDay()] += h; parMois[cle(d0).slice(0, 7)] = (parMois[cle(d0).slice(0, 7)] || 0) + h;
+    }
+    M.forEach((m) => { if (m.humain) { parJour[cle(m.t)] = parJour[cle(m.t)] || 0; } });
+    /* par conversation : le temps de ses segments, attribué à la conversation du premier message du segment */
+    M.forEach((m) => { parConv[m.ci] = parConv[m.ci] || { n: 0, jours: new Set() }; parConv[m.ci].n++; parConv[m.ci].jours.add(cle(m.t)); });
+    const jours = Object.keys(parJour).sort(), joursMois = {}; jours.forEach((j) => { joursMois[j.slice(0, 7)] = (joursMois[j.slice(0, 7)] || 0) + 1; });
+    let best = 1, cur = 1; for (let i = 1; i < jours.length; i++) { cur = (new Date(jours[i]) - new Date(jours[i - 1])) / 864e5 === 1 ? cur + 1 : 1; best = Math.max(best, cur); }
+    const fmt = (iso) => `${+iso.slice(8, 10)} ${MOIS[+iso.slice(5, 7) - 1]}`, r1 = (x) => Math.round(x * 10) / 10;
+    const jourPic = jours.reduce((m, j) => parJour[j] > (parJour[m] || 0) ? j : m, jours[0]), heurePic = parHeure.indexOf(Math.max(...parHeure)), dow = parDow.indexOf(Math.max(...parDow));
+    const longue = seg.reduce((m, s) => s[1] - s[0] > m[1] - m[0] ? s : m, seg[0]), duree = (longue[1] - longue[0]) / 36e5;
+    const premier = M.find((m) => m.humain && m.texte.trim());
+    const top = Object.entries(parConv).sort((x, y) => y[1].n - x[1].n).slice(0, 5).map(([ci, v]) => ({ nom: (conv[ci].name || "(sans titre)").slice(0, 60), role: "ta conversation", heures: r1(v.n * total / M.length), jours: v.jours.size }));
+    const h = Math.round(total);
+    return {
+      source: "export claude.ai",
+      periode: { du: jours[0], au: jours[jours.length - 1], libelle: `${fmt(jours[0])} → ${fmt(jours[jours.length - 1])} ${annee}` },
+      limite_generale: "Mesuré dans ton navigateur sur ton export claude.ai : les dates de tes messages, rien d'autre. Les heures comptent le temps entre deux messages d'une même séance, les pauses de plus de dix minutes retirées, donc elles ne voient pas ce que tu lis sans écrire.",
+      heures: { total: r1(total), jours_actifs: jours.length, conversations: conv.length, messages: M.filter((m) => m.humain).length, methode: "Temps entre tes messages, séances coupées par les pauses de plus de dix minutes, toutes conversations confondues.", limite: "Une séance d'un seul message compte cinq minutes." },
+      projets: { top5: top, limite: "Classement par conversation, d'après le nombre de messages ; les heures sont réparties au prorata." },
+      mois: { classement: Object.entries(parMois).sort((x, y) => y[1] - x[1]).map(([m, v], i) => ({ rang: i + 1, mois: `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, heures: r1(v), jours: joursMois[m] })), limite: "Heures mesurées par mois d'après les dates des messages." },
+      rythme: { jour_semaine: JOURS[dow], heure_pic: { heure: `${heurePic} h`, note: `avec ${fr(parHeure[heurePic], 1)} h cumulées` }, jour_pic: { date: fmt(jourPic), heures: r1(parJour[jourPic]) }, plus_longue: { duree: duree >= 1 ? `${r1(duree)} h` : `${Math.round(duree * 60)} min`, quand: `le ${fmt(cle(longue[0]))}` }, serie: { jours: best, sur_jours_actifs: jours.length }, limite: "Heures locales de ton appareil." },
+      calendrier: { n: jours.length, serie_max: best, jours_actifs: jours },
+      premier_prompt: premier ? { date: `${fmt(cle(premier.t))} ${annee}`, texte: premier.texte.trim().split("\n")[0].slice(0, 160) } : undefined,
+      quiz: { choix: [Math.round(h / 2), h, h * 2], bonne: h, bravo: "Dans le mille.", rate: `Raté : ${h} h.` }
+    };
+  };
+  const fichier = $("#fichier-export"), etatExport = $("#etat-export");
+  if (fichier) {
+    $("#btn-export").addEventListener("click", () => fichier.click());
+    fichier.addEventListener("change", async () => {
+      const f = fichier.files && fichier.files[0]; if (!f) return;
+      etatExport.textContent = "Lecture en cours, dans ton navigateur…";
+      try {
+        const texte = /\.zip$/i.test(f.name) || f.type === "application/zip" ? await extraireDuZip(f, "conversations.json") : await f.text();
+        const conv = JSON.parse(texte); if (!Array.isArray(conv)) throw new Error("ce fichier n'est pas une liste de conversations");
+        const d = mesurerExport(conv); Object.keys(d).forEach((k) => d[k] === undefined && delete d[k]);
+        localStorage.setItem(CLE, JSON.stringify(d)); location.hash = "#debut"; location.reload();
+      } catch (x) { etatExport.textContent = `Import impossible : ${x.message}.`; fichier.value = ""; }
+    });
+  }
   $("#coller").addEventListener("submit", (e) => {
     e.preventDefault();
     const zone = $("#json"), err = $("#erreur-json");
@@ -535,6 +647,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const ids = manques.filter((id) => MANQUES[id]);
   if (ids.length && !vitrine) {
     $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], "Copier le prompt qui complète", "sm")}</li>`).join("");
+    /* après un import d'export claude.ai : un seul prompt, qui emporte le bloc mesuré et demande à Claude de compléter le reste, pour recoller un bloc entier */
+    if (D.source === "export claude.ai") {
+      const tout = `Voici mon « Wrap Claude 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections ${ids.map((id) => `« ${MANQUES[id][0]} »`).join(", ")} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : ${ids.map((id) => MANQUES[id][1]).join(" ; ")}).\n\n${JSON.stringify(D, null, 1)}`;
+      $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(tout, "Tout compléter", "Copier mon bloc mesuré avec la demande de complément")}</div>`);
+      $("#manques .note").textContent = "Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis colle le bloc complet qu'il te rend dans « Créer mon wrap ». Ou, section par section, avec les prompts de la liste.";
+    }
     $("#manques").hidden = false;
   }
   observe(); parallax(); paint();
