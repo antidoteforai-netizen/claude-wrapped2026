@@ -1549,3 +1549,24 @@ main > section#engagement { padding-block: calc(var(--sec-y) * .67); }
 @media (hover: hover) { .suite-liens .btn:hover { background: var(--cream); color: var(--ink); } }
 .suite-note { margin: 0; color: var(--cream); opacity: .85; }
 body.vitrine .suite { display: none; }
+
+/* bandeau qui prend la couleur de la section recouverte (2026-12-03, après open.spotify.com/wrapped) : le fond change d'un coup, au moment où le bord de la section passe sous lui,
+   donc sans transition, sinon il traînerait derrière le défilement ; seule l'encre glisse. Sur fond sombre, l'encre et les boutons passent en crème. */
+.nav { background: var(--nav-bg, var(--gray-050)); transition: color .3s var(--ease-sig); }
+.nav.sombre, .nav.sombre .brand { color: #F4F3EB; }
+.nav.sombre .btn.outline { color: #F4F3EB; box-shadow: inset 0 0 0 1.5px #F4F3EB; }
+.nav.sombre .btn.outline:hover { background-color: #F4F3EB; color: #0F1513; }
+.nav.sombre .btn:not(.outline) { background: #F4F3EB; background-image: none; color: #0F1513; }
+.nav.sombre .btn:focus-visible { outline-color: #F4F3EB; }
+.nav.sombre .brand svg { color: #F4F3EB; }
+/* le nom du site n'est pas souligné comme un lien de texte : c'est un logo, il se souligne seulement au survol et au focus */
+.nav .brand { text-decoration: none; }
+.nav .brand:hover span, .nav .brand:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
+
+/* hero (2026-12-03, passe du soir) : il remplit tout l'écran, sans bande crème sous lui ; les deux boutons vont côte à côte sur grand écran
+   et prennent la même largeur sur mobile, au lieu de deux pilules de tailles différentes empilées */
+body.vitrine .hero { min-height: 100svh; }
+@media (min-width: 700px) { .hero .row { flex-direction: row; align-items: center; justify-content: center; gap: 12px; } }
+@media (max-width: 699px) { .hero .row { align-items: stretch; width: min(100%, 20rem); margin-inline: auto; gap: 12px; } .hero .row .btn { width: 100%; } }
+/* sur les sections vert vif, le bouton vert du bandeau se fondrait dans le fond : il passe en encre, texte vert */
+.nav.vif .btn:not(.outline) { background: #0F1513; background-image: none; color: #68F12B; }

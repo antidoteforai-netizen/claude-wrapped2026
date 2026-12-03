@@ -824,6 +824,31 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
+  /* le bandeau prend la couleur de la section qu'il recouvre (open.spotify.com/wrapped, air.inc) : il lit la section collée sous lui, reprend son fond, assombri du même
+     voile quand elle recule, si bien qu'aucune bande crème ne coupe l'écran ; l'encre passe en crème sur les fonds sombres (luminance sous 0,18) */
+  const nav = document.querySelector(".nav");
+  const lum = (r, g, b) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  let rafN = 0, derniere = "";
+  const teinte = () => {
+    rafN = 0; const y = nav.offsetHeight / 2;
+    const s = piles.filter((p) => p.offsetParent).reverse().find((p) => { const r = p.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    const hex = (s && fonds[s.id]) || "#F4F3EB"; nav.classList.toggle("vif", hex === "#68F12B");
+    const c = parseInt(hex.slice(1), 16), k =s ? parseFloat((s.style.filter.match(/brightness\(([\d.]+)\)/) || [0, 1])[1]) : 1;
+    const teint = (f) => [c >> 16, (c >> 8) & 255, c & 255].map((v) => Math.round(v * f)), lisible = (l) => Math.max(0.95 / (l + 0.05), (l + 0.05) / 0.0575) >= 4.5;
+    let rgb = teint(k); if (!lisible(lum(...rgb))) rgb = teint(1); /* un fond moyen assombri (pervenche, lilas) ne laisse 4,5:1 à aucune encre : on garde alors sa couleur pleine */
+    const val = `rgb(${rgb.join(" ")})`;
+    if (val === derniere) return; derniere = val;
+    nav.style.setProperty("--nav-bg", val); nav.classList.toggle("sombre", lum(...rgb) < 0.184);
+  };
+  addEventListener("scroll", () => { if (!rafN) rafN = requestAnimationFrame(teinte); }, { passive: true }); addEventListener("resize", teinte); teinte();
+  /* les carrés du hero sont placés en pourcentages : sur un écran étroit, certains tombaient sur le titre, un bouton ou la ligne du bas ; on cache ceux qui touchent un texte, page en haut */
+  const carres = [...document.querySelectorAll(".hero .pixels i")];
+  const degage = () => {
+    if (scrollY > 40) return;
+    const zones = [...document.querySelectorAll(".hero h1, .hero .row > :not([hidden]), .hero .mode, .story")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    carres.forEach((c) => { c.style.visibility = ""; const r = c.getBoundingClientRect(); if (zones.some((z) => r.right > z.left - 10 && r.left < z.right + 10 && r.bottom > z.top - 10 && r.top < z.bottom + 10)) c.style.visibility = "hidden"; });
+  };
+  if (carres.length) { degage(); addEventListener("resize", degage); document.fonts && document.fonts.ready.then(degage); }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
