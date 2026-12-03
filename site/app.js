@@ -120,7 +120,22 @@ const lireStock = () => { try { return JSON.parse(localStorage.getItem(CLE) || "
 const stock = lireStock();
 document.body.classList.toggle("perso", !!stock);
 /* Chaque section est optionnelle : si sa donnée manque ou casse, la section disparaît au lieu de casser la page */
-const cacher = (id) => { const s = document.getElementById(id); if (s) s.hidden = true; };
+const manques = [];
+const cacher = (id) => { const s = document.getElementById(id); if (s) s.hidden = true; if (!manques.includes(id)) manques.push(id); };
+/* ce qu'il faut à chaque section, pour écrire le prompt qui la complète */
+const MANQUES = {
+  heures: ["Le temps passé", "heures.total (nombre d'heures), heures.jours_actifs, heures.limite"],
+  profil: ["Ton profil", "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (sept familles avec nom, outils, appels, actif)"],
+  projets: ["Tes projets", "projets.top5 (nom, role, heures ou tokens_milliards, jours)"],
+  mois: ["Les mois les plus actifs", "mois.classement (rang, mois, heures ou tokens_milliards, jours) avec au moins deux mois chiffrés"],
+  aboutis: ["Aboutis et abandonnés", "aboutis.total et aboutis.categories (id, nom, n, projets)"],
+  outils: ["Ta boîte à outils", "skills.top et agents.top (nom, n)"],
+  connexions: ["Tes branchements", "connexions.mcp, connexions.outils, connexions.cli (nom, n)"],
+  rythme: ["Ton rythme", "rythme.jour_semaine, rythme.heure_pic, rythme.jour_pic, rythme.plus_longue, rythme.serie, rythme.heures_par_heure"],
+  titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
+  conclusion: ["Et maintenant", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
+};
+const promptManque = (id) => `Dans mon bloc « Wrap Claude 2026 », la section « ${MANQUES[id][0]} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement ce fragment JSON (clés : ${MANQUES[id][1]}), que je collerai dans mon bloc existant au même niveau que les autres clés.`;
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
 
@@ -193,8 +208,8 @@ const txt = (s, d = "") => (s == null ? d : String(s));
 
   /* mois */
   essaie("mois", () => {
-  M = (D.mois && D.mois.classement) || [];
-  if (M.length < 2) throw new Error("pas de mois");
+  M = ((D.mois && D.mois.classement) || []).filter((m) => m && m.mois && (m.tokens_milliards != null || m.heures != null));
+  if (M.length < 2) throw new Error("pas de mois chiffrés");
   $("#podium").innerHTML = M.slice(0, 3).map((m, i) => `
     <div class="step reveal" style="--d:${i * 0.12}s"><h3>${esc(m.mois.toLowerCase())}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
@@ -516,6 +531,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   });
   /* sources et limites repliées : la page montre le chiffre, le détail reste à portée */
   document.querySelectorAll("p.note[id^=note-]").forEach((n) => { const d = document.createElement("details"); d.className = "note reveal"; d.innerHTML = `<summary>Source et limite</summary><div>${n.innerHTML}</div>`; n.replaceWith(d); });
+  /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
+  const ids = manques.filter((id) => MANQUES[id]);
+  if (ids.length && !vitrine) {
+    $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], "Copier le prompt qui complète", "sm")}</li>`).join("");
+    $("#manques").hidden = false;
+  }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
