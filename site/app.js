@@ -19,8 +19,8 @@ const utm = (() => { const q = new URLSearchParams(location.search), v = ["utm_s
 const origine = () => [location.hostname || "local", utm].filter(Boolean).join(" · ");
 const genere = sessionStorage.getItem("wrap-neuf"); if (genere) { sessionStorage.removeItem("wrap-neuf"); compter("wrap-genere", { chemin: genere }); }
 
-/* Illustrations SVG dessinées ici : trait de 2,4, orange pour l'accent */
-const ink = "#171412", clay = "#FF3C34";
+/* Illustrations SVG dessinées ici : trait de 2,4 à l'encre, jaune pour l'accent (le CSS les repasse en blanc dans leur carré bleu) */
+const ink = "#151D2B", clay = "#FFE068";
 const S = (body, stroke = ink) => `<svg viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const LOGOS = {
   batisseur: S(`<path d="M10 54V10h8v36h36v8z"/><path d="M18 20h6M18 28h8M18 36h6"/><circle cx="46" cy="22" r="7" fill="${clay}"/>`),
@@ -31,6 +31,9 @@ const LOGOS = {
   automatise: S(`<path d="M42 8a24 24 0 1 0 14 30A19 19 0 0 1 42 8z" fill="${clay}"/><path d="M50 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`),
   parallele: S(`<path d="M10 54V30c0-6 6-10 12-10h20c6 0 12 4 12 10v24" stroke-dasharray="3 6"/><path d="M22 54V10M42 54V10" stroke-dasharray="3 6"/>`)
 };
+/* chargeur « Steps » de loading.dev (licence MIT, © 2026 Jakub Krehel ; mention complète dans styles.css), posé à côté du texte d'état pendant un travail long ; le texte, lui, reste lu par aria-live */
+const CHARGEUR = `<svg class="chargeur" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${[1, 7, 13, 19].map((x, i) => `<rect x="${x}" y="9" width="4" height="6" rx="1.25" style="--pas:${i}"/>`).join("")}</svg>`;
+const enCours = (el, texte) => { el.innerHTML = `<span class="en-cours">${CHARGEUR}<span>${esc(texte)}</span></span>`; };
 const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>`;
 
 /* Révélations et compteurs */
@@ -93,10 +96,32 @@ document.addEventListener("click", async (e) => {
   catch { etat.textContent = "Copie refusée par le navigateur : sélectionne le texte ci-dessous."; etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
 });
 
-/* Liste classée avec trait proportionnel */
-const list = (titre, icon, arr) => {
+/* Ce que fait un outil, en huit mots au plus : le champ desc du bloc d'abord, sinon ce petit dictionnaire des outils connus, sinon rien */
+const DESC = {
+  bash: "lance des commandes dans ton terminal", read: "lit un fichier de ton projet", edit: "modifie un fichier existant", multiedit: "modifie plusieurs passages d'un fichier",
+  write: "crée ou réécrit un fichier", grep: "cherche un mot dans tes fichiers", glob: "retrouve des fichiers par leur nom", ls: "liste le contenu d'un dossier",
+  webfetch: "lit une page web pour toi", websearch: "cherche sur le web", agent: "confie une tâche à un sous-agent", task: "confie une tâche à un sous-agent",
+  skill: "charge un savoir-faire rangé en skill", todowrite: "tient ta liste de tâches", toolsearch: "trouve l'outil qu'il lui faut", notebookedit: "modifie un notebook Jupyter",
+  "general-purpose": "l'agent à tout faire de Claude Code", explore: "explore ton code sans le modifier", plan: "prépare un plan avant d'agir",
+  playwright: "pilote un navigateur pour tester tes pages", figma: "lit et modifie tes maquettes Figma", github: "parle à tes dépôts GitHub", notion: "lit et écrit dans Notion",
+  airtable: "lit et remplit tes bases Airtable", slack: "lit et envoie des messages Slack", gmail: "lit et prépare tes e-mails", "google drive": "ouvre tes fichiers Google Drive",
+  linear: "suit tes tickets Linear", supabase: "gère ta base Supabase", vercel: "déploie et surveille tes sites Vercel", context7: "va chercher la doc à jour",
+  node: "exécute du JavaScript", python3: "exécute des scripts Python", python: "exécute des scripts Python", npm: "installe et lance des paquets JavaScript",
+  pnpm: "installe et lance des paquets JavaScript", npx: "lance un outil JavaScript sans l'installer", yarn: "installe et lance des paquets JavaScript", git: "garde l'historique de ton code",
+  gh: "gère GitHub depuis le terminal", curl: "interroge une adresse web", claude: "lance Claude Code en ligne de commande", ffmpeg: "convertit et découpe tes vidéos", docker: "fait tourner des conteneurs"
+};
+const descOutil = (x, mcp) => {
+  if (x.desc) return String(x.desc);
+  const k = String(x.nom).toLowerCase().replace(/^mcp__/, "").split(":").pop().trim();
+  if (DESC[k]) return DESC[k];
+  /* un serveur MCP porte souvent un nom composé (« Playwright (navigateur) », « claude_ai_Figma ») : on y cherche un nom connu */
+  if (mcp) { const n = k.replace(/[_-]+/g, " "); const t = ["playwright", "figma", "github", "notion", "airtable", "slack", "gmail", "google drive", "linear", "supabase", "vercel", "context7"].find((m) => n.includes(m)); if (t) return DESC[t]; }
+  return "";
+};
+/* Liste classée avec trait proportionnel, et sous chaque nom la ligne grise qui dit ce que fait l'outil */
+const list = (titre, icon, arr, mcp = false) => {
   const max = Math.max(...arr.map((x) => x.n));
-  return `<div class="list"><h3>${titre}</h3><ol>${arr.map((x) => `<li><span>${esc(x.nom)}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`).join("")}</ol></div>`;
+  return `<div class="list"><h3>${titre}</h3><ol>${arr.map((x) => { const d = descOutil(x, mcp); return `<li><span class="nom"><span>${esc(x.nom)}</span>${d ? `<small class="desc">${esc(d)}</small>` : ""}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`; }).join("")}</ol></div>`;
 };
 
 /* Source des données : le wrap collé par la personne (gardé dans son navigateur seulement), sinon l'exemple data.json */
@@ -114,8 +139,8 @@ const MANQUES = {
   projets: ["Tes projets", "projets.top5 (nom, role, heures ou tokens_milliards, jours)"],
   mois: ["Les mois les plus actifs", "mois.classement (rang, mois, heures ou tokens_milliards, jours) avec au moins deux mois chiffrés"],
   aboutis: ["Aboutis et abandonnés", "aboutis.total et aboutis.categories (id, nom, n, projets)"],
-  outils: ["Ta boîte à outils", "skills.top et agents.top (nom, n)"],
-  connexions: ["Tes branchements", "connexions.mcp, connexions.outils, connexions.cli (nom, n)"],
+  outils: ["Ta boîte à outils", "skills.top et agents.top (nom, n, desc : ce que fait l'outil, en huit mots au plus)"],
+  connexions: ["Tes branchements", "connexions.mcp, connexions.outils, connexions.cli (nom, n, desc : ce que fait l'outil, en huit mots au plus)"],
   rythme: ["Ton rythme", "rythme.jour_semaine, rythme.heure_pic, rythme.jour_pic, rythme.plus_longue, rythme.serie, rythme.heures_par_heure"],
   titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
   conclusion: ["Et maintenant", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
@@ -190,7 +215,10 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     <figure class="shot ${"abc"[i]} reveal">
       <img src="${esc(x.image)}" alt="Capture de ${esc(x.nom)}" loading="lazy" width="1200" height="630">
       <figcaption><b>${esc(x.nom)}</b><span>${esc(x.legende || "")}</span></figcaption></figure>`).join("");
-  if (!shots.length) $(".projets-grid").style.gridTemplateColumns = "1fr";
+  /* une image qui ne se charge pas retire sa figure au lieu de montrer l'icône cassée ; sans aucune figure, le classement reprend toute la largeur */
+  const uneColonne = () => { if (!$("#shots").children.length) $(".projets-grid").style.gridTemplateColumns = "1fr"; };
+  $("#shots").querySelectorAll("img").forEach((img) => { img.onerror = () => { img.closest("figure").remove(); uneColonne(); }; });
+  uneColonne();
   $("#note-projets").innerHTML = `<b>Classement par tokens.</b> ${P.part_atelier != null ? `${P.part_atelier} % de tes tokens vont à l'outillage${P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : ""} et ${P.part_portfolio} % au produit${P.libelle_produit ? ` (${esc(P.libelle_produit)})` : ""}. ` : ""}${esc(txt(P.limite))}${copyBtn(P.prompt, "Atelier et livrables", "Copier le prompt qui relie l'atelier aux livrables", "sm")}`;
   });
 
@@ -206,15 +234,15 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#note-mois").innerHTML = `<b>Classement par tokens.</b> ${esc(txt(D.mois.limite))}`;
   });
 
-  /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé */
-  const tint = ["#FF3C34", "#F5923E", "#D6D1C4", "#EEE1D7", "#3D2FA9", "#F2F0E7"];
+  /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé, chacun avec l'encre ou le blanc qui y tient 4,5:1 */
+  const tint = ["#4A5EF2", "#7995FF", "#131720", "#D4DBFF", "#F7F5F2", "#FFF6D6"], tintTexte = ["#FFFFFF", "#151D2B", "#FFFFFF", "#151D2B", "#151D2B", "#151D2B"];
   essaie("aboutis", () => {
   A = D.aboutis;
   if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
   $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} projets <em>publiés</em>, sur ${esc(A.total)} ouverts`;
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
-      ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
+      ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]};color:${tintTexte[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
     <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><h3>${c.n}<span><i class="sw" style="background:${tint[i % tint.length]}"></i>${esc(c.nom.toLowerCase())}</span></h3><p>${esc(txt(c.projets))}</p>${c.id === "pause" ? copyBtn(A.prompt_pause, "Projets en pause", "Copier le prompt qui trie les projets en pause", "sm") : ""}</div>`).join("")}</div>`;
   $("#note-aboutis").innerHTML = `<b>Critère.</b> Les statuts viennent du registre de projets. ${esc(txt(A.limite))}`;
   });
@@ -233,7 +261,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   essaie("connexions", () => {
   const X = D.connexions;
   if (!X) throw new Error("pas de connexions");
-  const blocs = [X.mcp && X.mcp.length ? list("Serveurs MCP", "mcp", X.mcp) : "", X.outils && X.outils.length ? list("Outils intégrés", "outil", X.outils) : "", X.cli && X.cli.length ? list("Ligne de commande", "terminal", X.cli) : ""].filter(Boolean);
+  const blocs = [X.mcp && X.mcp.length ? list("Serveurs MCP", "mcp", X.mcp, true) : "", X.outils && X.outils.length ? list("Outils intégrés", "outil", X.outils) : "", X.cli && X.cli.length ? list("Ligne de commande", "terminal", X.cli) : ""].filter(Boolean);
   if (!blocs.length) throw new Error("connexions vides");
   $("#cols-cx").innerHTML = blocs.join("");
   $("#note-cx").innerHTML = `${X.total_mcp != null ? `<b>${fr(X.total_mcp)} appels MCP au total.</b> ` : ""}${esc(txt(X.source))}. ${esc(txt(X.limite))}`;
@@ -298,12 +326,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "où ça a commencé", cls: "dark", body: `<div class="body"><p class="t">Tout a commencé le ${esc(PP.date.split(",")[0])}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}</div>${shape("disc")}` }),
-    () => (besoin(MO && MO.top && MO.top.length, "modèles"), { cat: "ton modèle", cls: "lime", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p><p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p></div>${shape("ring")}` }),
+    () => (besoin(MO && MO.top && MO.top.length, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p><p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p></div>${shape("ring")}` }),
     () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">Toi, ${fr(EC.mots_toi || 0)}.${EC.mots_claude >= 80000 ? ` De quoi remplir ${fr(Math.round(EC.mots_claude / 80000))} roman${Math.round(EC.mots_claude / 80000) > 1 ? "s" : ""} de 80 000 mots.` : ""}${EC.lignes ? ` Et ${fr(EC.lignes)} lignes de code.` : ""}</p></div>${shape("disc")}` }),
     () => (besoin(RC && RC.questions != null, "reçus"), { cat: "tes reçus", cls: "dark", body: `<div class="body"><p class="t">${RC.merci ? `Tu as dit merci <b>${fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p><p class="s">${[RC.questions ? `${fr(RC.questions)} questions posées` : "", RC.stp ? `${fr(RC.stp)} « s'il te plaît »` : "", RC.raison ? `${fr(RC.raison)} fois, Claude t'a donné raison` : "", RC.interruptions ? `${fr(RC.interruptions)} fois, tu l'as coupé` : ""].filter(Boolean).join(". ")}.</p></div>${shape("disc")}` }),
     () => (besoin(K && K.jours_actifs && K.n, "calendrier"), { cat: "présence", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${calendrier()}${K.serie_max ? `<p class="s">${K.serie_max} d'affilée, record.</p>` : ""}</div>` }),
     () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("ring")}` }),
-    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "lime", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("disc")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("disc")}` }),
     () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} a tout pris.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${bars(P.top5.map((x, i) => [x.nom.split("-")[0].slice(0, 8), x.tokens_milliards != null ? x.tokens_milliards : (x.heures || 0), i === 0]), "five")}</div>` }),
     () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${esc(R.jour_pic.date)}, tout donné.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, 1)} h</b><span>mesurées</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}${R.jour_record_tokens ? `<div class="box light"><b>${esc(R.jour_record_tokens.date)}</b><span>record tokens</span></div>${R.jour_record_tokens.dollars ? `<div class="box dark"><b>${fr(R.jour_record_tokens.dollars)} $</b><span>ce jour-là</span></div>` : ""}` : ""}</div></div>` }),
     () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} à ${esc(R.heure_pic.heure.replace(" ", ""))}, personne ne t'arrête.</p>${bars(hph, "hours")}</div>` }),
@@ -319,16 +347,6 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
-  /* thèmes de la carte finale */
-  const themes = [["dark", "encre"], ["clay", "vert"], ["lime", "lime"]];
-  const finale = slider.querySelector(".card.final");
-  /* nuancier : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
-  const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
-  $("#themes").setAttribute("role", "radiogroup");
-  $("#themes").innerHTML = themes.map(([c, l], i) => `<button type="button" role="radio" class="sw-btn ${c}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="case" style="color:${c === "dark" ? "#EBE4D8" : "#000000"}">${coche}</span><span>${l}</span></button>`).join("");
-  const choisir = (b) => { const i = [...b.parentElement.children].indexOf(b); finale.className = `card final ${themes[i][0]}`; $("#themes").querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); b.focus(); };
-  $("#themes").addEventListener("click", (e) => { const b = e.target.closest(".sw-btn"); if (b) choisir(b); });
-  $("#themes").addEventListener("keydown", (e) => { const bs = [...$("#themes").children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisir(bs[(i + 1) % bs.length]); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); choisir(bs[(i - 1 + bs.length) % bs.length]); } });
   /* frappe du premier prompt, segments de progression, lecture automatique */
   const typeIn = slider.querySelector(".type-in");
   const typer = () => { if (!typeIn || typeIn.dataset.done) return; typeIn.dataset.done = "1"; const t = typeIn.dataset.text; if (reduce) { typeIn.textContent = t; return; } let i = 0; const tick = () => { typeIn.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, 28); }; tick(); };
@@ -458,17 +476,23 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const nomCarte = (i) => `wrap-claude-2026-${String(i + 1).padStart(2, "0")}.png`;
   const echec = (e) => etat(`Export PNG impossible dans ce navigateur (${e.message}). Passe par « Enregistrer en PDF », ou ouvre la page dans Chrome.`);
   window.__carteEnPng = carteEnPng;
+  /* pendant la fabrication, le chargeur tourne à côté du texte d'état */
+  const etatCharge = (m) => enCours($("#copie-etat"), m);
   $("#png-one").addEventListener("click", async () => {
-    etat(`Préparation de la carte ${idx + 1}…`);
+    etatCharge(`Préparation de la carte ${idx + 1}…`);
     try { telecharger(await carteEnPng(items[idx]), nomCarte(idx)); etat(`Carte ${idx + 1} enregistrée en PNG.`); } catch (e) { echec(e); }
   });
   $("#png-all").addEventListener("click", async () => {
     try {
-      for (let i = 0; i < items.length; i++) { etat(`Carte ${i + 1} sur ${items.length}…`); telecharger(await carteEnPng(items[i]), nomCarte(i)); await new Promise((r) => setTimeout(r, 350)); }
+      for (let i = 0; i < items.length; i++) { etatCharge(`Carte ${i + 1} sur ${items.length}…`); telecharger(await carteEnPng(items[i]), nomCarte(i)); await new Promise((r) => setTimeout(r, 350)); }
       etat(`Les ${items.length} cartes sont enregistrées en PNG. Si le navigateur demande l'autorisation des téléchargements multiples, accepte-la puis relance.`);
     } catch (e) { echec(e); }
   });
-  $("#pdf").addEventListener("click", () => { etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); window.print(); });
+  /* la boîte d'impression bloque la page : le chargeur s'affiche d'abord, le temps de deux images, puis la boîte s'ouvre */
+  $("#pdf").addEventListener("click", () => {
+    etatCharge("Préparation du PDF…");
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.print(); etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); }));
+  });
 
   /* export en un geste : les pastilles choisissent le format, le bouton plein fait l'action, « Partager » passe par le partage natif ou copie le lien */
   const formats = $(".formats"), exporter = $("#exporter");
@@ -663,7 +687,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     fichier.addEventListener("change", async () => {
       const f = fichier.files && fichier.files[0]; if (!f) return;
       compter("wrap-debut", { chemin: "import" });
-      etatExport.textContent = "Lecture en cours, dans ton navigateur…";
+      enCours(etatExport, "Lecture en cours, dans ton navigateur…");
       try {
         const texte = /\.zip$/i.test(f.name) || f.type === "application/zip" ? await extraireDuZip(f, "conversations.json") : await f.text();
         const conv = JSON.parse(texte); if (!Array.isArray(conv)) throw new Error("ce fichier n'est pas une liste de conversations");
@@ -718,9 +742,13 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     $("#manques").hidden = false;
   }
 
-  /* l'univers change au défilement : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
-  const fonds = { apropos: "#F4F3EB", debut: "#F4F3EB", manifeste: "#F4F3EB", comment: "#DCD2FF", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E9E2C8", projets: "#DCD2FF", mois: "#245535", aboutis: "#FCDC6B", outils: "#FFC2DC", connexions: "#8088F8", rythme: "#68F12B", titre: "#245535", conclusion: "#F4F3EB", cartes: "#151D2B", manques: "#E9E2C8", "creer-mon-wrap": "#8088F8", kit: "#FCDC6B", faq: "#FFC2DC" };
-  const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
+  /* l'univers change au défilement : chaque section a l'un des cinq tons de Bon Pote (bleu électrique, papier, ciel, jaune, nuit), la couleur de toute la page suit
+     celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
+     ou si son bouton plein passe en encre (vif, sur le jaune). */
+  const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", engagement: "jaune", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", kit: "jaune", apropos: "papier", faq: "ciel" };
+  const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
+  const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 
   /* un sticker dans le profil, avec sa parallaxe au défilement */
@@ -770,21 +798,26 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
-  /* le bandeau prend la couleur de la section qu'il recouvre : il lit la section collée sous lui, reprend son fond, assombri du même
-     voile quand elle recule, si bien qu'aucune bande crème ne coupe l'écran ; l'encre passe en crème sur les fonds sombres (luminance sous 0,18) */
+  /* le bandeau prend la couleur de la section qu'il recouvre : il lit la section collée sous lui et reprend la tranche exacte de son dégradé
+     (mêmes couches, taille de la section, décalées de sa position), assombrie du même voile quand elle recule, si bien qu'aucune bande ne coupe l'écran ;
+     son texte passe en blanc sur le bleu et la nuit, où il tient 5:1 et plus, et son bouton plein passe en encre sur le jaune */
   const nav = document.querySelector(".nav");
-  const lum = (r, g, b) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const couches = (v) => { const out = []; let d = 0, cur = ""; for (const ch of v) { if (ch === "(") d++; else if (ch === ")") d--; if (ch === "," && !d) { out.push(cur.trim()); cur = ""; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
   let rafN = 0, derniere = "";
   const teinte = () => {
     rafN = 0; const y = nav.offsetHeight / 2;
     const s = piles.filter((p) => p.offsetParent).reverse().find((p) => { const r = p.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
-    const hex = (s && fonds[s.id]) || "#F4F3EB"; nav.classList.toggle("vif", hex === "#68F12B");
-    const c = parseInt(hex.slice(1), 16), k =s ? parseFloat((s.style.filter.match(/brightness\(([\d.]+)\)/) || [0, 1])[1]) : 1;
-    const teint = (f) => [c >> 16, (c >> 8) & 255, c & 255].map((v) => Math.round(v * f)), lisible = (l) => Math.max(0.95 / (l + 0.05), (l + 0.05) / 0.0575) >= 4.5;
-    let rgb = teint(k); if (!lisible(lum(...rgb))) rgb = teint(1); /* un fond moyen assombri (pervenche, lilas) ne laisse 4,5:1 à aucune encre : on garde alors sa couleur pleine */
-    const val = `rgb(${rgb.join(" ")})`;
+    const t = tonDe(s ? s.id : "debut"); nav.classList.toggle("vif", !!t.vif); nav.classList.toggle("sombre", !!t.sombre);
+    if (!s) return;
+    const cs = getComputedStyle(s), r = s.getBoundingClientRect(), k = parseFloat((s.style.filter.match(/brightness\(([\d.]+)\)/) || [0, 1])[1]);
+    const imgs = cs.backgroundImage === "none" ? [] : couches(cs.backgroundImage), tailles = couches(cs.backgroundSize);
+    const voile = k < 0.999 ? [`linear-gradient(rgb(0 0 0 / ${(1 - k).toFixed(3)}), rgb(0 0 0 / ${(1 - k).toFixed(3)}))`] : [];
+    const image = [...voile, ...imgs].join(", ") || "none";
+    const taille = [...voile.map(() => "auto"), ...imgs.map((_, i) => { const tl = tailles[i % tailles.length] || "auto"; return /^auto( auto)?$/.test(tl) ? `${r.width.toFixed(1)}px ${r.height.toFixed(1)}px` : tl; })].join(", ");
+    const pos = [...voile.map(() => "0 0"), ...imgs.map(() => `${r.left.toFixed(1)}px ${r.top.toFixed(1)}px`)].join(", ");
+    const val = `${cs.backgroundColor}|${image}|${taille}|${pos}`;
     if (val === derniere) return; derniere = val;
-    nav.style.setProperty("--nav-bg", val); nav.classList.toggle("sombre", lum(...rgb) < 0.184);
+    Object.assign(nav.style, { backgroundColor: cs.backgroundColor, backgroundImage: image, backgroundSize: taille, backgroundPosition: pos });
   };
   addEventListener("scroll", () => { if (!rafN) rafN = requestAnimationFrame(teinte); }, { passive: true }); addEventListener("resize", teinte); teinte();
   /* un seul bouton plein par écran : celui du bandeau attend que celui du hero soit passé sous lui ; on compare au défilement, parce que le hero reste collé
@@ -806,10 +839,14 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     carres.forEach((c) => { c.style.visibility = ""; const r = c.getBoundingClientRect(); if (zones.some((z) => r.right > z.left - 10 && r.left < z.right + 10 && r.bottom > z.top - 10 && r.top < z.bottom + 10)) c.style.visibility = "hidden"; });
   };
   if (carres.length) { degage(); addEventListener("resize", degage); document.fonts && document.fonts.ready.then(degage); }
-  /* « Recommencer l'expérience » : tout ce qui s'est révélé au défilement repart de zéro (titres, pastilles, chiffres qui comptent,
-     mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le wrap gardé reste là */
-  const rejouer = $("#rejouer");
-  if (rejouer) rejouer.addEventListener("click", () => {
+  /* la lueur bleu vif du hero se pose derrière le titre, quelle que soit la largeur : app.js lui donne la place et la hauteur du h1,
+     si bien que les boutons et la ligne du bas restent sur le bleu foncé où le blanc tient 5:1 */
+  const heroS = $(".hero"), h1Hero = $("#h1");
+  const lueur = () => { if (!heroS || !h1Hero) return; const a = heroS.getBoundingClientRect(), b = h1Hero.getBoundingClientRect(); heroS.style.setProperty("--h1-y", `${Math.round(b.top - a.top + b.height * 0.45)}px`); heroS.style.setProperty("--h1-h", `${Math.round(b.height)}px`); teinte(); };
+  lueur(); addEventListener("resize", lueur); document.fonts && document.fonts.ready.then(lueur);
+  /* « Recommencer l'expérience » (le bouton du hero en mode perso et le raccourci en bas à droite) : tout ce qui s'est révélé au défilement repart de zéro
+     (titres, pastilles, chiffres qui comptent, mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le wrap gardé reste là */
+  const rejouer = () => {
     document.querySelectorAll(".reveal.in").forEach((el) => el.classList.remove("in"));
     document.querySelectorAll(".remplit .wf.on").forEach((w) => w.classList.remove("on"));
     const h1 = $("#h1"); if (h1 && !reduce) h1.classList.remove("in");
@@ -819,7 +856,23 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       if (h1) { h1.classList.add("in"); if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
       observe();
     }));
-  });
+  };
+  document.querySelectorAll("[data-rejouer]").forEach((b) => b.addEventListener("click", rejouer));
+  /* les deux raccourcis en bas à droite : ils arrivent une fois le hero passé, et se retirent le temps qu'un bouton, un lien ou un champ de la page passe
+     sous eux (sauf s'ils ont le focus), pour ne jamais rien masquer ; la sonde coupe leurs clics le temps de lire ce qui est dessous */
+  const coin = $("#coin");
+  if (coin && heroS) {
+    const CLIQUABLE = "a[href], button, input, textarea, select, summary, label, [tabindex]:not([tabindex='-1'])";
+    const dessous = () => {
+      const r = coin.getBoundingClientRect(); coin.style.pointerEvents = "none";
+      let pris = false;
+      for (let y = r.top - 6; y <= r.bottom + 6 && !pris; y += 16) for (const x of [r.left - 6, r.left + r.width / 2, r.right + 6]) { const el = document.elementFromPoint(x, y), c = el && el.closest(CLIQUABLE); if (c && !coin.contains(c)) { pris = true; break; } }
+      coin.style.pointerEvents = ""; return pris;
+    };
+    let rafK = 0;
+    const placeCoin = () => { rafK = 0; const on = scrollY > heroS.offsetHeight - nav.offsetHeight; coin.classList.toggle("on", on); coin.classList.toggle("retrait", on && !coin.contains(document.activeElement) && dessous()); };
+    addEventListener("scroll", () => { if (!rafK) rafK = requestAnimationFrame(placeCoin); }, { passive: true }); addEventListener("resize", placeCoin); placeCoin();
+  }
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);

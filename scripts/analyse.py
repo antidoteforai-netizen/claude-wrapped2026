@@ -229,6 +229,82 @@ part1 = round(100 * n1[1] / total_tok) if total_tok else 0
 periode = f"{fmt(jours[0])} → {fmt(jours[-1])} {A.annee}"
 limite = "Claude Code supprime les transcripts plus anciens que son réglage cleanupPeriodDays (30 jours par défaut) : ce wrap ne voit que ce qui reste sur le disque."
 pr_purge = "Mon réglage cleanupPeriodDays dans ~/.claude/settings.json purge mes transcripts Claude Code. Explique-moi en une phrase ce que je perds, ouvre le fichier, passe la valeur à 400 sans toucher au reste, montre-moi le diff avant d'écrire, et dis-moi comment vérifier dans quinze jours que les anciens transcripts sont toujours là."
+# ce que fait chaque outil, en huit mots au plus : la description du front matter des skills et des agents installés
+# (~/.claude/skills/<nom>/SKILL.md, ~/.claude/agents/<nom>.md, puis les dossiers .claude des projets ouverts dans les sessions),
+# coupée à 70 caractères, sinon ce petit dictionnaire des outils connus, sinon rien
+DESC = {
+    "bash": "lance des commandes dans ton terminal", "read": "lit un fichier de ton projet", "edit": "modifie un fichier existant", "multiedit": "modifie plusieurs passages d'un fichier",
+    "write": "crée ou réécrit un fichier", "grep": "cherche un mot dans tes fichiers", "glob": "retrouve des fichiers par leur nom", "ls": "liste le contenu d'un dossier",
+    "webfetch": "lit une page web pour toi", "websearch": "cherche sur le web", "agent": "confie une tâche à un sous-agent", "task": "confie une tâche à un sous-agent",
+    "skill": "charge un savoir-faire rangé en skill", "todowrite": "tient ta liste de tâches", "toolsearch": "trouve l'outil qu'il lui faut", "notebookedit": "modifie un notebook Jupyter",
+    "general-purpose": "l'agent à tout faire de Claude Code", "explore": "explore ton code sans le modifier", "plan": "prépare un plan avant d'agir",
+    "playwright": "pilote un navigateur pour tester tes pages", "figma": "lit et modifie tes maquettes Figma", "github": "parle à tes dépôts GitHub", "notion": "lit et écrit dans Notion",
+    "airtable": "lit et remplit tes bases Airtable", "slack": "lit et envoie des messages Slack", "gmail": "lit et prépare tes e-mails", "google drive": "ouvre tes fichiers Google Drive",
+    "linear": "suit tes tickets Linear", "supabase": "gère ta base Supabase", "vercel": "déploie et surveille tes sites Vercel", "context7": "va chercher la doc à jour",
+    "node": "exécute du JavaScript", "python3": "exécute des scripts Python", "python": "exécute des scripts Python", "pip": "installe des paquets Python", "npm": "installe et lance des paquets JavaScript",
+    "pnpm": "installe et lance des paquets JavaScript", "npx": "lance un outil JavaScript sans l'installer", "yarn": "installe et lance des paquets JavaScript", "bun": "lance et installe du JavaScript",
+    "git": "garde l'historique de ton code", "gh": "gère GitHub depuis le terminal", "curl": "interroge une adresse web", "claude": "lance Claude Code en ligne de commande",
+    "ffmpeg": "convertit et découpe tes vidéos", "docker": "fait tourner des conteneurs", "jq": "lit et filtre du JSON", "make": "enchaîne les étapes d'un build", "cargo": "compile et lance du Rust", "go": "compile et lance du Go",
+}
+MCP_CONNUS = ["playwright", "figma", "github", "notion", "airtable", "slack", "gmail", "google drive", "linear", "supabase", "vercel", "context7"]
+RACINES = [os.path.expanduser("~/.claude")]
+for _, _, cwd in sessions:
+    d = cwd
+    while d and d not in ("/", os.path.expanduser("~")) and len(RACINES) < 40:
+        r = os.path.join(d, ".claude")
+        if r not in RACINES and os.path.isdir(r):
+            RACINES.append(r)
+        d = os.path.dirname(d)
+
+def front_description(chemin):
+    try:
+        t = open(chemin, encoding="utf-8").read()
+    except OSError:
+        return ""
+    if not t.startswith("---"):
+        return ""
+    fin = t.find("\n---", 3)
+    if fin < 0:
+        return ""
+    lignes = t[3:fin].splitlines()
+    for i, l in enumerate(lignes):
+        m = re.match(r"^description\s*:\s*(.*)$", l)
+        if not m:
+            continue
+        v = m.group(1).strip()
+        if v in ("", "|", ">", "|-", ">-", "|+", ">+"):
+            suite = []
+            for l2 in lignes[i + 1:]:
+                if l2.strip() and not l2.startswith((" ", "\t")):
+                    break
+                suite.append(l2.strip())
+            v = " ".join(x for x in suite if x)
+        return v.strip().strip("'\"")
+    return ""
+
+def court(texte, n=70):
+    texte = re.sub(r"\s+", " ", texte).strip()
+    phrase = re.split(r"(?<=[.!?])\s", texte)[0]
+    if len(phrase) <= n:
+        return phrase.rstrip(".")
+    return texte[:n - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+def desc_skill(nom):
+    k = nom.split(":")[-1]
+    d = next((x for x in (front_description(os.path.join(r, "skills", k, "SKILL.md")) for r in RACINES) if x), "")
+    return court(d) if d else DESC.get(k.lower(), "")
+
+def desc_agent(nom):
+    d = next((x for x in (front_description(os.path.join(r, "agents", nom + ".md")) for r in RACINES) if x), "")
+    return court(d) if d else DESC.get(nom.lower(), "")
+
+def desc_mcp(nom):
+    n = nom.lower().replace("_", " ").replace("-", " ")
+    return DESC.get(n, "") or next((DESC[k] for k in MCP_CONNUS if k in n), "")
+
+def avec_desc(nom, n, d):
+    return {"nom": nom, "n": n, **({"desc": d} if d else {})}
+
 non = "non mesurable"
 D = {
     "_lisezmoi": "Généré par claude-wrapped2026/scripts/analyse.py à partir des transcripts locaux. Corrige librement les textes ; les chiffres viennent des fichiers.",
@@ -239,9 +315,9 @@ D = {
     "projets": {"top5": [{"nom": n, "role": "ton projet", "tokens_milliards": round(v / 1e9, 2), "dollars": 0, "jours": len({j for j in jours})} for n, v in top5], "part_atelier": part1, "part_portfolio": 100 - part1, "source": "tokens par dossier de travail (cwd) lus dans les transcripts", "limite": f"Les heures par projet sont {non} quand plusieurs projets partagent une session ; les tokens par dossier les remplacent. Les jours par projet ne sont pas calculés (valeur = jours actifs). Les dollars restent à 0.", "prompt": f"Mon projet n° 1, {n1[0]}, pèse {part1} % de mes tokens Claude cette année. Lis sa mémoire de projet et dis-moi quel livrable visible il a produit ; propose ce qui devrait prendre sa place si la réponse est « aucun »."},
     "mois": {"classement": [{"rang": i + 1, "mois": f"{MOIS[int(m[5:7]) - 1].capitalize()} {m[:4]}", "tokens_milliards": round(v / 1e9, 2), "jours": mois_jours[m], "dollars": 0} for i, (m, v) in enumerate(mois_tok.most_common(3))], "source": "tokens par mois lus dans les transcripts", "limite": limite},
     "aboutis": {"total": len(tok_proj), "categories": [{"id": "publie", "nom": "Publiés", "n": 0, "projets": non}, {"id": "en-cours", "nom": "Actifs ces 30 jours", "n": 0, "projets": ""}, {"id": "archive", "nom": "Archivés", "n": 0, "projets": non}, {"id": "pause", "nom": "Dormants", "n": 0, "projets": ""}, {"id": "idee", "nom": "Idées", "n": 0, "projets": non}, {"id": "non-classe", "nom": "Non classé", "n": 0, "projets": ""}], "source": "dossiers de travail vus dans les transcripts", "limite": "Sans registre de projets, « publié » et « archivé » sont non mesurables : seule l'activité des 30 derniers jours est calculée.", "prompt_pause": "Liste mes projets dormants (aucune session depuis plus de trente jours) et pour chacun propose : archiver, redater avec un objectif en une phrase, ou laisser en pause avec une raison. Ne modifie rien avant mon accord."},
-    "skills": {"top": [{"nom": k, "n": v} for k, v in skills.most_common(5)], "source": "appels de l'outil Skill"},
-    "agents": {"top": [{"nom": k, "n": v} for k, v in agents.most_common(5)], "source": "appels de l'outil Agent"},
-    "connexions": {"mcp": [{"nom": k, "n": v} for k, v in mcp.most_common(7)], "outils": [{"nom": k, "n": v} for k, v in tools.most_common(7) if not k.startswith("mcp__")], "cli": [{"nom": k, "n": v} for k, v in cli.most_common(8)], "total_mcp": sum(mcp.values()), "source": "préfixes mcp__ et premier mot des commandes Bash", "limite": "Seules les commandes d'une liste connue sont classées ; le reste n'est pas rangé."},
+    "skills": {"top": [avec_desc(k, v, desc_skill(k)) for k, v in skills.most_common(5)], "source": "appels de l'outil Skill"},
+    "agents": {"top": [avec_desc(k, v, desc_agent(k)) for k, v in agents.most_common(5)], "source": "appels de l'outil Agent"},
+    "connexions": {"mcp": [avec_desc(k, v, desc_mcp(k)) for k, v in mcp.most_common(7)], "outils": [avec_desc(k, v, DESC.get(k.lower(), "")) for k, v in tools.most_common(7) if not k.startswith("mcp__")], "cli": [avec_desc(k, v, DESC.get(k.lower(), "")) for k, v in cli.most_common(8)], "total_mcp": sum(mcp.values()), "source": "préfixes mcp__ et premier mot des commandes Bash", "limite": "Seules les commandes d'une liste connue sont classées ; le reste n'est pas rangé."},
     "rythme": {"jour_pic": {"date": fmt(jour_pic), "heures": round(par_jour[jour_pic], 1)}, "heure_pic": {"heure": f"{heure_pic} h", "note": f"avec {par_heure[heure_pic]:.1f} h cumulées".replace(".", ",")}, "plus_longue": {"duree": f"{int((plus_long[1] - plus_long[0]).total_seconds() // 3600)} h {int((plus_long[1] - plus_long[0]).total_seconds() % 3600 // 60):02d}", "quand": f"le {fmt(plus_long[0].astimezone(TZ).date().isoformat())}"}, "serie": {"jours": best, "fin": fmt(fin), "sur_jours_actifs": len(jours)}, "jour_semaine": JOURS[max(par_dow, key=par_dow.get)], "jour_record_tokens": {"date": fmt(jour_tok), "dollars": 0}, "heures_par_heure": {str(h): round(par_heure.get(h, 0), 2) for h in range(24)}, "source": f"transcripts, heure {A.fuseau}", "limite": limite},
     "titre_annee": {"titre": f"{part1} % pour {n1[0]}", "legende": f"Ton projet n° 1 a pris {part1} % de tes tokens. À toi de dire si c'est le bon.", "fiche": [{"champ": "Projet n° 1", "valeur": n1[0]}, {"champ": "Stack dominante", "valeur": ", ".join(f"{k} ({v})" for k, v in exts.most_common(3)) or non}, {"champ": "Fichiers écrits", "valeur": str(len(writes))}, {"champ": "Prochaine étape", "valeur": "à écrire par toi"}], "source": "calculé sur les tokens par dossier et les fichiers écrits"},
     "conclusion": {"mettre_en_place": [{"titre": "Garder tes transcripts", "texte": "Passe `cleanupPeriodDays` à 400 dans `~/.claude/settings.json`, sinon le prochain wrap sera aussi court que celui-ci.", "prompt": pr_purge}] + [{"titre": f"Mettre {f['nom']} au travail", "texte": f["conseil"]["geste"], "prompt": f["conseil"]["prompt"]} for f in fam if not f["actif"]][:3], "objectifs_fixes": [], "objectifs_a_definir": [{"nom": n, "prompt": f"Le projet {n} est actif dans mes sessions. Résume en trois lignes où il en est d'après ses fichiers, puis propose un objectif en une phrase avec une échéance, ou sa mise en pause avec la raison."} for n, _ in top5[:3]], "a_definir_note": "Sans registre de projets, aucun objectif n'est connu : voici tes trois projets les plus actifs, à cadrer.", "recommandations": [{"titre": "Montrer plutôt qu'outiller", "texte": "Le prochain wrap se juge sur ce qui est en ligne et montré à quelqu'un, pas sur les tokens.", "prompt": "Pour chacun de mes trois projets les plus actifs, dis-moi ce qui est visible par quelqu'un d'autre que moi aujourd'hui, et le plus petit geste pour le rendre visible s'il ne l'est pas."}], "source": "généré sans registre : à compléter à la main"},

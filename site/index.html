@@ -10,10 +10,10 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%230F1513'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -31,14 +31,14 @@
 <main id="contenu">
   <section class="hero" id="debut">
     <a class="story" id="story" href="#cartes" aria-label="Voir les cartes"></a>
-    <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#68F12B"></i><i data-speed="-.12" style="left:26%;top:9%;background:#245535"></i><i data-speed=".22" style="left:84%;top:14%;background:#E6B22E"></i><i data-speed="-.16" style="left:93%;top:38%;background:#0F1513"></i><i data-speed=".1" style="left:14%;top:71%;background:#E6B22E"></i><i data-speed="-.2" style="left:38%;top:84%;background:#68F12B"></i><i data-speed=".14" style="left:72%;top:78%;background:#245535"></i><i data-speed=".08" style="left:61%;top:18%;background:#0F1513"></i><i data-speed="-.1" style="left:48%;top:62%;background:#E9E2C8"></i></div>
-    <img class="hero-img" src="img/noise-hero.jpg" alt="" width="1600" height="1000" fetchpriority="high">
+    <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:48%;top:62%;background:#FFE068"></i></div>
     <div class="wrap">
       <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
       <div class="row">
         <p class="lede" id="periode">Compté sur ta machine. Rien d'inventé.</p>
         <a class="btn mesure-only" href="#heures">Voir mon année ↓</a>
         <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
+        <button class="btn outline perso-only" type="button" data-rejouer>Recommencer l'expérience</button>
         <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
         <a class="btn outline vitrine-only" href="#cartes">Voir un exemple ↓</a>
       </div>
@@ -190,7 +190,6 @@
     </div>
     <div class="wrap">
       <div class="dots" id="dots" role="tablist" aria-label="Aller à une carte"></div>
-      <div class="themes-row"><span class="k">Couleur de la carte finale</span><div class="themes" id="themes" role="group" aria-label="Thème de la carte finale"></div></div>
       <div class="export">
         <p class="k" id="export-titre">Enregistrer en</p>
         <div class="formats" role="radiogroup" aria-labelledby="export-titre">
@@ -251,15 +250,6 @@
       </div>
       <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       <p class="note">Le PDF passe par l'impression du navigateur.</p>
-      <div class="suite si-lead" id="suite">
-        <p class="suite-titre">On reste en contact ?</p>
-        <div class="suite-liens">
-          <a class="btn outline" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
-          <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
-          <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
-        </div>
-        <p class="suite-note">Une question, ou juste envie de discuter ? Écris-moi en message privé.</p>
-      </div>
     </div>
   </section>
 
@@ -338,6 +328,15 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
         <h2 class="h2" id="apropos-titre">derrière le <em>wrap</em></h2>
         <p class="lede">Je suis Opaline Mustière, product designer. J'ai construit ce wrap pour revoir ma propre année avec Claude, puis je l'ai ouvert à tout le monde, en code libre.</p>
         <a class="btn outline" href="https://opaline.design">Voir mon portfolio</a>
+        <div class="suite si-lead" id="suite">
+          <p class="suite-titre">On reste en contact ?</p>
+          <div class="suite-liens">
+            <a class="btn outline" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
+          </div>
+          <p class="suite-note">Une question, ou juste envie de discuter ? Écris-moi en message privé.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -431,12 +430,12 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <p>wrap claude 2026</p>
     <small id="pied"></small>
     <small>Projet personnel d'<a href="https://opaline.design">Opaline Mustière</a>, code ouvert sur <a href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub</a>. Tes chiffres restent dans ton navigateur. Aucun lien avec Anthropic, qui édite Claude.</small>
-    <div class="foot-actions">
-      <a class="btn outline" href="#debut">Revenir en haut ↑</a>
-      <button class="btn outline" type="button" id="rejouer">Recommencer l'expérience</button>
-    </div>
   </div>
 </footer>
-<script src="app.js?v=21"></script>
+<div class="coin" id="coin">
+  <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Recommencer l'expérience" title="Recommencer l'expérience"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
+  <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+</div>
+<script src="app.js?v=22"></script>
 </body>
 </html>
