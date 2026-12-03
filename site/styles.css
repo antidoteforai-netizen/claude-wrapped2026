@@ -1,8 +1,6 @@
 /* Tokens mesurés sur claude.com/fr (variables CSS de la page, 2026-12-02) */
 /* Une seule famille pour tout (titres, texte, chiffres, cartes exportées) : Overused Grotesk (variable, licence libre SIL), la grotesque serrée la plus proche de PP Neue Montreal que Brand Appart emploie ; un seul accent, Instrument Serif italique (licence libre SIL), pour un mot par titre ; Geist Mono reste pour le code */
 @font-face { font-family: "Overused Grotesk"; src: url("fonts/overused-grotesk-vf.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
@@ -15,7 +13,7 @@
   --clay: #FF3C34; --clay-hover: #D92A23; --clay-dark: #C4231C;
   --orange: #FF3C34; --lime: #F5923E; --green: #F5923E; --green-400: #F5923E; --night: #0B0A0A; --night-900: #221C19;
   --sky: #6E2A20; --cactus: #EFE9DC; --heather: #D2C8B6; --plum: #221C19; --mineral: #221C19; --peach: #EFDCCB;
-  --font-display: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-serif: "Instrument Serif", Georgia, serif; --font-sans: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-serif: "Overused Grotesk", sans-serif; --font-sans: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px; --sp-24: 24px; --sp-32: 32px; --sp-48: 48px; --sp-64: 64px; --sp-96: 100px; --sp-128: 128px;
   --br-8: 8px; --br-12: 12px; --br-16: 16px; --br-24: 24px; --br-48: 32px;
   --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.05); --shadow-md: 0 4px 20px rgba(10, 10, 10, 0.05); --shadow-lg: 0 4px 16px rgba(10, 10, 10, 0.1);
@@ -687,3 +685,157 @@ body.perso .perso-only { display: inline-flex; }
 /* cibles mesurées trop petites par la sonde : « Source et limite » (130 × 20) passe à 44 px de haut, et les boutons gardent 44 px sous 760 px même sans détection du doigt */
 .note summary { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 760px) { .btn, .formats button, .sw-btn, .lien { min-height: 44px; } }
+
+/* ===== Direction « émission d'alerte » (2026-12-03, soir), d'après climatecatastrophepack.com : noir absolu, crème os, rouge alarme seul signal, condensée empilée, radar, glyphes de danger, flammes, boutons à ombre dure. Plus aucune serif, plus aucun dégradé, plus aucune ombre douce. ===== */
+@font-face { font-family: "Bebas Neue"; src: url("fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+:root {
+  --bone: #EBE4D8; --ash: #C3BDB3; --alarm: #FF4034;
+  --gray-050: #000000; --gray-100: #0D0C0B; --gray-150: #161514; --gray-200: #262422; --gray-300: #3A3734;
+  --gray-400: #8C867C; --gray-500: #ADA69A; --gray-600: #C3BDB3; --gray-700: #EBE4D8; --gray-950: #EBE4D8;
+  --clay: #FF4034; --clay-hover: #E6362B; --clay-dark: #FF4034; --clay-text: #FF4034; --orange: #FF4034; --lime: #EBE4D8; --green: #FF4034; --green-400: #FF4034;
+  --sky: #FF4034; --peach: #161514; --cactus: #0D0C0B; --heather: #3A3734; --plum: #0D0C0B; --mineral: #0D0C0B; --night: #000000; --night-900: #0D0C0B;
+  --border: rgba(235, 228, 216, .14); --border-strong: rgba(235, 228, 216, .3); --hover: rgba(235, 228, 216, .08);
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: none;
+  --font-display: "Bebas Neue", "Overused Grotesk", sans-serif; --font-serif: "Overused Grotesk", sans-serif;
+}
+body { background: #000; color: var(--bone); }
+::selection { background: var(--alarm); color: #000; }
+/* titrage : la condensée en capitales, interligne .82, les lettres se touchent ; l'accent n'est plus une serif mais le mot en rouge, l'annotation du système */
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: var(--font-display); font-weight: 400; font-style: normal; text-transform: uppercase; letter-spacing: .005em; }
+.display, .hero .display, body.vitrine .hero .display { font-size: clamp(5.5rem, 16vw, 13rem); line-height: .82; max-width: none; }
+.h2 { font-size: clamp(3.5rem, 8.5vw, 7rem); line-height: .86; max-width: 14ch; }
+.titre .display { font-size: clamp(4.5rem, 12vw, 10rem); line-height: .84; max-width: none; }
+.big, .card .num { letter-spacing: 0; }
+.display em, .h2 em, .h3 em, .lede em, .card .t em, .mini-card .t em, .engagement .h3 em, .ccl em, .titre .display em, .card.dark .t em, .card.sky .t em, .card.clay .t em, .card.lime .t em, .mini-card.dark .t em, .mini-card.clay .t em, .mini-card.lime .t em, .mini-card.sky .t em { font-family: inherit; font-style: normal; font-size: 1em; letter-spacing: inherit; color: var(--alarm); }
+.card.clay .t em, .card.sky .t em, .mini-card.clay .t em, .mini-card.sky .t em, .titre .display em, .engagement .h3 em { color: #000; }
+.h3 { font-weight: 800; letter-spacing: -.02em; }
+.h2.reveal::after, .titre .h2.reveal::after { background: var(--alarm); height: 3px; }
+/* l'annotation barrée : rouge, un trait, sans suppression */
+s.corr, .corr { color: var(--alarm); text-decoration: line-through; text-decoration-thickness: 1px; }
+a:not(.btn) { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* boutons : pilule crème, texte noir gras, ombre dure décalée de 4 px, aucune transition longue */
+.btn, .copier-prompt { background: var(--bone); color: #000; border-radius: 120px; box-shadow: 0 4px 0 var(--ash); font-weight: 800; padding: 12px 24px 11px; min-height: 44px; background-image: none; transition: transform 120ms, box-shadow 120ms; }
+.btn:hover, .copier-prompt:hover { opacity: 1; transform: translateY(1px); box-shadow: 0 3px 0 var(--ash); }
+.btn:active, .copier-prompt:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ash); }
+.btn.outline { background: transparent; color: var(--bone); box-shadow: inset 0 0 0 1px var(--bone); }
+.btn.outline:hover { background: var(--bone); color: #000; box-shadow: 0 3px 0 var(--ash); }
+.btn.danger { background: var(--alarm); color: #000; box-shadow: 0 4px 0 #8C1F18; }
+.copier-prompt .pts i { box-shadow: 0 0 0 2px var(--bone); }
+.copier-prompt .pts i:nth-child(1), .copier-prompt .pts i:nth-child(2), .copier-prompt .pts i:nth-child(3) { background: var(--alarm); }
+.copier-prompt .pts i:nth-child(2) { background: #000; } .copier-prompt .pts i:nth-child(3) { background: var(--ash); }
+.copier-prompt::after { background: linear-gradient(100deg, transparent 30%, rgba(255, 64, 52, .35) 50%, transparent 70%); }
+.formats button { background: transparent; color: var(--bone); box-shadow: inset 0 0 0 1px var(--border-strong); border-radius: 80px; font-weight: 800; }
+.formats button:hover { background: var(--gray-150); color: var(--bone); }
+.formats button[aria-checked="true"] { background: var(--bone); color: #000; box-shadow: 0 4px 0 var(--ash); }
+.pill { background: var(--gray-200); color: var(--bone); border-radius: 48px; }
+.type.on .pill { background: var(--bone); color: #000; }
+.type.locked .pill { background: var(--alarm); color: #000; }
+/* champs : filet crème, 10 px de rayon, fond noir ; le filet épaissit au focus */
+.etapes textarea, .copie textarea, .conseil textarea { background: #000; color: var(--bone); border: 1px solid var(--bone); border-radius: 10px; box-shadow: none; }
+.etapes textarea:focus-visible, .copie textarea:focus-visible { outline: none; border-width: 2px; }
+:focus-visible { outline: 2px solid var(--alarm); outline-offset: 3px; }
+/* surfaces : tout repose à même le noir ; les blocs n'ont qu'un filet, aucune ombre, aucun soulèvement */
+.geste-bloc, .chemin, .ccl, .type.on, .type, .type.locked, .import, .manques, .rcard, .step, .cat, .cat.lacune { background-color: #000; background-image: none; box-shadow: inset 0 0 0 1px var(--border-strong); border-radius: 32px; transition: none; }
+.geste-bloc:hover, .chemin:hover { transform: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.type.locked { box-shadow: inset 0 0 0 1px var(--alarm); }
+#podium .step:nth-child(1) { background-color: var(--alarm); color: #000; box-shadow: none; }
+#podium .step:nth-child(1) h3, #podium .step:nth-child(1) .v, #podium .step:nth-child(1) .u, #podium .step:nth-child(1) .r { color: #000; }
+/* bandes « papier » : engagements, mois et titre de l'année deviennent la seule surface claire, crème os avec texte noir */
+.engagement, .titre, .mois, .manques { background: var(--bone); color: #000; background-image: none; border-radius: 32px; }
+.engagement .h3, .engagement p, .engagement b, .titre .lede, .titre .note, .titre .note summary, .titre .note div, .mois .h2, .mois .note, .mois .note summary, .mois .note div, .mois .step h3, .mois .step .v, .mois .step .u, .mois .step .r, .manques *, .titre .display { color: #000; }
+.engagement b, .titre .display em { color: var(--alarm); }
+.titre .fiche { background: #000; color: var(--bone); box-shadow: none; } .titre .fiche dt { color: var(--ash); } .titre .fiche dd { color: var(--bone); }
+.mois .step { background-color: #000; color: var(--bone); box-shadow: none; } .mois .step h3, .mois .step .v, .mois .step .u, .mois .step .r { color: var(--bone); }
+.mois ::selection, .card.dark ::selection { background: var(--alarm); color: #000; }
+/* cartes : trois surfaces seulement, noir, rouge alarme, crème os, à filet crème, sans dégradé */
+.card, .mini-card { background-image: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.card.dark, .mini-card.dark { background-color: #000; color: var(--bone); }
+.card.clay, .card.sky, .mini-card.clay, .mini-card.sky { background-color: var(--alarm); color: #000; box-shadow: none; }
+.card.lime, .mini-card.lime { background-color: var(--bone); color: #000; box-shadow: none; }
+.card.dark .shape { color: var(--alarm); opacity: .5; } .card.dark .cal-g i.on, .card.dark .bar-col.hl i { background: var(--alarm); }
+.sw-btn.dark .case { background: #000; box-shadow: inset 0 0 0 1px var(--bone); } .sw-btn.clay .case, .sw-btn.sky .case { background: var(--alarm); } .sw-btn.lime .case { background: var(--bone); }
+.dots button::before { background: var(--gray-300); } .dots button[aria-selected="true"]::before { background: var(--alarm); }
+.progress { background: var(--alarm); }
+.arrow { background: var(--bone); color: #000; box-shadow: 0 4px 0 var(--ash); }
+/* glyphes de danger : carré rouge alarme, symbole blanc, aucun arrondi ; ils remplacent les icônes 3D des familles et des trois gestes */
+.hz { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; background: var(--alarm); border-radius: 0; flex: 0 0 auto; }
+.hz svg { width: 62%; height: 62%; stroke: #fff; color: #fff; }
+.hz svg [fill]:not([fill="none"]) { fill: #fff; }
+.type > .hz { grid-area: logo; align-self: start; }
+.geste-bloc .hz { width: 7rem; height: 7rem; margin-bottom: var(--sp-12); }
+.hz-lg svg { width: 56%; height: 56%; }
+@media (max-width: 760px) { .type > .hz { width: 4rem; height: 4rem; } }
+/* hero : colonne centrée, radar concentrique rouge en fond, glyphes en orbite, l'éventail de cartes sous le titre */
+.hero { display: grid; justify-items: center; text-align: center; overflow: clip; min-height: 100dvh; align-content: center; padding-block: var(--sp-96); }
+.hero .wrap { display: grid; justify-items: center; }
+.hero .display, body.vitrine .hero .display, .hero .row, .hero .mode { max-width: none; }
+.hero .row { justify-content: center; }
+.hero .mode { max-width: 42rem; margin-inline: auto; }
+.hero .lede { max-width: 34rem; text-align: center; }
+.radar { position: absolute; left: 50%; top: 50%; width: min(140vmax, 1600px); height: min(140vmax, 1600px); transform: translate(-50%, -50%); pointer-events: none; z-index: 0; }
+.radar circle { fill: none; stroke: var(--alarm); vector-effect: non-scaling-stroke; }
+.radar .hzg rect { fill: var(--alarm); } .radar .hzg path, .radar .hzg circle { stroke: #fff; stroke-width: 2.2; fill: none; }
+.hero .wrap, .hero .fan { position: relative; z-index: 1; }
+.fan, body.vitrine .fan { position: relative; right: auto; top: auto; width: min(30rem, 92vw); height: 21rem; margin: var(--sp-48) auto 0; order: 3; transform: none !important; }
+.fan::after { display: none; }
+.mini-card:hover { transform: rotate(var(--r)) translateY(-4px); box-shadow: none; }
+/* flammes : silhouettes rouges plates le long du bas de page, le noir passe entre les langues */
+.flammes { display: block; width: 100%; height: clamp(80px, 12vw, 160px); margin-top: var(--sp-96); }
+.flammes path { fill: var(--alarm); }
+.foot { background: var(--alarm); color: #000; }
+.foot a { color: #000; }
+/* le cadre et les bandes de séparation Wildcard restent, mais en filet crème léger */
+main::before, main::after { background: var(--border); }
+main > section + section::before { border-color: var(--border); }
+/* l'import, la boîte et la confirmation en noir à filet */
+.creer, .confirme { background: #000; color: var(--bone); box-shadow: inset 0 0 0 1px var(--bone); }
+.creer::backdrop { background: rgba(0, 0, 0, .7); }
+.etapes .etat, .import .etat, .ou, .note, .copie .etat { color: var(--ash); }
+.ou { color: var(--ash); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* mouvement : le rouleau des titres et le ressort du slider restent (l'objectif demande des animations), tout survol est court */
+.ico3d { display: none; }
+/* les capitales accentuées de la condensée dépassent la boîte du rouleau (interligne .86) : la boîte garde de la place au-dessus et les copies suivent */
+.swap { padding-top: .16em; margin-top: -.16em; }
+.swap > .cp { top: .16em; }
+.swap > .cp.b { transform: translateY(100%); }
+
+/* ===== défilement et animations d'après climatecatastrophepack.com (2026-12-03, nuit) ===== */
+.radar { position: absolute; inset: 0; margin: auto; width: min(170vmax, 2400px); height: min(170vmax, 2400px); transform: none; rotate: calc(var(--sc, 0) * .03deg); will-change: transform; }
+.radar .ring { transform-origin: 50% 50%; transform-box: view-box; animation: tourne var(--dur, 90s) linear infinite; animation-direction: var(--dir, normal); }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.radar .hzg rect { fill: var(--alarm); } .radar .hzg path, .radar .hzg circle { stroke: #fff; stroke-width: 2.2; fill: none; }
+/* une ligne du titre penche, comme le mot central du modèle */
+.hero .display > :nth-child(2) { transform: skewX(-12deg); }
+.hero .display > .swap:nth-child(2) > .cp { will-change: transform; }
+/* bandeau défilant : crème sur rouge, glyphes noirs, boucle de 40 s */
+.ticker { overflow: hidden; background: var(--alarm); color: #000; border-block: 2px solid #000; margin-top: calc(-1 * var(--sp-96)); position: relative; z-index: 2; }
+.ticker-piste { display: flex; width: max-content; align-items: center; gap: 0; animation: defile 40s linear infinite; }
+.ticker:hover .ticker-piste { animation-play-state: paused; }
+.tk { font-family: var(--font-display); text-transform: uppercase; font-size: 1.75rem; line-height: 1; padding: 14px 20px; white-space: nowrap; }
+.tk-hz { display: grid; place-items: center; width: 44px; height: 44px; background: #000; flex: 0 0 auto; }
+.tk-hz svg { width: 26px; height: 26px; fill: none; stroke: var(--bone); stroke-width: 2.2; }
+@keyframes defile { to { transform: translateX(-50%); } }
+/* les flammes vacillent */
+.flammes { transform-origin: 50% 100%; animation: vacille 1.8s ease-in-out infinite alternate; }
+@keyframes vacille { to { transform: scaleY(1.05) translateX(-6px); } }
+/* « fais le tien » devient la section rouge pleine du modèle, blocs noirs dessus */
+.creer-section { background: var(--alarm); color: #000; border-radius: 32px; margin-inline: var(--margin); }
+.creer-section .h2, .creer-section .lede, .creer-section .note { color: #000; }
+.creer-section .h2 em { color: var(--bone); }
+.creer-section .h2.reveal::after { background: #000; }
+.creer-section .chemin { background: #000; color: var(--bone); box-shadow: none; }
+.creer-section .chemin .h3 { color: var(--bone); }
+.creer-section .btn.outline { color: var(--bone); box-shadow: inset 0 0 0 1px var(--bone); }
+/* la FAQ : fond crème, titre rouge, carrés de danger en puces */
+.faq { background: var(--bone); color: #000; border-radius: 32px; margin-inline: var(--margin); }
+.faq .h2 { color: var(--alarm); } .faq .h2 em { color: #000; } .faq .h2.reveal::after { background: #000; }
+.faq-liste details { border-color: rgba(0, 0, 0, .18); }
+.faq-liste summary { color: #000; display: flex; align-items: center; gap: 14px; }
+.faq-liste summary::before { content: ""; width: 18px; height: 18px; background: var(--alarm); flex: 0 0 auto; }
+.faq-liste details p { color: #000; }
+.faq-liste summary::after { color: var(--alarm); }
+@media (prefers-reduced-motion: reduce) { .radar .ring, .ticker-piste, .flammes { animation: none; } .radar { rotate: 0deg; } }
+.faq-liste summary::after { margin-left: auto; }
+/* barre sur téléphone : le bouton plein ne doit pas recouvrir la marque */
+@media (max-width: 560px) { .btn.vitrine-only, #nav-cartes, #recommencer { padding: 10px 14px 9px; font-size: .875rem; min-height: 40px; } .brand { font-size: .8125rem; } }

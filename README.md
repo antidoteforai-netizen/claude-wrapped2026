@@ -62,7 +62,7 @@ Le dossier `site/` est statique : copie-le tel quel sur n'importe quel hébergeu
 
 ## Design
 
-Ossature du design system Wildcard (pilules de 38 px, cadre de page, rayons), une seule famille de caractères, Overused Grotesk (licence libre SIL), avec Instrument Serif italique pour un mot par titre, papier crème, encre chaude et rouge-orangé, icônes 3D en chrome irisé sur tuiles sombres, titres qui roulent au défilement, aucune bibliothèque. Le slider des cartes suit le pointeur et repart à sa vitesse (ressort), les animations respectent `prefers-reduced-motion`, les cartes se parcourent au clavier, et l'export PNG se fait dans le navigateur.
+Direction « émission d'alerte », d'après le site du Climate Catastrophe Pack : noir absolu, crème os, rouge alarme pour seul signal, une condensée en capitales (Bebas Neue, licence libre) pour les titres et Overused Grotesk (licence libre) pour le texte, un radar de huit anneaux qui tournent avec des glyphes de danger, un bandeau défilant, des flammes en pied, des boutons pilules à ombre dure, aucune photo, aucun dégradé, aucune ombre douce, aucune bibliothèque. Les titres roulent au défilement, le slider des cartes suit le pointeur et repart à sa vitesse (ressort), tout s'arrête sous `prefers-reduced-motion`. Le slider des cartes suit le pointeur et repart à sa vitesse (ressort), les animations respectent `prefers-reduced-motion`, les cartes se parcourent au clavier, et l'export PNG se fait dans le navigateur.
 
 ## Vie privée et indépendance
 

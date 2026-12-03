@@ -170,7 +170,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* Une liste classée, du profil le plus actif au jamais utilisé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
   $("#types").innerHTML = p.types.map((t, i) => `
     <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" style="--d:${i * 0.06}s">
-      ${LOGOS[t.id] ? `<img class="ico3d" src="img/icones/${esc(t.id)}.png" alt="" width="480" height="480" loading="lazy">` : LOGOS.batisseur}
+      <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
       <span class="pill">${t.verrouille ? "jamais utilisé" : t.actif ? "ton profil" : "en retrait"}</span>
       <span class="n">${fr(t.appels)} <small>appels</small></span>
@@ -325,12 +325,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
   /* thèmes de la carte finale */
-  const themes = [["dark", "nuit"], ["clay", "rouge"], ["lime", "orange"], ["sky", "brique"]];
+  const themes = [["dark", "nuit"], ["clay", "alarme"], ["lime", "papier"]];
   const finale = slider.querySelector(".card.final");
   /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
   const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
   $("#themes").setAttribute("role", "radiogroup");
-  $("#themes").innerHTML = themes.map(([c, l], i) => `<button type="button" role="radio" class="sw-btn ${c}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="case" style="color:${c === "dark" || c === "sky" ? "#FFFFFF" : "var(--gray-950)"}">${coche}</span><span>${l}</span></button>`).join("");
+  $("#themes").innerHTML = themes.map(([c, l], i) => `<button type="button" role="radio" class="sw-btn ${c}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span class="case" style="color:${c === "dark" ? "#EBE4D8" : "#000000"}">${coche}</span><span>${l}</span></button>`).join("");
   const choisir = (b) => { const i = [...b.parentElement.children].indexOf(b); finale.className = `card final ${themes[i][0]}`; $("#themes").querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); b.focus(); };
   $("#themes").addEventListener("click", (e) => { const b = e.target.closest(".sw-btn"); if (b) choisir(b); });
   $("#themes").addEventListener("keydown", (e) => { const bs = [...$("#themes").children], i = bs.indexOf(document.activeElement); if (i < 0) return; if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); choisir(bs[(i + 1) % bs.length]); } if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); choisir(bs[(i - 1 + bs.length) % bs.length]); } });
@@ -432,7 +432,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Instrument Serif", "fonts/instrument-serif.woff2", "400", "normal"], ["Instrument Serif", "fonts/instrument-serif-italic.woff2", "400", "italic"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
+    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Bebas Neue", "fonts/bebas-neue.woff2", "400", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
     const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
     const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
@@ -504,6 +504,26 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
   if (!reduce) { const h1 = $("#h1"); let i = 0; h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((ligne) => ligne.trim().split(/\s+/).map((m) => `<span class="mot-entree" style="--i:${i++}">${m}</span>`).join(" ")).join("<br>"); }
   document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
+  /* radar du hero, d'après climatecatastrophepack.com : huit anneaux concentriques, un plein, un pointillé, chacun porte deux ou trois glyphes de danger et tourne à sa propre vitesse, un sens sur deux ; le défilement ajoute sa rotation (variable --sc) et une parallaxe (data-speed). Immobile sous mouvement réduit. */
+  const radar = $(".radar");
+  if (radar) {
+    const G = ["<path d='M14 6v16M6 14h16M8.3 8.3l11.4 11.4M19.7 8.3L8.3 19.7'/>", "<path d='M14 6l9 16H5z'/><path d='M14 12v5'/>", "<circle cx='14' cy='14' r='8'/><path d='M14 9v5l3 2'/>", "<path d='M14 5c-1 5-6 7-6 12a6 6 0 0 0 12 0c0-3-2-5-3-7-1 2-3 3-3-5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/><path d='M14 6v3M14 19v3M6 14h3M19 14h3'/>", "<path d='M8 8h12v12H8z'/><path d='M8 14h12M14 8v12'/>", "<path d='M14 5l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/>"];
+    let k = 0;
+    radar.innerHTML = Array.from({ length: 8 }, (_, i) => {
+      const r = 150 + i * 110, dash = i % 2 ? " stroke-dasharray='10 12'" : "", op = (0.95 - i * 0.1).toFixed(2), n = 2 + (i % 2), dur = 70 + i * 22;
+      const gl = Array.from({ length: n }, (_, m) => { const a = (m / n) * Math.PI * 2 + i * 0.7, x = 1000 + Math.cos(a) * r - 14, y = 1000 + Math.sin(a) * r - 14; return `<g transform='translate(${x.toFixed(1)} ${y.toFixed(1)})'><rect width='28' height='28'/>${G[k++ % G.length]}</g>`; }).join("");
+      return `<g class='ring' style='--dur:${dur}s;--dir:${i % 2 ? "reverse" : "normal"}'><circle cx='1000' cy='1000' r='${r}' stroke-width='2'${dash} opacity='${op}'/><g class='hzg' opacity='${Math.max(.35, op)}'>${gl}</g></g>`;
+    }).join("");
+    if (!reduce) { let t = 0; const sc = () => { if (t) return; t = requestAnimationFrame(() => { document.documentElement.style.setProperty("--sc", scrollY); t = 0; }); }; addEventListener("scroll", sc, { passive: true }); sc(); }
+  }
+  /* bandeau défilant : les promesses de la page en boucle, glyphes entre les mots, à l'arrêt au survol et sous mouvement réduit */
+  const piste = $("#ticker");
+  if (piste) {
+    const mots = ["aucune donnée collectée", "mesuré, pas inventé", "sans lien avec anthropic", "treize cartes à partager", "tout reste dans ton navigateur", "code ouvert"];
+    const item = mots.map((m, i) => `<span class="tk">${esc(m)}</span><span class="tk-hz"><svg viewBox="0 0 28 28">${["<path d='M14 6l9 16H5z'/>", "<circle cx='14' cy='14' r='8'/><circle cx='14' cy='14' r='2.5'/>", "<path d='M14 6v16M6 14h16'/>"][i % 3]}</svg></span>`).join("");
+    piste.innerHTML = item + item;
+  }
+
   /* « Scroll and swap » (fancycomponents.dev), transposé sans React : chaque titre porte trois copies de son texte (une invisible qui tient la place, deux absolues) ; au défilement la première glisse vers le haut pendant que la seconde monte prendre sa place, et un ressort (raideur 200, amortissement 30) lisse la progression comme le ferait useSpring. Le h1 roule en sortant de l'écran, vers un autre texte (data-alt), les titres de section roulent sur eux-mêmes en traversant le tiers central de l'écran. Rien sous mouvement réduit. */
   if (!reduce) {
     const items = [];
