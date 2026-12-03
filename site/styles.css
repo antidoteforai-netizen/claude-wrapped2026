@@ -92,7 +92,11 @@ main > section + section::before { content: ""; position: absolute; left: 0; rig
 /* profils : une liste classée, les actifs sur fond clair, le jamais utilisé sur fond bleu pâle, le conseil sur toute la largeur */
 .types { list-style: none; padding: 0; display: grid; gap: var(--sp-8); margin-top: var(--sp-64); }
 .type { display: grid; grid-template-columns: 3.25rem 1fr auto auto; grid-template-areas: "logo nom pill n" "logo conseil conseil conseil"; gap: var(--sp-12) var(--sp-24); align-items: center; padding: var(--sp-24); border-radius: var(--br-16); }
-.type > svg { grid-area: logo; width: 3.25rem; height: 3.25rem; align-self: start; }
+.type > svg, .type > .ico3d { grid-area: logo; width: 3.5rem; height: 3.5rem; align-self: start; object-fit: contain; }
+/* icônes 3D (thiings.co) : un objet par famille, un par geste */
+.ico3d { display: block; }
+.geste-bloc .ico3d { width: 4.5rem; height: 4.5rem; margin-bottom: var(--sp-8); }
+.chemin .ico3d { width: 4rem; height: 4rem; }
 .type .tname { grid-area: nom; }
 .type .pill { grid-area: pill; }
 .type .n { grid-area: n; }
