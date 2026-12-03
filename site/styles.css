@@ -1236,3 +1236,9 @@ main > section#cartes { background-color: var(--panel); }
 .faq .btn:not(.outline), .engagement .btn:not(.outline), .rythme .btn:not(.outline) { background: var(--ink); color: var(--cream); }
 /* air entre un titre de section et le texte qui le suit (interligne du titre à .8) */
 .h2 + .lede, .h2 + p, .h2 + .lede.reveal { margin-top: var(--sp-24); }
+/* petits carrés de couleur semés autour du titre (helloakriti.com), dans la palette de la page ; chacun glisse à sa vitesse au défilement */
+.pixels { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pixels i { position: absolute; width: 14px; height: 14px; display: block; animation: pixel 6s ease-in-out infinite alternate; }
+.pixels i:nth-child(3n) { width: 10px; height: 10px; animation-duration: 8s; } .pixels i:nth-child(4n) { animation-delay: -3s; }
+@keyframes pixel { to { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .pixels i { animation: none; } }
