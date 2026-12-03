@@ -1,5 +1,7 @@
 # Wrap Claude 2026
 
+**Je ne récolte aucune donnée, et ce produit n'est pas en partenariat avec Anthropic**, l'éditeur de Claude : projet personnel, indépendant, en code ouvert. Détail dans « Vie privée et indépendance ».
+
 Ton année avec Claude, en chiffres mesurés et en treize cartes à partager : heures, projets, profil, rythme, skills et serveurs MCP, un flop assumé, des conseils pour ce que tu n'utilises pas encore, et un export PNG ou PDF des cartes au format story. Rien ne quitte ton ordinateur.
 
 Page publique, avec un exemple fictif et le bouton « Créer mon wrap » : [opaline.design/ressources/claudewrapped](https://opaline.design/ressources/claudewrapped/). English summary at the end.

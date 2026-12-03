@@ -361,6 +361,14 @@ body.perso .mode.perso { display: block; }
   .gestes .geste-bloc { opacity: 1; transform: none; transition: none; }
 }
 
+/* les deux engagements, toujours visibles, juste sous le hero */
+.engagement { background: var(--gray-950); color: var(--gray-050); border-radius: var(--br-48); margin-inline: var(--margin); padding-block: var(--sp-64); }
+.engagement .h3 { color: var(--gray-050); margin-bottom: var(--sp-32); }
+.engagement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-32) var(--sp-64); }
+.engagement p { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.4; color: var(--gray-400); max-width: 34ch; }
+.engagement b { color: var(--lime); font-weight: var(--w-500); }
+@media (max-width: 760px) { .engagement-grid { grid-template-columns: 1fr; } }
+
 /* révélations */
 .reveal { opacity: 0; transform: translateY(2rem); transition: opacity var(--d-900) var(--ease-out-quart), transform var(--d-900) var(--ease-out-quart); transition-delay: var(--d, 0s); }
 .reveal.in { opacity: 1; transform: none; }
