@@ -4,9 +4,9 @@
   },
   "limite_generale": "Chiffres déclarés de mémoire et estimés avec Claude, pas mesurés sur des fichiers.",
   "heures": {
-    "total": 80,
-    "jours_actifs": 105,
-    "methode": "estimation : trois sessions par semaine de trois quarts d'heure, sur trente-six semaines (sans août ni les fêtes)",
+    "total": 312,
+    "jours_actifs": 164,
+    "methode": "estimation : une heure par jour de travail depuis mars, plus les soirées de bouclage",
     "limite": "Une estimation validée avec toi, pas une mesure."
   },
   "profil": {
@@ -95,31 +95,31 @@
       {
         "nom": "Newsletter mensuelle",
         "role": "ton bulletin",
-        "heures": 25,
+        "heures": 96,
         "jours": 36
       },
       {
-        "nom": "Rapport d'activité 2025",
+        "nom": "Rapport d’activité 2025",
         "role": "ton rapport",
-        "heures": 20,
+        "heures": 78,
         "jours": 20
       },
       {
         "nom": "Dossiers de subvention",
         "role": "tes dossiers",
-        "heures": 15,
+        "heures": 62,
         "jours": 18
       },
       {
         "nom": "Organisation des semaines",
         "role": "ton agenda",
-        "heures": 12,
+        "heures": 46,
         "jours": 24
       },
       {
-        "nom": "Posts Facebook de l'asso",
+        "nom": "Posts Facebook de l’asso",
         "role": "tes réseaux",
-        "heures": 8,
+        "heures": 30,
         "jours": 12
       }
     ],
@@ -130,20 +130,20 @@
       {
         "rang": 1,
         "mois": "avril 2026",
-        "heures": 14,
-        "jours": 14
+        "heures": 52,
+        "jours": 21
       },
       {
         "rang": 2,
         "mois": "octobre 2026",
-        "heures": 12,
-        "jours": 13
+        "heures": 44,
+        "jours": 20
       },
       {
         "rang": 3,
         "mois": "septembre 2026",
-        "heures": 9,
-        "jours": 12
+        "heures": 38,
+        "jours": 19
       }
     ],
     "limite": "Classement de mémoire, chiffres estimés."
@@ -186,21 +186,21 @@
     },
     "jour_pic": {
       "date": "fin avril",
-      "heures": 4
+      "heures": 7
     },
     "plus_longue": {
-      "duree": "2 h",
-      "quand": "fin avril, au bouclage du rapport d'activité"
+      "duree": "4 h 30",
+      "quand": "fin avril, au bouclage du rapport d’activité"
     },
     "serie": {
-      "jours": 5,
-      "sur_jours_actifs": 105
+      "jours": 12,
+      "sur_jours_actifs": 164
     },
     "limite": "De mémoire, dates approximatives."
   },
   "calendrier": {
-    "n": 105,
-    "serie_max": 5,
+    "n": 164,
+    "serie_max": 12,
     "jours_actifs": []
   },
   "premier_prompt": {
@@ -209,13 +209,13 @@
   },
   "quiz": {
     "choix": [
-      40,
-      80,
-      160
+      150,
+      312,
+      620
     ],
-    "bonne": 80,
+    "bonne": 312,
     "bravo": "Dans le mille.",
-    "rate": "Raté : environ 80 h."
+    "rate": "Raté : environ 312 h, estimées avec Claude."
   },
   "succes": {
     "titre": "Ton plus gros succès",

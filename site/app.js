@@ -464,7 +464,15 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   });
 
   /* hero : un éventail de trois mini-cartes réelles, comme un teaser */
-  $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%">${k.body}</div>`).join("");
+  $("#fan").innerHTML = ["le temps passé", "ton profil", "le plus gros succès"].map((c) => cards.find((k) => k.cat === c)).filter(Boolean).map((k, j) => `<div class="mini-card ${k.cls.replace("final", "")}" style="--r:${[-9, 2, 11][j]}deg;--x:${[0, 34, 68][j]}%;--k:${j}">${k.body}</div>`).join("");
+  /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */
+  if (!reduce) { const h1 = $("#h1"); let i = 0; h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map((ligne) => ligne.trim().split(/\s+/).map((m) => `<span class="mot-entree" style="--i:${i++}">${m}</span>`).join(" ")).join("<br>"); }
+  document.querySelectorAll(".geste-bloc").forEach((b, k) => b.style.setProperty("--k", k));
+  /* inclinaison sous la souris, seulement au pointeur fin et sans mouvement réduit */
+  if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    slider.addEventListener("pointermove", (e) => { const c = e.target.closest(".card"); if (!c || drag) return; const r = c.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; c.classList.add("tilt"); c.style.setProperty("--ry", `${(px * 8).toFixed(2)}deg`); c.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`); });
+    slider.addEventListener("pointerout", (e) => { const c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); });
+  }
   $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local). Rien n'est envoyé, rien n'est collecté." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur : rien n'est envoyé ni collecté." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
