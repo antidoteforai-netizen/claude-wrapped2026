@@ -958,3 +958,15 @@ body.perso #faq { display: none; }
 /* ce que fait chaque outil, en une ligne grise sous son nom */
 .list li .nom { display: grid; gap: 2px; min-width: 0; }
 .list .desc { font: 400 .8125rem/1.35 var(--police-texte); letter-spacing: 0; color: var(--gris); }
+
+/* hero : son fond garde le bleu plein au défilement et seul son contenu s'efface, si bien que le bandeau, qui reprend ce bleu, ne s'en détache plus */
+@supports (animation-timeline: scroll()) {
+  .hero { animation: none; }
+  .hero > .wrap { animation: hero-sort linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+}
+@media (prefers-reduced-motion: reduce) { .hero > .wrap { animation: none; } }
+/* sur le hero, collé en haut de l'écran, le bandeau devient transparent : le même dégradé, sa lueur et son grain passent dessous sans couture */
+.nav.sur-hero { background: transparent !important; }
+.nav.sur-hero::before { display: none; }
+/* la progression de lecture : un fil jaune de 3 px au-dessus du bandeau, au lieu d'un bloc caché sous lui */
+.progress { height: 3px; z-index: 51; mix-blend-mode: normal; }

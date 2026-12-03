@@ -808,6 +808,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     rafN = 0; const y = nav.offsetHeight / 2;
     const s = piles.filter((p) => p.offsetParent).reverse().find((p) => { const r = p.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
     const t = tonDe(s ? s.id : "debut"); nav.classList.toggle("vif", !!t.vif); nav.classList.toggle("sombre", !!t.sombre);
+    nav.classList.toggle("sur-hero", !!s && s.classList.contains("hero"));
     if (!s) return;
     const cs = getComputedStyle(s), r = s.getBoundingClientRect(), k = parseFloat((s.style.filter.match(/brightness\(([\d.]+)\)/) || [0, 1])[1]);
     const imgs = cs.backgroundImage === "none" ? [] : couches(cs.backgroundImage), tailles = couches(cs.backgroundSize);
