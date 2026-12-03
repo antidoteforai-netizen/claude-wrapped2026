@@ -352,28 +352,60 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
   </section>
 </main>
 
-<dialog class="creer" id="creer" aria-labelledby="creer-titre">
-  <form class="creer-form" id="coller" method="dialog">
-    <header class="creer-head">
-      <h2 class="h3" id="creer-titre">Ton Wrap, en trois minutes</h2>
-      <button class="btn outline sm-ghost" id="creer-fermer" type="button" aria-label="Fermer">Fermer</button>
+<dialog class="wd" id="creer" aria-labelledby="creer-titre">
+  <form class="wd-form" id="coller" method="dialog" novalidate>
+    <header class="wd-head">
+      <h2 class="wd-titre" id="creer-titre" tabindex="-1" autofocus>Crée ton wrap</h2>
+      <button class="wd-fermer" id="creer-fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="import">
-      <p><b>Tu as un export claude.ai ?</b> Dépose-le ici : la page mesure tes heures, tes mois, ton rythme et ta première demande, dans ton navigateur, sans rien envoyer. Pour l'obtenir : Réglages → Confidentialité → Exporter les données, le fichier arrive par e-mail. Il marche depuis l'app, le site, le téléphone, et sans Claude Code.</p>
-      <button class="btn outline sm-ghost" id="btn-export" type="button">Importer conversations.json ou le zip</button>
-      <input type="file" id="fichier-export" class="sr-only" accept=".json,.zip,application/json,application/zip" aria-label="Fichier d'export claude.ai" tabindex="-1">
-      <span class="etat" id="etat-export" role="status" aria-live="polite"></span>
+    <div class="wd-corps">
+      <div class="wd-onglets" role="tablist" aria-label="Comment créer ton wrap">
+        <button type="button" role="tab" id="onglet-prompt" aria-selected="true" aria-controls="panneau-prompt">Avec le prompt</button>
+        <button type="button" role="tab" id="onglet-export" aria-selected="false" aria-controls="panneau-export" tabindex="-1">Avec mon export</button>
+      </div>
+      <div class="wd-panneau" id="panneau-prompt" role="tabpanel" aria-labelledby="onglet-prompt">
+        <ol class="wd-etapes">
+          <li>
+            <span class="wd-num" aria-hidden="true">1</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></span><b>Copie le prompt</b></div>
+              <button class="btn outline" id="copier-interview" type="button">Copier le prompt</button>
+              <span class="wd-etat" id="etat-interview" role="status" aria-live="polite"></span>
+            </div>
+          </li>
+          <li>
+            <span class="wd-num" aria-hidden="true">2</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/><path d="M9 9.5h6M9 12.5h4"/></svg></span><b>Colle-le dans Claude</b><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-claude" aria-label="Plus d'infos sur l'étape 2">i</button></div>
+              <p class="wd-info-texte" id="info-claude" hidden>Dans l'app, sur le site, sur ton téléphone ou dans Claude Code. Dans Claude Code, il mesure tes sessions ; ailleurs, il estime à partir de ce qu'il sait de toi. Écris-lui « interview » si tu préfères répondre toi-même.</p>
+            </div>
+          </li>
+          <li>
+            <span class="wd-num" aria-hidden="true">3</span>
+            <div class="wd-etape">
+              <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/></svg></span><label for="json"><b>Colle sa réponse ici</b></label></div>
+              <textarea id="json" rows="5" spellcheck="false" placeholder='{ "periode": … }' aria-describedby="erreur-json confid"></textarea>
+              <p class="erreur" id="erreur-json" role="alert"></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="wd-panneau" id="panneau-export" role="tabpanel" aria-labelledby="onglet-export" hidden>
+        <div class="wd-depot" id="depot">
+          <span class="wd-ico wd-ico-xl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
+          <div class="wd-ligne"><b>Dépose ton export claude.ai</b><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-export" aria-label="Où trouver mon export">i</button></div>
+          <p class="wd-info-texte" id="info-export" hidden>Dans Claude : Réglages, Confidentialité, Exporter les données. Le zip arrive par e-mail, et la page le lit dans ton navigateur sans rien envoyer.</p>
+          <button class="btn outline" id="btn-export" type="button">Choisir le fichier</button>
+          <input type="file" id="fichier-export" class="sr-only" accept=".json,.zip,application/json,application/zip" aria-label="Fichier d'export claude.ai" tabindex="-1">
+          <span class="wd-etat" id="etat-export" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
-    <p class="ou">Sinon, ou pour compléter : le prompt.</p>
-    <ol class="etapes">
-      <li><b>Copie le prompt.</b> <button class="btn outline sm-ghost" id="copier-interview" type="button">Copier le prompt</button> <span class="etat" id="etat-interview" role="status" aria-live="polite"></span></li>
-      <li><b>Colle-le dans une nouvelle conversation Claude</b>, dans l'app, sur le site, sur ton téléphone ou dans Claude Code (terminal, VS Code, Cursor, JetBrains). Clé en main par défaut : Claude mesure tes transcripts s'il est dans Claude Code, sinon il estime à partir de ce qu'il sait de toi, sans te questionner. Écris-lui « interview » si tu préfères répondre toi-même à ses questions. Il te rend un bloc de données.</li>
-      <li><label for="json"><b>Colle ici ce bloc</b>, accolades comprises.</label>
-        <textarea id="json" rows="8" spellcheck="false" placeholder='{ "periode": { "libelle": "..." }, ... }' aria-describedby="erreur-json confid"></textarea>
-        <p class="erreur" id="erreur-json" role="alert"></p></li>
-    </ol>
-    <p class="note" id="confid"><b>Ton bloc reste dans ton navigateur</b> (stockage local) et n'est envoyé nulle part. <b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'éditeur de Claude, et n'a aucun lien avec elle.</p>
-    <div class="actions"><button class="btn" type="submit">Afficher mon wrap</button></div>
+    <footer class="wd-pied">
+      <div class="wd-ligne wd-confid" id="confid"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span>Tout reste dans ton navigateur.</span><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-confid" aria-label="Plus d'infos sur tes données">i</button></div>
+      <p class="wd-info-texte" id="info-confid" hidden>Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part. Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.</p>
+      <button class="btn wd-cta" type="submit">Afficher mon wrap</button>
+    </footer>
   </form>
 </dialog>
 

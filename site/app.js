@@ -620,6 +620,16 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#json").addEventListener("input", () => compter("wrap-debut", { chemin: "collage" }), { once: true });
   $("#creer-fermer").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  /* boîte « Crée ton wrap » : deux onglets (prompt ou export), des ⓘ qui déplient le détail, une zone qui accepte le fichier glissé */
+  const onglets = [...dlg.querySelectorAll('[role="tab"]')];
+  const choisirOnglet = (o) => onglets.forEach((x) => { const on = x === o; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+  onglets.forEach((o, i) => { o.addEventListener("click", () => choisirOnglet(o)); o.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = onglets[(i + d + onglets.length) % onglets.length]; choisirOnglet(n); n.focus(); }); });
+  dlg.querySelectorAll(".wd-info").forEach((b) => b.addEventListener("click", () => { const t = $("#" + b.getAttribute("aria-controls")), ouvert = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", !ouvert); t.hidden = ouvert; }));
+  const depot = $("#depot");
+  ["dragenter", "dragover"].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.add("survol"); }));
+  ["dragleave", "drop"].forEach((t) => depot.addEventListener(t, () => depot.classList.remove("survol")));
+  depot.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; const dt = new DataTransfer(); dt.items.add(f); const inp = $("#fichier-export"); inp.files = dt.files; inp.dispatchEvent(new Event("change")); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   /* recommencer : une action destructrice demande confirmation (« Supprimer les données ? »), le focus revient au bouton d'origine si on garde */
   const confirme = $("#confirme");
   const demanderSuppression = () => { confirme.returnValue = "non"; confirme.showModal(); confirme.querySelector(".btn.outline").focus(); };
@@ -631,7 +641,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   $("#copier-interview").addEventListener("click", async () => {
     compter("wrap-debut", { chemin: "prompt" });
     const b = $("#copier-interview"), e = $("#etat-interview");
-    try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Prompt copié. Colle-le dans une nouvelle conversation Claude, réponds à ses questions, puis colle ici le bloc JSON qu'il te rend."; }
+    try { await navigator.clipboard.writeText(await chargerPrompt()); e.textContent = "Copié. À toi de le coller dans Claude."; b.classList.add("fait"); }
     catch { e.textContent = "La copie a été refusée : ouvre prompt-wrap.md dans un nouvel onglet et copie son contenu."; }
   });
   /* Import d'un export claude.ai (Réglages → Confidentialité → Exporter les données) : conversations.json, seul ou dans le zip reçu par e-mail, lu et mesuré dans le navigateur. C'est le chemin mesuré de celles et ceux qui n'ont pas Claude Code : app, site, mobile, Claude dans Chrome. Rien ne part : le fichier est lu en mémoire, le bloc produit va dans le stockage local. */
@@ -735,6 +745,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     e.preventDefault();
     const zone = $("#json"), err = $("#erreur-json");
     let d; const brut = zone.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    if (!brut) { if (!$("#panneau-prompt").hidden) { err.textContent = "Colle d'abord la réponse de Claude."; zone.focus(); } else { $("#etat-export").textContent = "Choisis ton fichier : ton wrap s'affiche tout seul."; $("#btn-export").focus(); } return; }
     try { d = JSON.parse(brut); } catch (x) { err.textContent = `Ce n'est pas encore du JSON valide (${x.message}). Copie tout le bloc rendu par Claude, accolades comprises.`; zone.focus(); return; }
     if (!d || typeof d !== "object" || !d.periode) { err.textContent = "Il manque au moins la période (periode.libelle). Redemande à Claude de rendre le bloc complet."; zone.focus(); return; }
     localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "collage");
@@ -788,6 +799,20 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const piles = [...document.querySelectorAll("main > section")];
   const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
+  /* liens internes (logo, « Revoir depuis le début », « Voir un exemple », la story) : une section collante déjà collée en haut de l'écran passe pour visible,
+     si bien que le navigateur ne défile pas ; on lit sa vraie place en coupant l'empilement le temps d'une mesure, puis on y va et on y pose le focus */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = decodeURIComponent(a.getAttribute("href").slice(1)), cible = id && document.getElementById(id); if (!cible) return;
+    e.preventDefault();
+    const main = document.querySelector("main"); main.classList.add("sans-pile");
+    const y = id === "debut" ? 0 : Math.max(0, cible.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(cible).scrollMarginTop) || 0));
+    main.classList.remove("sans-pile");
+    scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    history.pushState(null, "", "#" + id);
+    if (!cible.hasAttribute("tabindex")) cible.setAttribute("tabindex", "-1");
+    cible.focus({ preventScroll: true });
+  });
   /* une section qui grandit après coup (formulaire de téléchargement, cinq questions, carte qui s'ouvre) doit recaler son top, sinon son bas reste caché sous la suivante */
   if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
   if (!reduce) {
