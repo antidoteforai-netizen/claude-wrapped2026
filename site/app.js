@@ -567,7 +567,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
      avec la barre segmentée en haut, s'arrête au survol et reste fixe sous mouvement réduit ; les cartes clonées sont inertes, donc hors du clavier et des lecteurs d'écran */
   const story = $("#story");
   if (story) {
-    const choix = cards.slice(1, 7), DUREE = 2600;
+    const choix = cards.slice(1).filter((k) => !/<button|class="[^"]*\bterm\b/.test(k.body)).slice(0, 6), DUREE = 2600;
     story.innerHTML = `<span class="story-barres" aria-hidden="true">${choix.map(() => "<i></i>").join("")}</span><span class="story-pile" inert>${choix.map((k) => `<div class="card ${k.cls}">${k.body.replace(/\sid="[^"]*"/g, "")}</div>`).join("")}</span>`;
     story.style.setProperty("--duree", DUREE + "ms");
     const barres = [...story.querySelectorAll(".story-barres i")], pile = [...story.querySelectorAll(".story-pile .card")];
@@ -578,6 +578,9 @@ const txt = (s, d = "") => (s == null ? d : String(s));
       montre(0);
       if (reduce) barres.forEach((b) => { b.classList.add("vu"); b.classList.remove("on"); });
       else { suite(); story.addEventListener("mouseenter", () => { clearTimeout(t); story.classList.add("pause"); }); story.addEventListener("mouseleave", () => { story.classList.remove("pause"); montre(n); suite(); }); }
+      /* garde : la story se retire dès qu'elle toucherait le titre, les boutons ou la ligne du hero, quelle que soit la taille de l'écran */
+      const garde = () => { story.classList.remove("gene"); if (getComputedStyle(story).display === "none") return; const r = story.getBoundingClientRect(); const touche = [...document.querySelectorAll(".hero h1, .hero .row, .hero .mode")].some((e) => { if (!e.getClientRects().length) return false; const q = e.getBoundingClientRect(); return !(q.right + 24 < r.left || q.left - 24 > r.right || q.bottom + 24 < r.top || q.top - 24 > r.bottom); }); story.classList.toggle("gene", touche); };
+      garde(); addEventListener("resize", garde); document.fonts && document.fonts.ready.then(garde);
     }
   }
   /* les mots du titre se posent un à un ; les blocs « trois gestes » entrent décalés */

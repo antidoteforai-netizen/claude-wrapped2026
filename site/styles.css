@@ -1473,3 +1473,14 @@ section[tabindex="-1"]:focus { outline: none; }
 :root { --font-display: "Overused Grotesk", ui-sans-serif, system-ui, sans-serif; }
 .wd-titre { font-family: "Overused Grotesk", sans-serif; }
 .wd-titre:focus { outline: none; }
+
+/* Story, deuxième version (2026-12-03, retour d'Opaline) : la barre segmentée passe au-dessus de la carte au lieu de mordre sur son titre, la carte garde son cadre,
+   la story n'apparaît qu'à partir de 1 100 px et se retire (.gene) si elle touche un texte du hero. */
+.story { aspect-ratio: auto; overflow: visible; border-radius: 0; box-shadow: none; background: none; }
+.story::before { content: none; }
+.story-barres { position: static; display: flex; gap: 4px; margin: 0 4px 10px; }
+.story-barres i { background: rgb(15 21 19 / .18); }
+.story-barres i::after { background: var(--ink); }
+.story-pile { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; box-shadow: 0 28px 56px -28px rgb(15 21 19 / .5); }
+.story.gene { display: none; }
+@media (max-width: 1099px) { .story { display: none; } }
