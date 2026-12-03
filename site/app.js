@@ -349,7 +349,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
   /* thèmes de la carte finale */
-  const themes = [["dark", "nuit"], ["clay", "alarme"], ["lime", "papier"]];
+  const themes = [["dark", "encre"], ["clay", "vert"], ["lime", "lime"]];
   const finale = slider.querySelector(".card.final");
   /* nuancier Wildcard : un groupe radio, la case choisie porte l'anneau et la coche, les flèches déplacent le choix */
   const coche = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>`;
@@ -458,7 +458,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     if (exportCss) return exportCss;
     const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-400.woff2", "400", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-700.woff2", "700", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
     const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
-    const feuille = (await (await fetch("styles.css?v=6")).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
+    const feuille = (await (await fetch(document.querySelector('link[rel="stylesheet"][href^="styles.css"]').getAttribute("href"))).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
     return exportCss;
   }
@@ -789,7 +789,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   }
   /* le texte se remplit mot à mot au défilement (butter.video) : chaque mot part pâle et prend sa couleur quand le paragraphe traverse l'écran ; rien sous mouvement réduit */
   if (!reduce) {
-    const aRemplir = [...document.querySelectorAll(".manifeste-txt, .engagement p, main > section:not(.hero) .lede")];
+    const aRemplir = [...document.querySelectorAll(".manifeste-txt")];
     aRemplir.forEach((el) => {
       const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), noeuds = []; while (tw.nextNode()) noeuds.push(tw.currentNode);
       noeuds.forEach((n) => { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((m) => { if (!m) return; if (/^\s+$/.test(m)) f.appendChild(document.createTextNode(m)); else { const w = document.createElement("span"); w.className = "wf"; w.textContent = m; f.appendChild(w); } }); n.replaceWith(f); });

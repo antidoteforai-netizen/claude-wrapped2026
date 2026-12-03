@@ -1577,3 +1577,29 @@ body.vitrine .hero { min-height: 100svh; }
   .h2.reveal em { transform: rotate(6deg) scale(.6); opacity: 0; transition: transform .7s cubic-bezier(.34, 1.56, .64, 1) .25s, opacity .3s var(--ease-sig) .25s; }
   .h2.reveal.in em { transform: rotate(-2.5deg) scale(1); opacity: 1; }
 }
+
+/* corrections de l'audit du 2026-12-03 (anti-slop, better-colors, ux-ui-audit) */
+/* cartes restées sur l'ancienne palette : « ton rythme » (cactus) avait son texte encre sur un fond presque noir, à 1,06:1 */
+.card.cactus, .mini-card.cactus { background-color: #FCDC6B; color: #0F1513; }
+.card.mineral, .mini-card.mineral { background-color: #0F1513; color: #F4F3EB; }
+.card.peach, .mini-card.peach { background-color: #F4F3EB; color: #0F1513; }
+/* le manifeste se remplit mot à mot, mais ses mots en attente restent lisibles en grand (3:1 et plus) */
+.remplit .wf { opacity: .5; }
+/* un seul anneau de focus, encre sur les fonds clairs et crème sur les fonds sombres, à 3:1 au moins partout */
+:focus-visible { outline: 3px solid #0F1513; outline-offset: 3px; }
+.cartes :focus-visible, .mois :focus-visible, .titre :focus-visible, .foot :focus-visible, .nav.sombre :focus-visible { outline-color: #F4F3EB; }
+/* sous-titres à l'encre de leur section, plus jamais en gris sous le texte courant */
+.h3 { color: inherit; line-height: 1.05; }
+/* tuiles du rythme sans filet pointillé collé aux chiffres */
+.rcard { border: 0; }
+/* cibles de 44 px : flèches du slider, formats d'export, bouton de la barre sur mobile, questions de la faq ; les points gardent leur dessin et gagnent une zone de clic élargie */
+.arrow { width: 44px; height: 44px; font-weight: 700; }
+.formats button { min-height: 44px; }
+#nav-cartes, #recommencer { min-height: 44px; }
+.faq-liste summary { padding-block: 7px; }
+#dots button { position: relative; }
+#dots button::before { content: ""; position: absolute; inset: -10px -6px; }
+/* derniers éléments sans anneau : boutons « copier le prompt », cases du nuancier, champs e-mail et prénom */
+.copier-prompt:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.cartes .sw-btn:focus-visible .case { outline: 3px solid #F4F3EB; outline-offset: 4px; }
+.kit-form input:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
