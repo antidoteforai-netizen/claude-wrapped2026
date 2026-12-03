@@ -962,3 +962,131 @@ main::before, main::after { background: var(--border); } main > section + sectio
 /* dernier texte pâle mesuré : les résumés « Source et limite » prennent la couleur de leur bande */
 .note summary, .note summary * { color: var(--nuit); }
 .card .note summary { color: inherit; }
+
+/* ===== Passe « moderne » (2026-12-04), d'après spotify.com/wrapped, superside.com et chandebootcamp.com : grotesque large et grasse en minuscules, grands rayons, aplats pastel au lieu des filets, plus de cadre, plus de glyphes de danger, plus de flammes ===== */
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display, .tk { font-family: var(--font-sans); font-weight: 800; text-transform: none; letter-spacing: -.045em; }
+.display, .hero .display, body.vitrine .hero .display { font-size: clamp(3.75rem, 10.5vw, 9rem); line-height: .92; letter-spacing: -.05em; }
+.h2 { font-size: clamp(2.75rem, 6.5vw, 5.75rem); line-height: .95; max-width: 16ch; }
+.titre .display { font-size: clamp(3.25rem, 8vw, 7rem); line-height: .95; max-width: 14ch; }
+.card .num { letter-spacing: -.05em; } .card .t { letter-spacing: -.03em; font-weight: 700; }
+.h3 { font-weight: 800; letter-spacing: -.03em; }
+.tk { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; padding: 14px 22px; }
+.tk-hz { display: none; } .tk::after { content: "•"; margin-left: 22px; color: var(--nuit); }
+.ticker { border-block: 0; }
+.flammes { display: none; }
+main::before, main::after, main > section + section::before { display: none; }
+main > section + section { margin-top: var(--sp-64); }
+/* surfaces : aplats pastel et grands rayons, aucun filet */
+.geste-bloc, .chemin, .type, .type.on, .type.locked, .import, .rcard, .step, .cat, .cat.lacune, .kit-form, .kit-ok, .ccl { box-shadow: none; border-radius: 40px; }
+.geste-bloc, .type, .rcard, .cat, .ccl { background-color: #EEF2FF; }
+.type.on { background-color: #E7FFEF; } .type.locked { background-color: #FFF6CC; box-shadow: none; }
+.kit-form, .kit-ok { background-color: #FFF6CC; }
+.import { background-color: #EEF2FF; }
+.creer-section .chemin { background: #fff; }
+.engagement, .titre, .mois, .manques, .creer-section, .faq, .kit-form, .kit-ok, .card, .mini-card { border-radius: 40px; }
+.card, .mini-card { box-shadow: none; }
+.bloc-img { border-radius: 28px; }
+/* glyphes : pastilles rondes bleues, plus petites */
+.hz { border-radius: 999px; background: var(--bleu); } .type > .hz { width: 4rem; height: 4rem; } .hz-sm { width: 2.25rem; height: 2.25rem; }
+.faq-liste summary::before { border-radius: 999px; width: 14px; height: 14px; }
+/* boutons : pilule sans ombre dure, soulèvement léger au survol */
+.btn, .copier-prompt, .arrow, .formats button[aria-checked="true"] { box-shadow: none; }
+.btn:hover, .copier-prompt:hover { box-shadow: none; transform: translateY(-2px); }
+.btn:active, .copier-prompt:active { transform: translateY(0); box-shadow: none; }
+.btn.outline { box-shadow: inset 0 0 0 2px currentColor; }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { box-shadow: none; }
+.hero::before { background: linear-gradient(180deg, rgba(11, 25, 38, .25) 0%, rgba(11, 25, 38, 0) 40%, rgba(11, 25, 38, .35) 100%); }
+.hero .display { text-shadow: 0 4px 40px rgba(11, 25, 38, .35); }
+/* le trait sous les titres disparaît : la couleur du mot fait l'accent */
+.h2.reveal::after { display: none; } .h2.reveal { padding-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+
+/* ===== l'univers change au défilement (2026-12-04, d'après chandebootcamp.com) ===== */
+html, body { background: var(--fond, #FFFFFF); transition: background-color .9s ease; }
+main > section { background-color: transparent; }
+/* l'écran des cartes passe en nuit, comme un écran de Wrapped */
+.cartes { background: var(--nuit); color: #fff; padding-block: var(--sp-96); }
+.cartes .h2, .cartes .lede, .cartes .export .k, .cartes .note, .cartes .note *, .cartes .formats button, .cartes .sw-btn, .cartes .k { color: #fff; }
+.cartes .h2 em { color: var(--jaune); }
+.cartes .formats button { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
+.cartes .formats button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.cartes .formats button[aria-checked="true"] { background: #fff; color: var(--nuit); box-shadow: none; }
+.cartes .btn.outline { color: #fff; box-shadow: inset 0 0 0 2px #fff; } .cartes .btn.outline:hover { background: #fff; color: var(--nuit); }
+.cartes .dots button::before { background: rgba(255, 255, 255, .3); } .cartes .dots button[aria-selected="true"]::before { background: var(--jaune); }
+.cartes .arrow { background: var(--jaune); color: var(--nuit); }
+.cartes .card.dark { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+/* images qui s'ouvrent à l'apparition, blocs qui montent en décalé */
+.bloc-img { transform: scale(.94); opacity: 0; transition: transform 1.1s var(--ease-out-expo), opacity .8s ease; }
+.reveal.in .bloc-img, .in .bloc-img { transform: none; opacity: 1; }
+.gestes .geste-bloc:nth-child(2) .bloc-img { transition-delay: .12s; } .gestes .geste-bloc:nth-child(3) .bloc-img { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) { html, body { transition: none; } .bloc-img { transform: none; opacity: 1; transition: none; } }
+
+/* ===== Système « digital et craft » (2026-12-04), d'après chandebootcamp.com : papier crème, vert forêt, vert acide, sable ; étiquettes monospace entre crochets ; filets pointillés ; trames de points ; barre d'en-tête qui se remplit ; photos en stickers ; badge qui tourne ===== */
+:root {
+  --papier: #F4F3EB; --foret: #0A1F10; --vert-f: #236C3C; --acide: #68F12B; --sable: #E8DCC4;
+  --jaune: var(--acide); --jaune-ombre: #3FAE12; --bleu: var(--vert-f); --bleu-ombre: #174A28; --vert: var(--sable); --nuit: var(--foret);
+  --bone: var(--acide); --ash: #3FAE12; --alarm: var(--vert-f); --clay: var(--vert-f); --clay-hover: #174A28; --clay-dark: #174A28; --clay-text: var(--vert-f); --orange: var(--vert-f); --lime: var(--acide); --sky: var(--vert-f);
+  --gray-050: var(--papier); --gray-100: #ECEAE0; --gray-150: #E3E0D4; --gray-200: #D6D2C3; --gray-300: #C2BDAA; --gray-400: #7E8378; --gray-500: #5E655B; --gray-600: #46503F; --gray-700: #122A18; --gray-950: var(--foret);
+  --border: rgba(10, 31, 16, .18); --border-strong: rgba(10, 31, 16, .32); --fond: var(--papier);
+}
+body { color: var(--foret); }
+::selection { background: var(--acide); color: var(--foret); }
+/* titrage : condensé en capitales, comme Phudu chez Chande (Bebas Neue, déjà là), interligne .86 ; l'accent est vert forêt sur papier, acide sur fond sombre */
+.display, .h2, .big, .card .num, .card .t, .mini-card .num, .mini-card .t, .stat b, .step .v, .rcard b, .type .n, .tile b, .foot p, .geste-num, .cat h3, .titre .display { font-family: "Bebas Neue", var(--font-sans); font-weight: 400; text-transform: uppercase; letter-spacing: .005em; }
+.display, .hero .display, body.vitrine .hero .display { font-size: clamp(5rem, 14vw, 12rem); line-height: .86; }
+.h2 { font-size: clamp(3.25rem, 8vw, 6.5rem); line-height: .88; max-width: 14ch; }
+.titre .display { font-size: clamp(4rem, 11vw, 9rem); line-height: .88; }
+.display em, .h2 em, .card .t em { color: var(--vert-f); }
+.hero .display em { color: var(--acide); }
+/* étiquettes en monospace, entre crochets, en capitales */
+.pill, .export .k, .note summary, .k, .tk, .step .r, .kit-form label, .fiche dt, .type p, .mode, .ou { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; font-weight: 500; }
+.pill { background: transparent; color: inherit; border-radius: 0; padding: 0; } .pill::before { content: "[ "; } .pill::after { content: " ]"; }
+.type.on .pill, .type.locked .pill { background: transparent; color: inherit; }
+.export .k::before, .note summary::before { content: "[ "; } .export .k::after { content: " ]"; }
+.note summary { display: inline-flex; gap: 0; } .note summary::after { content: " ]"; }
+/* surfaces : filets pointillés, pas d'aplats pastel ; rayons courts, comme une grille imprimée */
+.geste-bloc, .chemin, .type, .type.on, .type.locked, .import, .rcard, .step, .cat, .ccl, .kit-form, .kit-ok { background-color: transparent; border: 1px dashed var(--border-strong); border-radius: 12px; box-shadow: none; }
+.type.locked { border: 1px solid var(--vert-f); }
+main > section + section { border-top: 1px dashed var(--border-strong); margin-top: 0; padding-top: var(--sp-96); }
+.engagement, .titre, .mois, .manques, .creer-section, .faq, .cartes { border-radius: 0; margin-inline: 0; }
+.engagement, .faq { background: var(--acide); color: var(--foret); } .engagement b { color: var(--foret); }
+.titre, .mois, .creer-section { background: var(--vert-f); color: var(--papier); }
+.titre .display, .titre .lede, .titre .note, .titre .note *, .mois .h2, .mois .note, .mois .note *, .creer-section .h2, .creer-section .lede, .creer-section .note { color: var(--papier); }
+.titre .display em, .mois .h2 em, .creer-section .h2 em { color: var(--acide); }
+.titre .fiche { background: var(--foret); color: var(--papier); } .titre .fiche dt { color: #B9C6B4; } .titre .fiche dd { color: var(--papier); }
+.mois .step { background: var(--foret); color: var(--papier); border: 0; } #podium .step:nth-child(1) { background: var(--acide); color: var(--foret); } #podium .step:nth-child(1) h3, #podium .step:nth-child(1) .v, #podium .step:nth-child(1) .u, #podium .step:nth-child(1) .r { color: var(--foret); }
+.creer-section .chemin { background: var(--papier); color: var(--foret); border: 0; } .creer-section .chemin pre { background: var(--foret); color: var(--papier); }
+.manques { background: var(--sable); }
+.cartes { background: var(--foret); } .cartes .h2 em { color: var(--acide); } .cartes .dots button[aria-selected="true"]::before { background: var(--acide); } .cartes .arrow { background: var(--acide); color: var(--foret); }
+.foot { background: var(--foret); color: var(--papier); } .foot a { color: var(--papier); } .foot p { color: var(--acide); }
+.card.dark, .mini-card.dark { background-color: var(--foret); color: var(--papier); } .card.clay, .card.sky, .mini-card.clay, .mini-card.sky { background-color: var(--vert-f); color: var(--papier); } .card.lime, .mini-card.lime { background-color: var(--acide); color: var(--foret); }
+.card.dark .t em, .card.sky .t em, .card.clay .t em { color: var(--acide); } .card.lime .t em { color: var(--vert-f); }
+.sw-btn.dark .case { background: var(--foret); } .sw-btn.clay .case, .sw-btn.sky .case { background: var(--vert-f); } .sw-btn.lime .case { background: var(--acide); }
+/* boutons : pilule acide à texte forêt, contour forêt ; libellé en monospace capitales */
+.btn, .copier-prompt, .formats button { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; font-size: .8125rem; font-weight: 600; }
+.btn, .copier-prompt { background: var(--acide); color: var(--foret); }
+.btn.outline { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.btn.outline:hover { background: var(--foret); color: var(--papier); }
+.btn.danger { background: var(--vert-f); color: var(--papier); }
+.hero .row .btn.vitrine-only, .hero .row .btn.mesure-only:not(.outline) { font-size: 1rem; }
+/* barre d'en-tête segmentée : papier à gauche, et une bande acide qui se remplit avec le défilement */
+.progress { top: 0; height: 56px; background: var(--acide); opacity: 1; z-index: 40; mix-blend-mode: multiply; }
+/* trame de points sur les sections « trois gestes » et « kit », comme la trame du hero de Chande */
+.comment, .kit { background-image: radial-gradient(rgba(10, 31, 16, .22) 1px, transparent 1.2px); background-size: 18px 18px; }
+/* photos en stickers : bord blanc, coins courts, légère rotation, ombre de papier */
+.bloc-img { border: 10px solid #fff; border-radius: 6px; box-shadow: 0 14px 34px rgba(10, 31, 16, .18); transform: rotate(-2.5deg) scale(.94); }
+.gestes .geste-bloc:nth-child(2) .bloc-img { transform: rotate(2deg) scale(.94); } .gestes .geste-bloc:nth-child(3) .bloc-img { transform: rotate(-1.5deg) scale(.94); }
+.reveal.in .bloc-img, .in .bloc-img { opacity: 1; transform: rotate(-2.5deg); } .reveal.in .geste-bloc:nth-child(2) .bloc-img { transform: rotate(2deg); } .reveal.in .geste-bloc:nth-child(3) .bloc-img { transform: rotate(-1.5deg); }
+.geste-bloc:hover .bloc-img { transform: rotate(0) scale(1.02); transition-duration: .5s; }
+/* badge circulaire qui tourne lentement dans le hero, comme les anneaux-tampons de Chande */
+.badge-rond { position: absolute; right: clamp(16px, 4vw, 64px); bottom: clamp(16px, 5vh, 56px); width: clamp(120px, 14vw, 190px); height: auto; z-index: 2; animation: tourne 24s linear infinite; }
+.badge-rond .fond { fill: var(--acide); } .badge-rond .coeur { fill: var(--foret); } .badge-rond .txt { font: 600 17px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; fill: var(--foret); }
+.hero::before { background: linear-gradient(180deg, rgba(10, 31, 16, .3) 0%, rgba(10, 31, 16, 0) 40%, rgba(10, 31, 16, .4) 100%); }
+.ticker { background: var(--acide); color: var(--foret); border-block: 1px dashed var(--foret); }
+.tk { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; font-size: .875rem; font-weight: 600; } .tk::after { content: "[ · ]"; margin-left: 24px; }
+.hz { background: var(--vert-f); border-radius: 4px; } .faq-liste summary::before { background: var(--vert-f); border-radius: 2px; }
+.kit-form input[type="text"], .kit-form input[type="email"], .etapes textarea { border: 1px solid var(--foret); border-radius: 6px; background: #fff; }
+.kit-consent input { accent-color: var(--vert-f); }
+@media (prefers-reduced-motion: reduce) { .badge-rond { animation: none; } .bloc-img, .geste-bloc:hover .bloc-img { transform: none; } }
+/* sur les bandes vert forêt, notes et résumés passent en papier (mesuré 2,7:1 en encre) */
+.titre .note, .titre .note *, .titre .note summary, .mois .note, .mois .note *, .mois .note summary, .creer-section .note, .creer-section .note * { color: var(--papier); }

@@ -194,7 +194,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   const poids = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures != null ? x.heures : 0);
   const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
   const max = Math.max(...P.top5.map(poids)) || 1;
-  $("#projets .h2").textContent = `${["un", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length} projet${P.top5.length > 1 ? "s" : ""}, toute ton année`;
+  $("#projets .h2").innerHTML = P.top5.length > 1 ? `tes ${["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length} projets les plus <em>nourris</em>` : `ton projet de <em>l'année</em>`;
   $("#rank").innerHTML = P.top5.map((x, i) => `
     <li class="reveal" style="--d:${i * 0.08}s;--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
@@ -672,6 +672,11 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     }
     $("#manques").hidden = false;
   }
+
+  /* l'univers change au défilement (chandebootcamp.com) : la couleur de toute la page suit la section qui occupe le centre de l'écran, pastels jaune, bleu et vert, nuit pour l'écran des cartes ; la transition est portée par le CSS, coupée sous mouvement réduit */
+  const fonds = { debut: "#F4F3EB", engagement: "#68F12B", heures: "#F4F3EB", profil: "#E8DCC4", projets: "#F4F3EB", mois: "#236C3C", aboutis: "#F4F3EB", outils: "#E8DCC4", connexions: "#F4F3EB", rythme: "#68F12B", titre: "#236C3C", conclusion: "#F4F3EB", cartes: "#0A1F10", manques: "#E8DCC4", comment: "#F4F3EB", "creer-mon-wrap": "#236C3C", kit: "#E8DCC4", faq: "#68F12B" };
+  const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", fonds[e.target.id] || "#FFFFFF"); }), { rootMargin: "-45% 0px -45% 0px" });
+  document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
   observe(); parallax(); paint();
 }).catch((err) => {
   console.error(err);
