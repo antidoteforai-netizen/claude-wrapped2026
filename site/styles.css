@@ -666,3 +666,24 @@ main > section + section.titre::before { border-color: transparent; }
 .import .etat { font-size: .875rem; color: var(--gray-600); }
 .ou { font-size: .875rem; color: var(--gray-600); }
 .manques .complet { margin-top: var(--sp-24); }
+/* « Recommencer » : visible seulement quand un wrap est collé, et son geste passe par une confirmation, parce qu'il efface ; bouton de danger sur l'argile sombre, blanc dessus (contraste 5,1:1) */
+.perso-only { display: none; }
+body.perso .perso-only { display: inline-flex; }
+.btn.danger { background: var(--clay-dark); color: #FFFFFF; }
+.btn.danger:hover { background: #A51C16; }
+.confirme { max-width: 30rem; }
+.confirme .creer-form { gap: var(--sp-16); }
+.confirme p { line-height: 1.5; }
+.confirme .actions { display: flex; flex-wrap: wrap; gap: var(--sp-12); justify-content: flex-end; }
+/* cibles tactiles : 44 px au doigt (HIG), 38 px à la souris */
+@media (pointer: coarse) { .btn, .formats button, .sw-btn, .dots button, .arrow, .lien { min-height: 44px; } .dots button { height: 44px; } }
+/* contrastes mesurés par la sonde de l'audit (2026-12-03) : l'accent italique passe à une argile un cran plus sombre (3,5:1 sur le sable, 3,7:1 sur le papier, au lieu de 2,9:1), même teinte ; le petit texte blanc sur argile vive (3,5:1) devient encre sur la marche du podium et blanc sur argile sombre pour la pastille « jamais utilisé » (5,8:1) */
+:root { --clay-text: #EE2A22; }
+.display em, .h2 em, .h3 em, .lede em, .card .t em, .mini-card .t em, .engagement .h3 em, .ccl em { color: var(--clay-text); }
+.card.dark .t em, .card.sky .t em, .mini-card.dark .t em, .mini-card.sky .t em, .titre .display em { color: var(--lime); }
+.card.clay .t em, .card.lime .t em, .mini-card.clay .t em, .mini-card.lime .t em { color: var(--gray-950); }
+#podium .step:nth-child(1), #podium .step:nth-child(1) h3, #podium .step:nth-child(1) .v, #podium .step:nth-child(1) .u, #podium .step:nth-child(1) .r { color: var(--gray-950); }
+.type.locked .pill { background: var(--clay-dark); color: #FFFFFF; }
+/* cibles mesurées trop petites par la sonde : « Source et limite » (130 × 20) passe à 44 px de haut, et les boutons gardent 44 px sous 760 px même sans détection du doigt */
+.note summary { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 760px) { .btn, .formats button, .sw-btn, .lien { min-height: 44px; } }

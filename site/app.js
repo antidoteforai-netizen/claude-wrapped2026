@@ -449,7 +449,7 @@ const txt = (s, d = "") => (s == null ? d : String(s));
     racine.append(style, clone);
     const xml = new XMLSerializer().serializeToString(racine);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
-    /* data: plutôt que blob: — Chrome marque le canvas comme souillé avec un blob SVG qui contient un foreignObject */
+    /* data: plutôt que blob:, parce que Chrome marque le canvas comme souillé avec un blob SVG qui contient un foreignObject */
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     const img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rendu SVG refusé")); img.src = url; });
@@ -549,7 +549,12 @@ const txt = (s, d = "") => (s == null ? d : String(s));
   document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { dlg.showModal(); }));
   $("#creer-fermer").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  $("#effacer").addEventListener("click", () => { localStorage.removeItem(CLE); location.reload(); });
+  /* recommencer : une action destructrice demande confirmation (« Supprimer les données ? »), le focus revient au bouton d'origine si on garde */
+  const confirme = $("#confirme");
+  const demanderSuppression = () => { confirme.returnValue = "non"; confirme.showModal(); confirme.querySelector(".btn.outline").focus(); };
+  confirme.addEventListener("close", () => { if (confirme.returnValue === "oui") { localStorage.removeItem(CLE); location.hash = "#debut"; location.reload(); } });
+  confirme.addEventListener("click", (e) => { if (e.target === confirme) confirme.close("non"); });
+  ["#effacer", "#recommencer"].forEach((s) => { const b = $(s); if (b) b.addEventListener("click", demanderSuppression); });
   let promptTexte = null;
   const chargerPrompt = async () => promptTexte || (promptTexte = await (await fetch("prompt-wrap.md")).text());
   $("#copier-interview").addEventListener("click", async () => {

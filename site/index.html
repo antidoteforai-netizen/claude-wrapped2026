@@ -23,6 +23,7 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="#FF3C34" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/></g></svg>
     Wrap Claude 2026
   </a>
+  <button class="btn outline perso-only" id="recommencer" type="button">Recommencer</button>
   <a class="btn outline" href="#cartes" id="nav-cartes">Mes cartes</a>
   <button class="btn vitrine-only" type="button" data-ouvrir-creer>Créer mon wrap</button>
 </header>
@@ -282,6 +283,14 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </ol>
     <p class="note" id="confid"><b>Je ne récolte aucune donnée</b> : le bloc reste dans ton navigateur (stockage local) et n'est envoyé nulle part. <b>Ce produit n'est pas en partenariat avec Anthropic</b>, l'éditeur de Claude, et n'a aucun lien avec elle.</p>
     <div class="actions"><button class="btn" type="submit">Afficher mon wrap</button></div>
+  </form>
+</dialog>
+
+<dialog class="creer confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
+  <form class="creer-form" method="dialog">
+    <h2 class="h3" id="confirme-titre">Supprimer les données ?</h2>
+    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur et la page reviendra à l'exemple. Rien n'a jamais quitté ton appareil, et tu pourras en recoller un quand tu veux.</p>
+    <div class="actions"><button class="btn outline" type="submit" value="non">Garder mon wrap</button><button class="btn danger" type="submit" value="oui">Supprimer</button></div>
   </form>
 </dialog>
 
