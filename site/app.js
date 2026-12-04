@@ -100,7 +100,15 @@ const EMBLEMES = {
 const NIVEAUX = [["explorateur", "Curieux"], ["planificateur", "Apprenti"], ["batisseur", "Bricoleur"], ["orchestrateur", "Chef d'orchestre"], ["automatise", "Maestro"]];
 /* coche et croix des familles, en SVG : la famille active, ou pas encore */
 const COCHE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`;
-const CROIX = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>`;
+/* l'état d'une famille (retour d'Opaline du 2026-12-04, la croix se lisait comme une erreur) : un cercle à moitié plein pour une famille entamée,
+   un cercle en pointillés pour une famille pas encore essayée */
+const MOITIE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5"/><path d="M12 1.5a10.5 10.5 0 0 0 0 21z"/></svg>`;
+const POINTILLES = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5"/></svg>`;
+const ETATS_FAMILLE = {
+  oui: [COCHE, "acquis", "famille acquise, active dans ton profil"],
+  partiel: [MOITIE, "en partie", "famille en partie explorée, pas encore active"],
+  non: [POINTILLES, "à explorer", "famille à explorer, pas encore essayée"],
+};
 /* la médaille qui félicite, à côté du niveau */
 const MEDAILLE = `<svg class="medaille" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M15 4h8l5 14h-8zM33 4h-8l-5 14h8z" fill="${BLEU}"/><circle cx="24" cy="30" r="14" fill="${clay}" stroke="${ink}" stroke-width="2.5"/><path d="M24 22l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="${ink}"/></svg>`;
 /* chargeur « Steps » de loading.dev (licence MIT, © 2026 Jakub Krehel ; mention complète dans styles.css), posé à côté du texte d'état pendant un travail long ; le texte, lui, reste lu par aria-live */
@@ -951,7 +959,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   else $("#profil-embleme").hidden = true;
   /* le script compte des appels d'outils, alors que Claude estime des conversations : l'unité suit la source */
   const unite = p.appels_outils != null ? $t("appels") : "conversations";
-  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, une coche ou une croix, le chiffre, puis ce que la personne a fait
+  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, son état (acquis, en partie ou à explorer), le chiffre, puis ce que la personne a fait
      dans la famille (le champ description, écrit par Claude d'après ses conversations ; à défaut, la liste générique d'outils), et le conseil quand la famille
      est en retrait, avec le geste d'abord, l'enjeu ensuite et le prompt à copier. Retouche du 2026-12-04 : sur grand écran, les familles actives vont par deux
      et une famille en retrait prend la rangée, son conseil à droite ; une famille active seule sur sa rangée la prend aussi (classe « pleine »). */
@@ -962,7 +970,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""} ${pleine.has(t) ? "pleine" : ""}" id="famille-${esc(t.id)}">
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3></div>
-      <span class="statut ${t.actif ? "oui" : "non"}">${t.actif ? COCHE : CROIX}<span class="sr-only">${t.actif ? $t("famille active dans ton profil") : $t("famille pas encore active")}</span></span>
+      ${(() => { const etat = t.actif ? "oui" : +t.appels > 0 ? "partiel" : "non", [icone, mot, dit] = ETATS_FAMILLE[etat]; return `<span class="statut ${etat}">${icone}<span class="statut-mot" aria-hidden="true">${$t(mot)}</span><span class="sr-only">${$t(dit)}</span></span>`; })()}
       <span class="n">${+t.appels > 0 ? `${fr(+t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
       ${desc || generique ? `<p class="type-desc${desc ? " perso" : ""}">${esc(desc || generique)}</p>` : ""}
       ${t.conseil ? `<div class="conseil">
