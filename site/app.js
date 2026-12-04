@@ -143,7 +143,7 @@ const MANQUES = {
   connexions: ["Tes branchements", "connexions.mcp, connexions.outils, connexions.cli (nom, n, desc : ce que fait l'outil, en huit mots au plus)"],
   rythme: ["Ton rythme", "rythme.jour_semaine, rythme.heure_pic, rythme.jour_pic, rythme.plus_longue, rythme.serie, rythme.heures_par_heure"],
   titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
-  conclusion: ["L'an prochain", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
+  conclusion: ["L'an prochain", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"],
 };
 const promptManque = (id) => `Dans mon bloc « Wrap Claude 2026 », la section « ${MANQUES[id][0]} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : ${MANQUES[id][1]}), que je recollerai tel quel dans la page.`;
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
@@ -253,7 +253,7 @@ blague.reprendre = () => { ressortsVus = {}; };
 /* parcours : le bloc collé. La réponse de Claude arrive souvent entière, avec du texte autour, des balises ```json ou des guillemets typographiques :
    la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un wrap complet), sinon une ou plusieurs sections
    dont toutes les clés sont celles d'un wrap (le morceau qui complète un wrap affiché). Sans rien de bon, elle dit pourquoi : vide, rien, coupe ou abime. */
-const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source"];
+const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source", "conseils"];
 const finObjet = (s, i) => { let d = 0, chaine = false; for (let j = i; j < s.length; j++) { const c = s[j]; if (chaine) { if (c === "\\") j++; else if (c === '"') chaine = false; } else if (c === '"') chaine = true; else if (c === "{") d++; else if (c === "}" && !--d) return j; } return -1; };
 const reparerJson = (s) => s.replace(/[“”„‟″]/g, '"').replace(/[  ]/g, " ").replace(/,(\s*[}\]])/g, "$1");
 const extraireBloc = (texte) => {
@@ -323,6 +323,126 @@ const accordValide = (d) => { const a = lireAccord(); return !!(a && d && memeWr
 const garderAccord = (d) => { try { localStorage.setItem(ACCORD, JSON.stringify({ le: new Date().toISOString(), wrap: { periode: { libelle: identite(d).periode }, heures: { total: identite(d).heures } } })); } catch {} };
 const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} };
 
+/* « pour passer au niveau supérieur » : copie de la table du serveur (api/conseils-liens.js, liens ouverts le 2026-12-04). Le bloc collé ne donne que la clé
+   du sujet et le « pourquoi » de Claude ; le titre, le geste et le lien officiel viennent d'ici, si bien qu'une adresse écrite dans le bloc n'est jamais affichée */
+const SUPPORT = "https://support.claude.com", DOC_CODE = "https://code.claude.com/docs/fr";
+const CONSEILS = {
+  projets: { titre: "Les projets", pourquoi: "Un projet garde tes documents et tes consignes au même endroit, si bien que Claude ne repart plus de zéro à chaque conversation sur un même sujet.", comment: "clique sur « Nouveau projet » pour un sujet qui revient souvent, dépose-y tes documents de référence et écris ses instructions une fois, puis lance tes conversations sur ce sujet depuis le projet.", url: `${SUPPORT}/fr/articles/9517075-what-are-projects` },
+  memoire: { titre: "La mémoire de Claude", pourquoi: "La mémoire laisse Claude se souvenir de ton contexte d'une conversation à l'autre, ce qui t'évite de tout réexpliquer à chaque fois.", comment: "dans Paramètres puis Votre Claude, active « Générer la mémoire à partir des chats » et « Rechercher et référencer les chats », puis ouvre « Gérer » pour relire et corriger ce que Claude a retenu de toi.", url: `${SUPPORT}/fr/articles/11817273` },
+  artefacts: { titre: "Les artefacts", pourquoi: "Un artefact transforme une réponse en livrable que tu peux retoucher et partager, au lieu de le laisser se perdre dans le fil de la conversation.", comment: "demande à Claude un livrable que tu montrerais à quelqu'un (une page, un tableau de bord, un petit outil), retouche-le en conversation, puis partage-le quand il te plaît.", url: `${SUPPORT}/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them`, en: true },
+  "recherche-web": { titre: "La recherche web", pourquoi: "La recherche web donne à Claude des informations récentes et sourcées, ce qui compte dès que ta question porte sur l'actualité ou sur un outil qui bouge vite.", comment: "active la recherche web dans ta conversation, demande des sources récentes avec leurs liens, puis ouvre toi-même les deux ou trois qui comptent pour ta décision.", url: `${SUPPORT}/fr/articles/10684626` },
+  "recherche-approfondie": { titre: "Le mode Recherche", pourquoi: "La Recherche lit des dizaines de sources pour toi et rend un rapport cité, de quoi gagner des heures sur une question qui demande de fouiller.", comment: "lance la Recherche sur une question large, précise le périmètre et le type de sources que tu attends, puis lis le rapport en commençant par ses citations.", url: `${SUPPORT}/fr/articles/11088861` },
+  connecteurs: { titre: "Les connecteurs", pourquoi: "Les connecteurs laissent Claude lire et agir dans les outils où vivent déjà tes documents, sans copier-coller d'une fenêtre à l'autre.", comment: "ouvre le menu « + » d'une conversation, active les connecteurs de tes outils (Google Drive, Gmail, Slack…), puis demande à Claude de travailler directement sur tes vrais documents.", url: `${SUPPORT}/fr/articles/11176164` },
+  skills: { titre: "Les skills", pourquoi: "Une skill garde une consigne que tu réexpliques souvent, et Claude l'applique tout seul dès que la tâche s'y prête.", comment: "repère une consigne que tu réexpliques chaque semaine, écris-la dans un fichier `SKILL.md` avec un nom, une description et des instructions, puis ajoute-la dans les réglages de Claude, qui la chargera seul dès qu'une tâche lui correspond.", url: `${SUPPORT}/fr/articles/12512176` },
+  "claude-chrome": { titre: "Claude dans Chrome", pourquoi: "Claude dans Chrome navigue et remplit des pages à ta place, ce qui libère les tâches répétitives que tu fais encore à la main dans ton navigateur.", comment: "installe l'extension depuis le Chrome Web Store, connecte-toi à ton compte, puis confie-lui une petite tâche sur un site que tu connais bien en le regardant faire.", url: `${SUPPORT}/fr/articles/12012173` },
+  prompts: { titre: "Des prompts plus précis", pourquoi: "Quelques réflexes de formulation changent nettement la qualité des réponses, et ils se prennent en une semaine d'usage.", comment: "donne le contexte avant la demande (pour qui, quel ton, quel but), montre un exemple du résultat que tu attends, puis corrige sa réponse au lieu de repartir de zéro.", url: "https://platform.claude.com/docs/fr/build-with-claude/prompt-engineering/claude-prompting-best-practices" },
+  "claude-code": { titre: "Démarrer avec Claude Code", pourquoi: "Claude Code travaille directement dans tes fichiers et ton terminal, ce qui ouvre la porte à de vrais projets au lieu de bouts de code à recopier.", comment: "installe Claude Code, lance la commande `claude` dans le dossier d'un vrai projet, puis demande-lui d'expliquer le projet avant de lui faire modifier quoi que ce soit.", url: `${DOC_CODE}/quickstart` },
+  "claude-md": { titre: "Le fichier CLAUDE.md", pourquoi: "Le fichier CLAUDE.md donne à Claude les règles de ton projet dès le début de chaque session, ce qui t'épargne de répéter les mêmes corrections.", comment: "tape `/init` pour que Claude écrive un premier `CLAUDE.md`, garde-y seulement ce qu'il ne peut pas deviner (commandes, règles, pièges), puis complète-le dès que tu répètes une correction.", url: `${DOC_CODE}/memory` },
+  "skills-claude-code": { titre: "Les skills dans Claude Code", pourquoi: "Dans Claude Code, une skill transforme une procédure que tu répètes en commande que Claude sait suivre seul.", comment: "crée un dossier `.claude/skills/ton-skill/` avec un fichier `SKILL.md`, décris précisément quand s'en servir, puis appelle-le avec `/ton-skill` ou laisse Claude le charger seul.", url: `${DOC_CODE}/skills` },
+  mcp: { titre: "Brancher tes outils avec MCP", pourquoi: "MCP branche Claude sur tes outils et tes données, si bien qu'il va chercher l'information lui-même au lieu de te la demander.", comment: "branche un serveur avec `claude mcp add`, vérifie qu'il répond avec `/mcp`, puis demande à Claude d'aller chercher l'information directement dans l'outil connecté.", url: `${DOC_CODE}/mcp` },
+  "sous-agents": { titre: "Les sous-agents", pourquoi: "Un sous-agent explore ou vérifie dans son propre contexte et ne te rend que ses conclusions, ce qui garde ta conversation principale claire.", comment: "demande à Claude de créer un sous-agent spécialisé (relecture, tests, recherche) dans `.claude/agents/`, limite ses outils avec le champ `tools`, puis délègue-lui l'exploration pour garder ta conversation légère.", url: `${DOC_CODE}/sub-agents` },
+  hooks: { titre: "Les hooks", pourquoi: "Un hook déclenche une action à chaque fois sans compter sur la mémoire de Claude, ce qui en fait le bon outil pour ce qui ne doit jamais être oublié.", comment: "décris à Claude le geste à automatiser (formater après chaque modification, bloquer une commande), laisse-le l'écrire dans `.claude/settings.json`, puis vérifie-le avec `/hooks`.", url: `${DOC_CODE}/hooks-guide` },
+  "mode-plan": { titre: "Le mode plan", pourquoi: "Le mode plan te laisse relire et corriger la démarche de Claude avant qu'il touche à tes fichiers, ce qui évite les grosses modifications à défaire.", comment: "appuie sur Maj+Tab jusqu'à voir « plan mode on », laisse Claude lire le code et proposer son plan, puis corrige ce plan avant de l'approuver.", url: `${DOC_CODE}/permission-modes#analyze-before-you-edit-with-plan-mode` },
+  worktrees: { titre: "Les worktrees", pourquoi: "Les worktrees donnent à chaque session sa propre copie du projet, si bien que deux chantiers menés en parallèle ne se marchent plus dessus.", comment: "lance `claude --worktree nom-de-tache` dans un deuxième terminal, laisse chaque session avancer sur sa propre branche, puis fusionne quand le travail est prêt.", url: `${DOC_CODE}/worktrees` },
+  "styles-de-sortie": { titre: "Les styles de sortie", pourquoi: "Un style de sortie change la façon dont Claude te répond pendant toute la session, par exemple pour qu'il t'explique ses choix pendant qu'il code.", comment: "tape `/output-style` pour voir les styles, essaie Explanatory ou Learning pour apprendre pendant que Claude code, ou écris ton propre style dans `.claude/output-styles/`.", url: `${DOC_CODE}/output-styles` },
+  "bonnes-pratiques-claude-code": { titre: "Les bonnes pratiques de Claude Code", pourquoi: "Quelques habitudes simples, comme donner à Claude une vérification à lancer, font la différence entre une session qui tourne en rond et une session qui livre.", comment: "dis à Claude ce qu'il ne peut pas voir (contraintes, déploiement, budget), donne-lui une vérification à lancer comme des tests, et tape `/clear` entre deux tâches sans rapport.", url: `${DOC_CODE}/best-practices` }
+};
+MANQUES.niveau = ["Pour passer au niveau supérieur", `conseils : trois à cinq objets { sujet, pourquoi }, où sujet est pris tel quel dans cette liste (${Object.keys(CONSEILS).join(", ")}) et pourquoi dit en une phrase, en me tutoyant, pourquoi ce sujet m'aiderait d'après ce que je n'ai pas encore exploré, sans aucune adresse web`];
+const sansAccent = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+/* la sortie du terminal collée à la place du bloc : la ligne « OK : …wrap.json » du script, ou les lignes de git */
+const SORTIE_TERMINAL = /OK : .*wrap\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
+/* une adresse web glissée dans le texte de Claude s'efface : la page ne montre que les liens de sa table */
+const sansAdresse = (t) => t.replace(/\s*\([^()]*(?:https?:\/\/|www\.)[^()]*\)/gi, "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/\(\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+/* les sujets du bloc, cinq au plus et sans doublon, seulement s'ils sont des clés de la table ; le « pourquoi » de Claude reste du texte, échappé à l'affichage */
+const conseilsDe = (d) => {
+  const vus = [];
+  for (const c of Array.isArray(d && d.conseils) ? d.conseils : []) {
+    const s = sansAccent(typeof c === "string" ? c : (c && c.sujet) || "");
+    if (Object.hasOwn(CONSEILS, s) && !vus.some((v) => v.sujet === s)) vus.push({ sujet: s, pourquoi: c && typeof c === "object" ? sansAdresse(txt(c.pourquoi)) : "" });
+    if (vus.length === 5) break;
+  }
+  return vus;
+};
+/* le champ resultat de l'e-mail « ton wrap », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
+   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, la planche des cartes s'ajoute à l'envoi */
+const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", connecte: "Connecté", orchestrateur: "Orchestrateur", planificateur: "Planificateur", automatise: "Automatisé", parallele: "Parallèle" };
+const BORNES = { heures: 9000, jours_actifs: 366, serie_max: 366, mois: 12, projets: 10000, aboutis: 10000, skills: 1000, connexions: 1000, questions: 1e6, mercis: 1e6 };
+const aboutisDe = (D) => {
+  let A = D && D.aboutis;
+  if (A && Array.isArray(A.categories)) A = { ...A, categories: A.categories.filter((c) => c && c.n != null) };
+  if (!A || !Array.isArray(A.categories) || !A.categories.length) return null;
+  if (A.total == null) A.total = A.categories.reduce((t, c) => t + c.n, 0);
+  return A;
+};
+const profilDe = (p) => {
+  const parts = typeof p.titre === "string" ? sansAccent(p.titre).split(/\s*-\s*/) : [];
+  if (parts.length && parts.length <= 2 && parts.every((x) => Object.hasOwn(FAMILLES_WRAP, x)) && new Set(parts).size === parts.length) return parts.map((x) => FAMILLES_WRAP[x]).join("-");
+  const fortes = (Array.isArray(p.types) ? p.types : []).filter((t) => t && t.actif && Object.hasOwn(FAMILLES_WRAP, t.id)).sort((a, b) => (b.appels || 0) - (a.appels || 0)).slice(0, 2);
+  return fortes.length ? fortes.map((t) => FAMILLES_WRAP[t.id]).join("-") : undefined;
+};
+const resultatDe = (d) => {
+  const h = d.heures || {}, K = d.calendrier || {}, R = d.rythme || {}, RC = d.recus || {}, Cp = d.compteurs || {}, A = aboutisDe(d);
+  const pub = A && A.categories[0].id === "publie" ? A.categories[0].n : null;
+  const moisActifs = Array.isArray(K.jours_actifs) && K.jours_actifs.length ? new Set(K.jours_actifs.map((j) => String(j).slice(0, 7))).size : null;
+  const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["projets", A && A.total], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs]];
+  const chiffres = [];
+  for (const [cle, v] of candidats) { if (chiffres.length === 4) break; if (typeof v === "number" && isFinite(v) && v > 0 && v <= BORNES[cle]) chiffres.push({ cle, valeur: Math.round(v * 10) / 10 }); }
+  const profil = profilDe(d.profil || {});
+  return { ...(profil ? { profil } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet) };
+};
+
+/* les cartes du wrap, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton wrap est prêt » pour la planche jointe à l'e-mail,
+   alors que la page montre encore l'exemple ; seules les cartes dont la donnée existe sont gardées */
+function cartesDe(D) {
+  const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
+  const parExport = D.source === "export claude.ai", top = (P.top5 || [])[0] || {}, hp = R.heure_pic && R.heure_pic.heure != null ? R.heure_pic : null;
+  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
+  /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
+  const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
+  const hd = () => `<header><span>wrap claude 2026</span>${MARK}</header>`;
+  const ft = (cat) => `<footer><span>${esc(txt(D.periode && D.periode.libelle))}</span><span>${esc(cat)}</span></footer>`;
+  const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
+  const calendrier = () => {
+    const set = new Set(K.jours_actifs), mois = [[7, "juil"], [8, "août"], [9, "sept"], [10, "oct"], [11, "nov"], [12, "déc"]];
+    return `<div class="cal" role="img" aria-label="${K.n} jours actifs de juillet à décembre">${mois.map(([m, l]) => { const nb = new Date(2026, m, 0).getDate(); return `<div class="cal-m"><span>${l}</span><div class="cal-g">${Array.from({ length: nb }, (_, i) => `<i class="${set.has(`2026-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`) ? "on" : ""}"></i>`).join("")}</div></div>`; }).join("")}</div>`;
+  };
+  const hph = R.heures_par_heure ? Object.entries(R.heures_par_heure).map(([h, v]) => [+h % 6 === 0 ? `${h} h` : "", v, hp && +h === parseInt(hp.heure, 10)]) : null;
+  /* sous le chiffre d'une carte, Claude réagit : une bulle qui ne s'affiche que si le palier a une phrase */
+  const dit = (t) => (t ? `<p class="blague"><b>Claude</b> ${esc(t)}</p>` : "");
+  /* une date en toutes lettres (« 19 novembre ») prend « le », une période (« fin avril », « mi-mars ») se lit telle quelle */
+  const leJour = (d) => (/^\d/.test(d) ? `le ${d}` : /^mi-/.test(d) ? `à la ${d}` : d);
+  const pub = A && A.categories[0] && A.categories[0].id === "publie" ? A.categories[0].n : null;
+  /* le plus gros succès : le projet publié désigné dans data.json, avec ses chiffres pris dans le top 5 */
+  const SU = D.succes || null, suP = SU && (P.top5 || []).find((x) => x.nom === SU.projet) || {};
+  const lettres = (p.types || []).filter((t) => t.actif).map((t) => `<div class="tile"><b>${t.nom[0]}</b><span>${esc(t.nom)}</span></div>`).join("");
+  const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
+  const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const defs = [
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
+    () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
+    () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
+    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}${dit(blague("heures", HH, { v: `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}` }))}</div>${shape("disc")}` }),
+    () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
+    /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
+    () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">${((r) => (r >= 1 ? `De quoi remplir ${fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0)} roman${r >= 2 ? "s" : ""} de 80 000 mots${EC.mots_toi ? `, et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : "."}` : EC.mots_toi ? `Et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : ""))(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
+    /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments */
+    () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p>`}<p class="s">${((g) => { const fois = (n) => (n === 1 ? "une fois" : `${fr(n)} fois`); const l = [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const debut = l.length ? `Tu as ${l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]}` : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
+    /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
+    () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">Ton record, c'est ${K.serie_max} jours d'affilée.</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div>${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
+    /* les cinq projets en liste classée, chaque nom entier sur sa ligne au-dessus d'un trait proportionnel : un nom long passe à la ligne au lieu d'être coupé */
+    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} arrive en tête.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
+    /* un seul jour par carte : le record de tokens d'un autre jour reste dans la note du rythme */
+    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">Ton plus gros jour, c'était ${esc(leJour(R.jour_pic.date))}.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h</b><span>${parExport || statut(R) === "compté" ? "mesurées" : "ce jour-là"}</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}</div>${dit(blague("gros_jour", R.jour_pic.heures))}</div>` }),
+    () => (besoin(R.jour_semaine && hp && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} vers ${esc(hp.heure)}, c'est ton créneau.</p>${bars(hph, "hours")}${dit(blague("pic", hp.heure))}</div>` }),
+    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || (F.n > 1 ? "projets en pause." : "projet en pause."))}</p><p class="s">${esc(F.conseil || (F.n > 1 ? "Archive-les ou donne-leur une date." : "Archive-le ou donne-lui une date."))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
+    () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
+    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
+  ];
+  const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
+  return { cards, hd, ft };
+}
 (stock ? Promise.resolve(stock) : fetch("data.json").then((r) => r.json())).then((D) => {
   blague.reprendre();
   const lib = txt(D.periode && D.periode.libelle, "cette année");
@@ -377,7 +497,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   /* profil */
   essaie("profil", () => {
   if (!p.titre || !p.types) throw new Error("pas de profil");
-  $("#profil-titre").textContent = p.titre.toLowerCase();
+  $("#profil-titre").textContent = cap(p.titre.toLowerCase());
   $("#profil-verdict").textContent = txt(p.verdict);
   /* le second profil n'apparaît que s'il n'est pas déjà dans le titre */
   const second = p.second && !p.titre.toLowerCase().includes(p.second.toLowerCase()) && p.second !== "aucun" ? p.second : "";
@@ -412,7 +532,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const max = Math.max(...P.top5.map(poids)) || 1;
   /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
   const nbMot = ["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length;
-  $("#projets .h2").innerHTML = P.top5[0].role === "ta conversation" ? (P.top5.length > 1 ? `tes ${nbMot} conversations les plus <em>longues</em>` : `ta conversation la plus <em>longue</em>`) : P.top5.length > 1 ? `tes ${nbMot} projets les plus <em>nourris</em>` : `ton projet de <em>l'année</em>`;
+  $("#projets .h2").innerHTML = P.top5[0].role === "ta conversation" ? (P.top5.length > 1 ? `Tes ${nbMot} conversations les plus <em>longues</em>` : `Ta conversation la plus <em>longue</em>`) : P.top5.length > 1 ? `Tes ${nbMot} projets les plus <em>nourris</em>` : `Ton projet de <em>l'année</em>`;
   $("#rank").innerHTML = P.top5.map((x, i) => `
     <li class="reveal" style="--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
@@ -435,21 +555,19 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   M = ((D.mois && D.mois.classement) || []).filter((m) => m && m.mois && (m.tokens_milliards != null || m.heures != null));
   if (M.length < 2) throw new Error("pas de mois chiffrés");
   $("#podium").innerHTML = M.slice(0, 3).map((m, i) => `
-    <div class="step reveal"><h3>${esc(m.mois.toLowerCase())}</h3>
+    <div class="step reveal"><h3>${esc(cap(m.mois.toLowerCase()))}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
     <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
   const m1 = M[0].mois.split(" ")[0].toLowerCase(), m2 = M[1].mois.split(" ")[0].toLowerCase();
-  $("#mois h2").innerHTML = `<em>${esc(m1)}</em> décroche l'or, et ${esc(m2)} l'argent`;
+  $("#mois h2").innerHTML = `<em>${esc(cap(m1))}</em> décroche l'or, et ${esc(m2)} l'argent`;
   $("#note-mois").innerHTML = phrases(D.mois.limite);
   });
 
   /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé, chacun avec l'encre ou le blanc qui y tient 4,5:1 */
   const tint = ["#4A5EF2", "#7995FF", "#131720", "#D4DBFF", "#F7F5F2", "#FFF6D6"], tintTexte = ["#FFFFFF", "#151D2B", "#FFFFFF", "#151D2B", "#151D2B", "#151D2B"];
   essaie("aboutis", () => {
-  A = D.aboutis;
-  if (A && A.categories) A = { ...A, categories: A.categories.filter((c) => c && c.n != null) };
-  if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
-  if (A.total == null) A.total = A.categories.reduce((t, c) => t + c.n, 0);
+  A = aboutisDe(D);
+  if (!A) throw new Error("pas de statuts");
   $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} projet${A.categories[0].n > 1 ? "s" : ""} <em>publié${A.categories[0].n > 1 ? "s" : ""}</em> sur ${esc(A.total)} ouverts`;
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
@@ -490,7 +608,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   if (R.heure_pic && R.heure_pic.heure == null) R.heure_pic = null;
   if (R.heure_pic && !R.horaire) { const hh = parseInt(R.heure_pic.heure, 10); R.horaire = hh < 5 || hh >= 23 ? "oiseau de nuit" : hh < 9 ? "lève-tôt" : hh < 12 ? "du matin" : hh < 18 ? "de l'après-midi" : "du soir"; }
   if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}${HORAIRE[R.horaire] || R.horaire}`;
-  $("#rythme h2").innerHTML = `tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
+  $("#rythme h2").innerHTML = `Tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `ton plus gros jour${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h de travail` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `ton heure la plus chargée${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `ta plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && R.serie.jours != null && ["serie", `${R.serie.jours} jours`, `d'affilée, ta plus longue série${R.serie.sur_jours_actifs ? ` sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
   $("#note-rythme").innerHTML = `${phrases(R.limite)}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
@@ -500,7 +618,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   essaie("titre", () => {
   T = D.titre_annee;
   if (!T || !T.titre) { T = null; throw new Error("pas de titre"); }
-  $("#titre-annee").innerHTML = `« <em>${esc(T.titre)}</em> »`;
+  $("#titre-annee").innerHTML = `« <em>${esc(cap(T.titre))}</em> »`;
   $("#titre-legende").textContent = txt(T.legende);
   /* une case de fiche sans vraie valeur (« à écrire par toi », « non mesurable ») reste masquée */
   $("#fiche").innerHTML = (T.fiche || []).filter((f) => f.valeur && !/^(à écrire|non mesurable|…)/i.test(f.valeur)).map((f) => `<div><dt>${esc(f.champ)}</dt><dd>${esc(f.valeur)}</dd></div>`).join("");
@@ -522,53 +640,19 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   $("#note-ccl").innerHTML = phrases(C.source, C.limite);
   });
 
-  /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe */
-  const top = (P.top5 || [])[0] || {};
-  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
-  /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
-  const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
-  const hd = () => `<header><span>wrap claude 2026</span>${MARK}</header>`;
-  const ft = (cat) => `<footer><span>${esc(D.periode.libelle)}</span><span>${esc(cat)}</span></footer>`;
-  const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
-  const calendrier = () => {
-    const set = new Set(K.jours_actifs), mois = [[7, "juil"], [8, "août"], [9, "sept"], [10, "oct"], [11, "nov"], [12, "déc"]];
-    return `<div class="cal" role="img" aria-label="${K.n} jours actifs de juillet à décembre">${mois.map(([m, l]) => { const nb = new Date(2026, m, 0).getDate(); return `<div class="cal-m"><span>${l}</span><div class="cal-g">${Array.from({ length: nb }, (_, i) => `<i class="${set.has(`2026-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`) ? "on" : ""}"></i>`).join("")}</div></div>`; }).join("")}</div>`;
-  };
-  const hph = R.heures_par_heure ? Object.entries(R.heures_par_heure).map(([h, v]) => [+h % 6 === 0 ? `${h} h` : "", v, R.heure_pic && +h === parseInt(R.heure_pic.heure, 10)]) : null;
-  /* sous le chiffre d'une carte, Claude réagit : une bulle qui ne s'affiche que si le palier a une phrase */
-  const dit = (t) => (t ? `<p class="blague"><b>Claude</b> ${esc(t)}</p>` : "");
-  /* une date en toutes lettres (« 19 novembre ») prend « le », une période (« fin avril », « mi-mars ») se lit telle quelle */
-  const leJour = (d) => (/^\d/.test(d) ? `le ${d}` : /^mi-/.test(d) ? `à la ${d}` : d);
-  const pub = A && A.categories[0] && A.categories[0].id === "publie" ? A.categories[0].n : null;
-  /* le plus gros succès : le projet publié désigné dans data.json, avec ses chiffres pris dans le top 5 */
-  const SU = D.succes || null, suP = SU && (P.top5 || []).find((x) => x.nom === SU.projet) || {};
-  const lettres = (p.types || []).filter((t) => t.actif).map((t) => `<div class="tile"><b>${t.nom[0]}</b><span>${esc(t.nom)}</span></div>`).join("");
-  const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
-  const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const defs = [
-    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
-    () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
-    () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
-    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}${dit(blague("heures", HH, { v: `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}` }))}</div>${shape("disc")}` }),
-    () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
-    /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
-    () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">${((r) => (r >= 1 ? `De quoi remplir ${fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0)} roman${r >= 2 ? "s" : ""} de 80 000 mots${EC.mots_toi ? `, et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : "."}` : EC.mots_toi ? `Et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : ""))(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
-    /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments */
-    () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p>`}<p class="s">${((g) => { const fois = (n) => (n === 1 ? "une fois" : `${fr(n)} fois`); const l = [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const debut = l.length ? `Tu as ${l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]}` : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
-    /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
-    () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">Ton record, c'est ${K.serie_max} jours d'affilée.</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
-    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div>${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
-    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
-    /* les cinq projets en liste classée, chaque nom entier sur sa ligne au-dessus d'un trait proportionnel : un nom long passe à la ligne au lieu d'être coupé */
-    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} arrive en tête.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
-    /* un seul jour par carte : le record de tokens d'un autre jour reste dans la note du rythme */
-    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">Ton plus gros jour, c'était ${esc(leJour(R.jour_pic.date))}.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h</b><span>${parExport || statut(R) === "compté" ? "mesurées" : "ce jour-là"}</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}</div>${dit(blague("gros_jour", R.jour_pic.heures))}</div>` }),
-    () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} vers ${esc(R.heure_pic.heure)}, c'est ton créneau.</p>${bars(hph, "hours")}${dit(blague("pic", R.heure_pic.heure))}</div>` }),
-    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || (F.n > 1 ? "projets en pause." : "projet en pause."))}</p><p class="s">${esc(F.conseil || (F.n > 1 ? "Archive-les ou donne-leur une date." : "Archive-le ou donne-lui une date."))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
-    () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
-    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
-  ];
-  const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
+  /* pour passer au niveau supérieur : seulement avec un wrap, chaque sujet choisi par Claude avec son « pourquoi » en entier, puis le geste et le lien
+     officiel de la table de la page ; une adresse écrite dans le bloc n'est jamais affichée */
+  essaie("niveau", () => {
+    if (vitrine) return;
+    const pistes = conseilsDe(D);
+    if (!pistes.length) throw new Error("pas de conseils");
+    $("#pistes").innerHTML = pistes.map(({ sujet, pourquoi }) => { const c = CONSEILS[sujet]; return `<li class="piste reveal"><h3>${esc(c.titre)}</h3><p class="piste-pourquoi">${esc(phr(pourquoi || c.pourquoi))}</p><p class="piste-comment">Pour t'y mettre, ${md(c.comment)}</p><a class="lien lien-action" href="${esc(c.url)}" target="_blank" rel="noopener">Lire la doc officielle${c.en ? ", en anglais" : ""}<span class="sr-only"> : ${esc(c.titre)} (nouvel onglet)</span></a></li>`; }).join("");
+    $("#niveau").hidden = false;
+  });
+
+  /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe (cartesDe, plus haut) */
+  const top = (P.top5 || [])[0] || {}, Q = D.quiz;
+  const { cards, hd, ft } = cartesDe(D);
   const slider = $("#slider");
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
   /* quiz */
@@ -709,7 +793,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     exportCss = faces.join("") + feuille;
     return exportCss;
   }
-  async function carteEnPng(card) {
+  async function carteEnPng(card, echelle = SCALE) {
     const racine = document.createElementNS(XH, "div");
     racine.setAttribute("xmlns", XH);
     racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:"Overused Grotesk",sans-serif`;
@@ -727,9 +811,9 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     const img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rendu SVG refusé")); img.src = url; });
     const c = document.createElement("canvas");
-    c.width = W * SCALE; c.height = H * SCALE;
+    c.width = Math.round(W * echelle); c.height = Math.round(H * echelle);
     const ctx = c.getContext("2d");
-    ctx.scale(SCALE, SCALE); ctx.drawImage(img, 0, 0);
+    ctx.scale(echelle, echelle); ctx.drawImage(img, 0, 0);
     return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), "image/png"));
   }
   const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -824,7 +908,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
      un nouveau wrap le fait oublier. Sans point d'entrée (copie du dépôt, local), rien n'est demandé et tout est libre. */
   const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, qForm = $("#questions");
   let dernierEmail = ""; try { dernierEmail = sessionStorage.getItem("wrap-email-session") || ""; } catch {}
-  if (!leadUrl) document.querySelectorAll(".si-lead").forEach((e) => e.remove());
+  document.querySelectorAll(leadUrl ? ".sans-lead" : ".si-lead").forEach((e) => e.remove());
   let libreSession = false;
   const porteOuverte = () => !leadUrl || !stock || accordValide(stock) || libreSession;
   /* un bouton qui attend : il garde le focus (aria-disabled plutôt que disabled) et montre le chargeur avec son texte */
@@ -1078,10 +1162,12 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     /* le compteur de partages (GET /api/partages, sur opaline.design seulement) : masqué tant qu'il n'a pas répondu, en cas d'échec ou sous dix partages */
     const compteEl = $("#partages-compte"); let partages = null;
     const montrerCompte = () => { if (partages == null || !compteEl) return; compteEl.textContent = `${fr(partages)} partage${partages > 1 ? "s" : ""}`; compteEl.hidden = false; };
-    if (leadUrl && compteEl) fetch("/api/partages").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.total === "number" && isFinite(d.total) && d.total >= 10) { partages = Math.round(d.total); montrerCompte(); } }).catch(() => {});
+    /* le compteur (api/partages, Upstash Redis sur opaline.design) : GET au chargement, POST à chaque clic, et le segment ne s'affiche qu'à partir de dix */
+    const majCompte = (d) => { if (d && typeof d.total === "number" && isFinite(d.total) && d.total >= 10) { partages = Math.round(d.total); montrerCompte(); } };
+    if (leadUrl && compteEl) fetch("/api/partages").then((r) => (r.ok ? r.json() : null)).then(majCompte).catch(() => {});
     partageSite.addEventListener("click", async () => {
-      if (partages != null) { partages++; montrerCompte(); }
       compter("partage-site", { geste: "bouton" });
+      if (leadUrl) fetch("/api/partages", { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then(majCompte).catch(() => {});
       if (navigator.share) {
         try { await navigator.share({ title: "Wrap Claude 2026", text: "Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.", url: lienSite }); etatSite.textContent = "Merci, ton entourage va adorer !"; return; }
         catch (e) { if (e && e.name === "AbortError") return; }
@@ -1101,6 +1187,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     if (!panneau || panneau.id === "panneau-export") { dire("Choisis ton fichier, et ton wrap s'affiche tout seul.", $("#btn-export")); return; }
     const zone = panneau.querySelector("textarea"), r = extraireBloc(zone.value);
     if (!r.bloc) {
+      if (r.raison !== "vide" && SORTIE_TERMINAL.test(zone.value)) { compter("wrap-refus", { chemin: "collage", raison: "terminal" }); direTerminal(zone); return; }
       if (r.raison !== "vide") compter("wrap-refus", { chemin: "collage", raison: r.raison });
       dire(r.raison === "vide" ? (maj ? "Colle d'abord ce que Claude t'a rendu juste au-dessus, et ton wrap se met à jour aussitôt." : "Colle d'abord la réponse de Claude juste au-dessus, et ton wrap s'affiche aussitôt.") : AIDE_COLLAGE[r.raison], zone, r.raison !== "vide");
       return;
@@ -1118,6 +1205,31 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     attente = { d, chemin };
     setTimeout(() => ouvrirEcranEmail("wrap"), reduce ? 0 : 450);
   });
+  /* la sortie du terminal collée à la place du bloc (la ligne « OK : …wrap.json » du script, ou les lignes de git) : l'aide dit où est le bloc,
+     propose la commande qui le recopie et l'import du fichier */
+  const direTerminal = (zone) => {
+    dire("Ton bloc est prêt, il est dans /tmp/wrap.json : il a été copié pour toi, colle-le ici avec Cmd+V, ou importe le fichier.", zone);
+    const pre = document.createElement("pre"), code = document.createElement("code"), actions = document.createElement("div"), etatC = document.createElement("span");
+    pre.className = "wd-code"; code.textContent = "pbcopy < /tmp/wrap.json"; pre.appendChild(code);
+    actions.className = "wd-aide-actions"; etatC.className = "wd-etat"; etatC.setAttribute("role", "status");
+    const bc = document.createElement("button"); bc.type = "button"; bc.className = "btn outline"; bc.textContent = "Copier la commande";
+    bc.addEventListener("click", () => copierTexte(code, etatC, "Copié : colle-la dans ton terminal, puis reviens coller ton bloc ici."));
+    const bi = document.createElement("button"); bi.type = "button"; bi.className = "btn outline"; bi.textContent = "Importer wrap.json";
+    bi.addEventListener("click", () => fichierWrap.click());
+    actions.append(bc, bi); message.append(pre, actions, etatC);
+  };
+  /* importer wrap.json : le fichier va dans la zone de l'onglet ouvert, puis suit le même chemin qu'un collage */
+  const fichierWrap = $("#fichier-wrap");
+  const importerWrap = async (f) => {
+    let t = ""; try { t = await f.text(); } catch {}
+    const panneau = dlg.classList.contains("maj") ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
+    const zone = (panneau && panneau.querySelector("textarea")) || $("#json-code");
+    zone.value = t; compter("wrap-debut", { chemin: "fichier-wrap" });
+    $("#coller").requestSubmit();
+  };
+  fichierWrap.addEventListener("change", () => { const f = fichierWrap.files && fichierWrap.files[0]; fichierWrap.value = ""; if (f) importerWrap(f); });
+  $("#btn-wrap").addEventListener("click", () => fichierWrap.click());
+  dlg.querySelectorAll("textarea").forEach((t) => { t.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); }); t.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); importerWrap(f); }); });
   const afficherWrap = (d, chemin, garde) => {
     if (garde) garderAccord(d); else oublierAccord();
     localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", chemin);
@@ -1142,6 +1254,40 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     $("#email-titre").focus();
     compter("wrap-email-ecran", { mode });
   };
+  /* la planche des cartes pour l'e-mail « ton wrap » : chaque carte passe par l'export PNG (à l'échelle 1,5), la grille est dessinée dans un canvas,
+     puis encodée en JPEG de plus en plus compressé, et réduite s'il le faut, jusqu'à passer sous 2,5 Mo avec chaque côté entre 600 et 4 000 px, les bornes
+     de api/_email-wrap.js. Pour un nouveau wrap, la page montre encore l'exemple : ses cartes sont tirées du bloc par cartesDe. Rien après 25 s, ou un échec, rend null. */
+  const PLANCHE_MAX = 2.5e6, COTE_MIN = 600, COTE_MAX = 4000, ESPACE = 36;
+  const enJpeg = (c, q) => new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", q));
+  const fabriquerPlanche = async (cartesEl) => {
+    const n = cartesEl.length; if (!n) return null;
+    const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * 16) / 9)))), lignes = Math.ceil(n / cols);
+    const lc = Math.min(540, Math.floor((COTE_MAX - (cols + 1) * ESPACE) / cols), Math.floor((((COTE_MAX - (lignes + 1) * ESPACE) / lignes) * 9) / 16)), hc = Math.round((lc * 16) / 9);
+    const c = document.createElement("canvas"); c.width = cols * lc + (cols + 1) * ESPACE; c.height = lignes * hc + (lignes + 1) * ESPACE;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#131720"; ctx.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < n; i++) {
+      const img = await createImageBitmap(await carteEnPng(cartesEl[i], lc / W));
+      const x = ESPACE + (i % cols) * (lc + ESPACE), y = ESPACE + Math.floor(i / cols) * (hc + ESPACE);
+      ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, lc, hc, 20); else ctx.rect(x, y, lc, hc); ctx.clip(); ctx.drawImage(img, x, y, lc, hc); ctx.restore(); if (img.close) img.close();
+    }
+    for (let k = 1; ; k *= 0.8) {
+      let s = c;
+      if (k < 1) { s = document.createElement("canvas"); s.width = Math.round(c.width * k); s.height = Math.round(c.height * k); s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); }
+      if (Math.min(s.width, s.height) < COTE_MIN || Math.max(s.width, s.height) > COTE_MAX) return null;
+      for (const q of [0.86, 0.76, 0.66, 0.56]) { const j = await enJpeg(s, q); if (j && j.size <= PLANCHE_MAX) return j; }
+    }
+  };
+  let plancheWrap = null, planchePromesse = null;
+  const plancheDe = (d) => {
+    if (plancheWrap !== d) {
+      plancheWrap = d;
+      let cartesEl = items;
+      if (d !== stock) { blague.reprendre(); const boite = document.createElement("div"), k = cartesDe(d); boite.innerHTML = k.cards.map((x) => `<article class="card ${x.cls}">${k.hd()}${x.body}${k.ft(x.cat)}</article>`).join(""); cartesEl = [...boite.children]; }
+      planchePromesse = Promise.race([fabriquerPlanche(cartesEl), pause(25000).then(() => null)]).catch((e) => { console.warn("planche :", e && e.message); return null; });
+    }
+    return planchePromesse;
+  };
+  window.__plancheDe = plancheDe;
   dlg.addEventListener("close", () => { if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? "Mettre à jour mon wrap" : "Afficher mon wrap"); attente = null; });
   if (ecran) {
     ecran.querySelector("[data-fermer-creer]").addEventListener("click", () => dlg.close());
@@ -1154,19 +1300,24 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
       direE("");
       const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
       const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.resultats.checked };
-      const libelle = b.textContent; attendre(b, "Un instant…");
+      const libelle = b.textContent; attendre(b, "Je prépare tes cartes…");
+      /* la planche part avec l'e-mail ; si elle échoue ou reste trop lourde, l'envoi part sans elle */
+      const resultat = resultatDe(d), jpeg = await plancheDe(d);
+      if (jpeg) { try { resultat.cartes = { contenu: await asData(jpeg) }; } catch {} }
+      attendre(b, "Un instant…");
       let r = null, rep = {};
-      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04", source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined }) }); rep = await r.json().catch(() => ({})); } catch {}
-      const recu = !!(r && r.ok && rep.ok);
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04", source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
+      const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
       if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direE(messageServeur(rep, "L'envoi n'a pas abouti, réessaie dans un instant."), champ); return; }
       if (!recu && ++echecs < 2) { rendreMain(b, libelle); direE("Rien de grave, l'envoi n'a pas abouti : réessaie dans un instant, ton wrap t'attend."); return; }
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
       /* le serveur a envoyé l'e-mail de double confirmation : une ligne joyeuse le dit, le temps de la lire */
-      const joie = recu ? (rep.confirmation ? "Bien reçu, ton résultat et tes conseils arrivent dans ta boîte : confirme juste ton adresse dans l'e-mail qui t'attend." : "Bien reçu, ton résultat et tes conseils arrivent dans ta boîte.") : "";
+      const confirme = rep.confirmation ? ", et un autre e-mail t'attend pour confirmer ton adresse." : ".";
+      const joie = !recu ? "" : envoye ? `Bien reçu, ton résultat et tes conseils arrivent dans ta boîte${confirme}` : `Bien reçu, et ton wrap s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci${confirme}`;
       if (porte === "wrap") { enCours(b, recu ? "Ton année arrive…" : "Ton wrap s'affiche quand même…"); if (joie) direE(joie); setTimeout(() => afficherWrap(d, chemin, recu), joie ? 2200 : 0); return; }
       rendreMain(b, libelle); if (recu) garderAccord(stock); else libreSession = true;
       dlg.close(); exporter.focus(); await lancerExport();
-      if (joie) etat("Tes cartes sont dans tes téléchargements, et ton résultat avec tes conseils arrive dans ta boîte.");
+      if (joie) etat(envoye ? "Tes cartes sont dans tes téléchargements, et ton résultat avec tes conseils arrive dans ta boîte." : "Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page.");
     });
   }
   /* le panneau confidentialité, ouvert depuis l'écran de l'e-mail ou la FAQ ; il se referme sur l'élément d'où on vient */
@@ -1195,7 +1346,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
