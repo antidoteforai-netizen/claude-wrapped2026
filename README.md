@@ -75,7 +75,7 @@ La page est composée sur crème, encre et vert acide, avec des sections à fond
 ## Vie privée et indépendance
 
 - Le script lit `~/.claude/projects` et écrit un seul fichier, `site/data.json`. Le serveur n'écoute que sur `127.0.0.1`.
-- Le Wrapped collé reste dans le stockage local du navigateur et n'est envoyé nulle part, et la page n'a pas de mesure d'audience. La copie de ce dépôt n'envoie rien du tout. La version hébergée sur opaline.design demande un e-mail pour ouvrir le Wrapped, et y envoie ton résultat (tes chiffres clés, tes sujets de conseils et la planche de tes cartes), avec des cases facultatives pour le reste : c'est la balise `<meta name="lead-endpoint">` qui l'active, et elle est absente ici.
+- Le Wrapped collé reste dans le stockage local du navigateur et n'est envoyé nulle part, et la page n'a pas de mesure d'audience. La copie de ce dépôt n'envoie rien du tout. La version hébergée sur opaline.design demande un e-mail pour ouvrir le Wrapped, et y envoie ton résultat (tes chiffres clés, tes sujets de conseils et tes cartes, une image par carte avec un PDF qui les rassemble), avec des cases facultatives pour le reste : c'est la balise `<meta name="lead-endpoint">` qui l'active, et elle est absente ici.
 - Relis `data.json` avant de partager une carte : le premier prompt de l'année y figure en clair.
 - Projet personnel d'[Opaline Mustière](https://opaline.design), sans lien ni partenariat avec Anthropic, qui édite Claude. « Claude » est une marque d'Anthropic.
 

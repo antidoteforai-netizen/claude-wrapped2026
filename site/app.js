@@ -532,7 +532,7 @@ const conseilsDe = (d) => {
   return vus;
 };
 /* le champ resultat de l'e-mail « ton Wrapped », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
-   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, la planche des cartes s'ajoute à l'envoi. L'identifiant du personnage
+   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, les images des cartes s'ajoutent à l'envoi. L'identifiant du personnage
    (liste fermée PERSONNAGES) part aussi : le serveur l'ignore tant qu'il ne le lit pas (spécification M-spec-serveur.md du chantier M) */
 const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", connecte: "Connecté", orchestrateur: "Orchestrateur", planificateur: "Planificateur", automatise: "Automatisé", parallele: "Parallèle" };
 /* un titre de profil écrit par le prompt anglais (« Builder-Explorer ») se ramène aux mêmes familles ; le serveur ne reçoit que les noms français */
@@ -572,7 +572,8 @@ const resultatDe = (d) => {
   const moisActifs = Array.isArray(K.jours_actifs) && K.jours_actifs.length ? new Set(K.jours_actifs.map((j) => String(j).slice(0, 7))).size : null;
   const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["projets", A && A.total], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs], ["connexions", d.connexions && Array.isArray(d.connexions.mcp) ? d.connexions.mcp.length : null]];
   const chiffres = [];
-  for (const [cle, v] of candidats) { if (chiffres.length === 4) break; if (typeof v === "number" && isFinite(v) && v > 0 && v <= BORNES[cle]) chiffres.push({ cle, valeur: Math.round(v * 10) / 10 }); }
+  /* un chiffre nul ne part jamais, et une série d'un seul jour non plus, parce qu'elle ne dit rien */
+  for (const [cle, v] of candidats) { if (chiffres.length === 4) break; if (typeof v === "number" && isFinite(v) && v > 0 && (cle !== "serie_max" || v >= 2) && v <= BORNES[cle]) chiffres.push({ cle, valeur: Math.round(v * 10) / 10 }); }
   const profil = profilDe(d.profil || {});
   const personnage = idPersonnage(d.personnage);
   /* les cartes du 2026-12-04 : tokens brûlés, remplissage et compactions de la fenêtre de contexte, top des messages, point fort et point faible */
@@ -582,8 +583,12 @@ const resultatDe = (d) => {
   return { ...(profil ? { profil } : {}), ...(personnage ? { personnage } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet), ...cartes };
 };
 
-/* les cartes du Wrapped, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton Wrapped est prêt » pour la planche jointe à l'e-mail,
-   alors que la page montre encore l'exemple ; seules les cartes dont la donnée existe sont gardées */
+/* l'identifiant d'une carte, tiré de sa catégorie en français (« le début » donne le-debut, « le projet n° 1 » le-projet-n-1) : la page l'envoie avec chaque
+   image de l'e-mail, et le serveur en tire le nom du fichier joint dans la langue de l'e-mail, d'après sa propre liste */
+const idCarte = (cat) => String(cat).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/* les cartes du Wrapped, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton Wrapped est prêt » pour les cartes jointes à l'e-mail,
+   alors que la page montre encore l'exemple ; seules les cartes dont la donnée existe sont gardées, et une carte dont le chiffre est nul, vide ou sans
+   intérêt disparaît plutôt que d'afficher un 0 ou un conseil qui n'a plus de sens (règle d'Opaline du 2026-12-04) */
 function cartesDe(D) {
   const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
   const parExport = D.source === "export claude.ai", top = (P.top5 || [])[0] || {}, hp = R.heure_pic && R.heure_pic.heure != null ? R.heure_pic : null;
@@ -620,12 +625,25 @@ function cartesDe(D) {
   const defs = [
     () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">${"Claude<br>Wrapped<br>2026"}</p><p class="s">${$t("On regarde ton année ?")}</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">${EN ? `Your earliest request on record dates back to ${esc(PP.date.split(",")[0])}.` : `Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.`}</p><div class="term" aria-label="${esc($t("Premier prompt"))}"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
-    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">${$t("Tu as passé")}</p><p class="num">${HHtxt}</p><p class="t">${$t("heures avec Claude.")}</p>${est ? `<p class="s">${$t("{n} h mesurées, le reste estimé.", { n: fr(h.total, 1) })}</p>` : ""}${dit(blague("heures", HH, { v: HHtxt }))}</div>${shape("disc")}` }),
-    () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">${$t("Ton Claude de l'année :")}</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${EN ? `${MO.top[0].part}% of your exchanges${MO.top[1] && MO.top[1].nom ? `, ahead of ${esc(nomModele(MO.top[1].nom))}` : ""}.` : `${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.`}</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
+    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">${$t("Tu as passé")}</p><p class="num">${HHtxt}</p><p class="t">${$t("heures avec Claude.")}</p>${est && +h.total > 0 ? `<p class="s">${$t("{n} h mesurées, le reste estimé.", { n: fr(h.total, 1) })}</p>` : ""}${dit(blague("heures", HH, { v: HHtxt }))}</div>${shape("disc")}` }),
+    () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">${$t("Ton Claude de l'année :")}</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${+MO.top[0].part > 0 ? `<p class="s">${EN ? `${MO.top[0].part}% of your exchanges${MO.top[1] && MO.top[1].nom ? `, ahead of ${esc(nomModele(MO.top[1].nom))}` : ""}.` : `${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.`}</p>` : ""}${dit(blague("modele", +MO.top[0].part > 0 ? MO.top[0].part : null, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
     /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
     () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">${$t("Claude t'a écrit")}</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">${$t("mots.")}</p><p class="s">${((r) => { const n = fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0), toi = EC.mots_toi ? fr(EC.mots_toi) : ""; if (EN) return r >= 1 ? `Enough to fill ${n} novel${n === "1" ? "" : "s"} of 80,000 words${toi ? `, and you wrote ${toi} back.` : "."}` : toi ? `And you wrote ${toi} back.` : ""; return r >= 1 ? `De quoi remplir ${n} roman${r >= 2 ? "s" : ""} de 80 000 mots${toi ? `, et toi, tu lui en as écrit ${toi}.` : "."}` : toi ? `Et toi, tu lui en as écrit ${toi}.` : ""; })(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
-    /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments */
-    () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? (EN ? (RC.merci === 1 ? "You said thank you <b>once</b>." : `You said thank you <b>${fr(RC.merci)}</b> times.`) : `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.`) : $t("Pas un seul merci cette année.")}</p>`}<p class="s">${(() => { const l = EN ? [RC.questions ? `asked ${fr(RC.questions)} question${Number(RC.questions) === 1 ? "" : "s"}` : "", RC.stp ? `said “please” ${fois(RC.stp)}` : "", RC.interruptions ? `cut Claude off ${fois(RC.interruptions)}` : ""].filter(Boolean) : [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const et = EN ? " and " : " et "; const debut = l.length ? `${EN ? "You" : "Tu as"} ${l.length > 1 ? l.slice(0, -1).join(", ") + et + l[l.length - 1] : l[0]}` : ""; if (EN) return RC.raison ? (debut ? `${debut}, and it told you you were right ${fois(RC.raison)}.` : `Claude told you you were right ${fois(RC.raison)}.`) : debut ? debut + "." : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 && !EN ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
+    /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments ; un compte à zéro ne s'écrit pas (plus de
+       « Pas un seul merci »), et sans aucun geste compté la carte disparaît ; sans merci, la phrase des gestes passe en tête de la carte */
+    () => {
+      const n = (v) => (Number(v) > 0 ? Number(v) : 0), RCx = RC || {};
+      const merci = n(RCx.merci), questions = n(RCx.questions), stp = n(RCx.stp), coupes = n(RCx.interruptions), raison = n(RCx.raison);
+      besoin(merci || questions || stp || coupes || raison, "reçus");
+      const l = EN ? [questions ? `asked ${fr(questions)} question${questions === 1 ? "" : "s"}` : "", stp ? `said “please” ${fois(stp)}` : "", coupes ? `cut Claude off ${fois(coupes)}` : ""].filter(Boolean)
+        : [questions ? `posé ${fr(questions)} question${questions > 1 ? "s" : ""}` : "", stp ? `dit « s'il te plaît » ${fois(stp)}` : "", coupes ? `coupé Claude ${fois(coupes)}` : ""].filter(Boolean);
+      const et = EN ? " and " : " et ", debut = l.length ? `${EN ? "You" : "Tu as"} ${l.length > 1 ? l.slice(0, -1).join(", ") + et + l[l.length - 1] : l[0]}` : "";
+      const gestes = EN ? (raison ? (debut ? `${debut}, and it told you you were right ${fois(raison)}.` : `Claude told you you were right ${fois(raison)}.`) : debut ? debut + "." : "")
+        : raison ? (debut ? `${debut}, et il t'a donné raison ${fois(raison)}.` : `Claude t'a donné raison ${fois(raison)}.`) : debut ? debut + "." : "";
+      const ligneMerci = merci ? `<p class="t">${EN ? (merci === 1 ? "You said thank you <b>once</b>." : `You said thank you <b>${fr(merci)}</b> times.`) : `Tu as dit merci <b>${merci === 1 ? "une" : fr(merci)}</b> fois.`}</p>` : "";
+      const bulle = merci ? blague("merci", merci, { v: merci === 1 && !EN ? "une" : fr(merci) }) : questions ? blague("questions", questions) : "";
+      return { cat: "tes manières", cls: "dark", body: `<div class="body">${ligneMerci}${gestes ? `<p class="${merci ? "s" : "t"}">${gestes}</p>` : ""}${dit(bulle)}</div>${shape("disc")}` };
+    },
     /* tes messages favoris : les cinq messages courts les plus envoyés, le premier en grand avec son nombre d'envois, et un clin d'œil sur le cinquième */
     () => {
       const l = (MF && Array.isArray(MF.top) ? MF.top : []).filter((x) => x && txt(x.texte).trim() && +x.n > 0).slice(0, 5);
@@ -649,7 +667,9 @@ function cartesDe(D) {
       return { cat: "ton contexte", cls: "clay", body: `<div class="body">${tete}${jauge}${dit(fich ? blague("fichier", +CX.lectures || 0, { fichier: fich }) : blague("relus", rel || brules))}</div>` };
     },
     /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
-    () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t">${EN ? `<b>${K.n} day${Number(K.n) === 1 ? "" : "s"}</b> together.` : `<b>${K.n} jours</b> ensemble.`}</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">${$t("Ton record, c'est {n} jours d'affilée.", { n: K.serie_max })}</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
+    /* la carte ne vient qu'à partir de deux jours actifs, parce qu'« 1 jour ensemble » seul ferait une carte vide, et le record d'affilée
+       seulement à partir de deux jours, pour la même raison */
+    () => (besoin(K && Number(K.n) >= 2, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t">${EN ? `<b>${K.n} day${Number(K.n) === 1 ? "" : "s"}</b> together.` : `<b>${K.n} jours</b> ensemble.`}</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${Number(K.serie_max) >= 2 ? `<p class="s">${$t("Ton record, c'est {n} jours d'affilée.", { n: K.serie_max })}</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
     () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">${EN ? `You're ${/^[aeiou]/i.test(p.titre) ? "an" : "a"} ${esc(p.titre.toLowerCase())}.` : `Tu es ${esc(p.titre.toLowerCase())}.`}</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p>${echelle(p.niveau)}${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
     /* ce que tu fais le mieux : la famille active la plus forte, avec son chiffre */
     () => {
@@ -665,28 +685,35 @@ function cartesDe(D) {
       const geste = faible.conseil && txt(faible.conseil.geste).trim();
       return { cat: "ta marge de progrès", cls: "peach", body: `<div class="body"><p class="t">${$t("Ce que tu fais le moins bien")}</p><p class="num mot">${esc(faible.nom)}</p><p class="s">${pourquoi}</p>${geste ? `<p class="s premier-pas"><b>${$t("Le premier pas :")}</b> ${esc(geste)}</p>` : ""}</div>${shape("disc")}` };
     },
-    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || $t("Ton plus gros succès"))}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>${$t("jours actifs")}</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} ${milliards}</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || $t("Ton plus gros succès"))}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${+suP.jours > 0 || +suP.tokens_milliards > 0 ? `<div class="mini">${+suP.jours > 0 ? `<div><b>${suP.jours}</b><span>${+suP.jours > 1 ? $t("jours actifs") : $t("jour actif")}</span></div>` : ""}${+suP.tokens_milliards > 0 ? `<div><b>${fr(suP.tokens_milliards, 2)} ${milliards}</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
     /* les cinq projets en liste classée, chaque nom entier sur sa ligne au-dessus d'un trait proportionnel : un nom long passe à la ligne au lieu d'être coupé */
-    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${$t("{nom} arrive en tête.", { nom: esc(top.nom) })}</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>${milliards}</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
+    () => (besoin(top.nom && (+top.tokens_milliards > 0 || +top.heures > 0), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${$t("{nom} arrive en tête.", { nom: esc(top.nom) })}</p><p class="num" style="font-size:4.2rem">${+top.tokens_milliards > 0 ? `${fr(top.tokens_milliards, 2)}<small>${milliards}</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
     /* un seul jour par carte : le record de tokens d'un autre jour reste dans la note du rythme */
-    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${$t("Ton plus gros jour, c'était {quand}.", { quand: esc(leJour(R.jour_pic.date)) })}</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${heuresTxt(fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0))}</b><span>${parExport || statut(R) === "compté" ? $t("mesurées") : $t("ce jour-là")}</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>${$t("d'une traite")}</span></div>` : ""}</div>${dit(blague("gros_jour", R.jour_pic.heures))}</div>` }),
+    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${$t("Ton plus gros jour, c'était {quand}.", { quand: esc(leJour(R.jour_pic.date)) })}</p><div class="mini">${+R.jour_pic.heures > 0 ? `<div class="box dark"><b>${heuresTxt(fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0))}</b><span>${parExport || statut(R) === "compté" ? $t("mesurées") : $t("ce jour-là")}</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>${$t("d'une traite")}</span></div>` : ""}</div>${dit(blague("gros_jour", R.jour_pic.heures))}</div>` }),
     () => (besoin(R.jour_semaine && hp && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">${EN ? `${esc(/day$/i.test(R.jour_semaine) ? cap(R.jour_semaine) + "s" : cap(R.jour_semaine))} around ${esc(hp.heure)}: that's your sweet spot.` : `Le ${esc(R.jour_semaine)} vers ${esc(hp.heure)}, c'est ton créneau.`}</p>${bars(hph, "hours")}${dit(blague("pic", hp.heure))}</div>` }),
-    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("projets en pause.") : $t("projet en pause.")))}</p><p class="s">${esc(F.conseil || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("Archive-les ou donne-leur une date.") : $t("Archive-le ou donne-lui une date.")))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
-    () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">${$t("de tes tokens pour l'atelier, {n} % pour le produit.", { n: P.part_portfolio })}</p></div>${shape("disc")}` }),
+    /* sans projet en pause, pas de flop : « 0 projet en pause. Archive-le » n'aurait aucun sens */
+    () => (besoin(F && Number(F.n) > 0, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("projets en pause.") : $t("projet en pause.")))}</p><p class="s">${esc(F.conseil || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("Archive-les ou donne-leur une date.") : $t("Archive-le ou donne-lui une date.")))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
+    () => (besoin(+P.part_atelier > 0 && +P.part_portfolio > 0, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">${$t("de tes tokens pour l'atelier, {n} % pour le produit.", { n: P.part_portfolio })}</p></div>${shape("disc")}` }),
     /* ton personnage de l'année : le titre tiré de la catégorie de messages qui domine, sa raison, puis le bilan des messages, des images collées, de la politesse et des jurons */
     () => {
       besoin(PG && txt(PG.titre).trim(), "personnage");
       const msgs = p.prompts != null ? +p.prompts : h.messages != null ? +h.messages : null;
-      /* « 1 message » et « 0 merci » au singulier en français, « 1 message » seulement en anglais */
-      const pl = (n, un, plusieurs) => (EN ? n === 1 : n <= 1) ? un : plusieurs;
-      const nb = (n, un, plusieurs, aucun) => (n ? `<b>${fr(n)}</b> ${pl(n, un, plusieurs)}` : aucun);
+      /* « 1 message » au singulier dans les deux langues ; un compte à zéro ou absent ne s'écrit pas (plus de « aucune image collée » ni de « pas un seul juron ») */
+      const pl = (n, un, plusieurs) => (EN ? n === 1 : n < 2) ? un : plusieurs;
+      const nb = (n, un, plusieurs) => (Number(n) > 0 ? `<b>${fr(Number(n))}</b> ${pl(Number(n), un, plusieurs)}` : "");
+      const RCx = RC || {};
       const morceaux = EN
-        ? [msgs ? nb(msgs, "message", "messages") : "", capN != null ? nb(capN, "pasted image", "pasted images", "no pasted images") : "", RC && RC.stp != null ? nb(+RC.stp, "“please”", "“please”s", "no “please”") : "", RC && RC.merci != null ? nb(+RC.merci, "thank-you", "thank-yous", "no thank-yous") : "", RC && RC.jurons != null ? nb(+RC.jurons, "swear word", "swear words", "not a single swear word") : ""].filter(Boolean)
-        : [msgs ? nb(msgs, "message", "messages") : "", capN != null ? nb(capN, "image collée", "images collées", "aucune image collée") : "", RC && RC.stp != null ? nb(+RC.stp, "«\u00a0s'il te plaît\u00a0»", "«\u00a0s'il te plaît\u00a0»", "aucun «\u00a0s'il te plaît\u00a0»") : "", RC && RC.merci != null ? nb(+RC.merci, "merci", "mercis", "aucun merci") : "", RC && RC.jurons != null ? nb(+RC.jurons, "juron", "jurons", "pas un seul juron") : ""].filter(Boolean);
+        ? [nb(msgs, "message", "messages"), nb(capN, "pasted image", "pasted images"), nb(RCx.stp, "“please”", "“please”s"), nb(RCx.merci, "thank-you", "thank-yous"), nb(RCx.jurons, "swear word", "swear words")].filter(Boolean)
+        : [nb(msgs, "message", "messages"), nb(capN, "image collée", "images collées"), nb(RCx.stp, "«\u00a0s'il te plaît\u00a0»", "«\u00a0s'il te plaît\u00a0»"), nb(RCx.merci, "merci", "mercis"), nb(RCx.jurons, "juron", "jurons")].filter(Boolean);
       const liste = morceaux.length > 1 ? `${morceaux.slice(0, -1).join(", ")} ${EN ? "and" : "et"} ${morceaux[morceaux.length - 1]}` : "";
       return { cat: "ton personnage", cls: "jaune", body: `<div class="body"><p class="t">${$t("Cette année, tu étais")}</p><p class="num mot personnage">${esc(txt(PG.titre).trim())}</p>${PG.raison ? `<p class="s">${esc(phr(PG.raison))}</p>` : ""}${liste ? `<p class="s bilan">${EN ? `Your year added up to ${liste}.` : `Ton année tient en ${liste}.`}</p>` : ""}</div>${shape("disc")}` };
     },
-    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">${$t("Ton année avec Claude")}</p><div class="mini">${HH ? `<div><b>${heuresTxt(HHtxt)}</b><span>${$t("avec Claude")}</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} ${milliards}</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>${$t("jours actifs")}</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>${$t("publiés")}</span></div>` : ""}${top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>${$t("n° 1")}</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
+    /* le résumé : chaque case n'apparaît qu'avec un vrai chiffre (« 1 publié », « 2 publiés »), et sous deux cases la carte disparaît, parce qu'elle ne résumerait rien */
+    () => {
+      const cases = [HH ? `<div><b>${heuresTxt(HHtxt)}</b><span>${$t("avec Claude")}</span></div>` : "", +h.tokens_milliards > 0 ? `<div><b>${fr(h.tokens_milliards, 1)} ${milliards}</b><span>tokens</span></div>` : "", Number(K && K.n) > 0 ? `<div><b>${K.n}</b><span>${Number(K.n) > 1 ? $t("jours actifs") : $t("jour actif")}</span></div>` : "", +pub > 0 ? `<div><b>${pub}</b><span>${+pub > 1 ? $t("publiés") : $t("publié")}</span></div>` : "", top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>${$t("n° 1")}</span></div>` : "", p.niveau && p.titre ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(String(p.titre).toLowerCase())}</span></div>` : ""].filter(Boolean);
+      besoin(cases.length >= 2, "résumé");
+      return { cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">${$t("Ton année avec Claude")}</p><div class="mini">${cases.join("")}</div></div>` };
+    }
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
   return { cards, hd, ft };
@@ -1097,7 +1124,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   [["favoris", "tes messages"], ["contexte", "ton contexte"], ["personnage", "ton personnage"]].forEach(([id, cat]) => { if (!cards.some((k) => k.cat === cat) && !manques.includes(id)) manques.push(id); });
   const slider = $("#slider");
   /* un div plutôt qu'un article, parce qu'article n'accepte pas role="group" (axe, aria-allowed-role) ; le motif carrousel de l'APG reste le même */
-  slider.innerHTML = cards.map((k, i) => `<div class="card ${k.cls}" role="group" aria-roledescription="${$t("carte")}" aria-label="${$t("Carte {i} sur {n}", { i: i + 1, n: cards.length })}">${hd()}${k.body}${ft(k.cat)}</div>`).join("");
+  slider.innerHTML = cards.map((k, i) => `<div class="card ${k.cls}" data-carte="${idCarte(k.cat)}" role="group" aria-roledescription="${$t("carte")}" aria-label="${$t("Carte {i} sur {n}", { i: i + 1, n: cards.length })}">${hd()}${k.body}${ft(k.cat)}</div>`).join("");
   /* frappe du premier prompt dès que sa carte est vraiment à l'écran (elle l'est souvent dès l'arrivée, deuxième du rail), pour qu'elle ne montre jamais un terminal vide */
   const typeIn = slider.querySelector(".type-in");
   const typer = () => { if (!typeIn || typeIn.dataset.done) return; typeIn.dataset.done = "1"; const t = typeIn.dataset.text; if (reduce) { typeIn.textContent = t; return; } let i = 0; const tick = () => { typeIn.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, 28); }; tick(); };
@@ -1766,41 +1793,34 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     $("#email-titre").focus();
     compter("wrap-email-ecran", { mode });
   };
-  /* la planche des cartes pour l'e-mail « ton Wrapped » : chaque carte passe par l'export PNG (à l'échelle 1,5), la grille est dessinée dans un canvas,
-     puis encodée en JPEG de plus en plus compressé, et réduite s'il le faut, jusqu'à passer sous 2,5 Mo avec chaque côté entre 600 et 4 000 px, les bornes
-     de api/_email-wrap.js. Pour un nouveau Wrapped, la page montre encore l'exemple : ses cartes sont tirées du bloc par cartesDe. Rien après 25 s, ou un échec, rend null. */
-  const PLANCHE_MAX = 2.5e6, COTE_MIN = 600, COTE_MAX = 4000, ESPACE = 36;
-  const enJpeg = (c, q) => new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", q));
-  const fabriquerPlanche = async (cartesEl) => {
-    const n = cartesEl.length; if (!n) return null;
-    const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt((n * 16) / 9)))), lignes = Math.ceil(n / cols);
-    const lc = Math.min(540, Math.floor((COTE_MAX - (cols + 1) * ESPACE) / cols), Math.floor((((COTE_MAX - (lignes + 1) * ESPACE) / lignes) * 9) / 16)), hc = Math.round((lc * 16) / 9);
-    const c = document.createElement("canvas"); c.width = cols * lc + (cols + 1) * ESPACE; c.height = lignes * hc + (lignes + 1) * ESPACE;
-    const ctx = c.getContext("2d"); ctx.fillStyle = "#131720"; ctx.fillRect(0, 0, c.width, c.height);
-    for (let i = 0; i < n; i++) {
-      const img = await createImageBitmap(await carteEnPng(cartesEl[i], lc / W));
-      const x = ESPACE + (i % cols) * (lc + ESPACE), y = ESPACE + Math.floor(i / cols) * (hc + ESPACE);
-      ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, lc, hc, 20); else ctx.rect(x, y, lc, hc); ctx.clip(); ctx.drawImage(img, x, y, lc, hc); ctx.restore(); if (img.close) img.close();
+  /* les cartes de l'e-mail « ton Wrapped » (2026-12-04, à la place de la planche) : chaque carte, dans l'ordre du rail, passe par l'export en JPEG de
+     720 × 1280 (échelle 2, qualité 0,8), et la page n'envoie que ces images avec l'identifiant de chaque carte, parce que le serveur en tire les noms des
+     fichiers et le PDF, si bien que les images ne voyagent qu'une fois. L'ensemble doit tenir sous CARTES_BUDGET (2,4 Mo, soit 3,2 Mo en base64, sous les
+     4,5 Mo d'un corps de requête Vercel) : sinon on refait le tout plus compressé, puis à l'échelle 1,5 (540 × 960), et sinon rien ne part. Les cartes sont
+     toujours celles du bloc envoyé : pour le Wrapped affiché, celles du rail, et pour un bloc qui vient d'être collé, celles que cartesDe tire de ce bloc,
+     jamais celles que la page montre encore (l'exemple ou le Wrapped d'avant). Rien après 30 s, ou un échec, rend null, et l'e-mail part sans pièce jointe. */
+  const CARTES_BUDGET = 2.4e6, CARTES_NB_MAX = 20, PALIERS_CARTES = [[2, 0.8], [2, 0.68], [1.5, 0.72], [1.5, 0.6]];
+  const fabriquerCartes = async (cartesEl) => {
+    const n = cartesEl.length; if (!n || n > CARTES_NB_MAX) return null;
+    for (const [echelle, q] of PALIERS_CARTES) {
+      const blobs = []; let total = 0;
+      for (const el of cartesEl) { const b = await carteEnPng(el, echelle, "image/jpeg", q); total += b.size; if (total > CARTES_BUDGET) break; blobs.push(b); }
+      if (blobs.length === n) return Promise.all(blobs.map(async (b, i) => ({ id: cartesEl[i].dataset.carte || "", contenu: (await asData(b)).split(",")[1] || "" })));
     }
-    for (let k = 1; ; k *= 0.8) {
-      let s = c;
-      if (k < 1) { s = document.createElement("canvas"); s.width = Math.round(c.width * k); s.height = Math.round(c.height * k); s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); }
-      if (Math.min(s.width, s.height) < COTE_MIN || Math.max(s.width, s.height) > COTE_MAX) return null;
-      for (const q of [0.86, 0.76, 0.66, 0.56]) { const j = await enJpeg(s, q); if (j && j.size <= PLANCHE_MAX) return j; }
-    }
+    return null;
   };
-  let plancheWrap = null, planchePromesse = null;
-  const plancheDe = (d) => {
-    if (plancheWrap !== d) {
-      plancheWrap = d;
+  let cartesWrap = null, cartesPromesse = null;
+  const cartesJointesDe = (d) => {
+    if (cartesWrap !== d) {
+      cartesWrap = d;
       let cartesEl = items;
-      if (d !== stock) { blague.reprendre(); const boite = document.createElement("div"), k = cartesDe(d); boite.innerHTML = k.cards.map((x) => `<div class="card ${x.cls}">${k.hd()}${x.body}${k.ft(x.cat)}</div>`).join(""); cartesEl = [...boite.children]; }
-      planchePromesse = Promise.race([fabriquerPlanche(cartesEl), pause(25000).then(() => null)]).catch((e) => { console.warn("planche :", e && e.message); return null; });
+      if (d !== stock) { blague.reprendre(); const boite = document.createElement("div"), k = cartesDe(d); boite.innerHTML = k.cards.map((x) => `<div class="card ${x.cls}" data-carte="${idCarte(x.cat)}">${k.hd()}${x.body}${k.ft(x.cat)}</div>`).join(""); cartesEl = [...boite.children]; }
+      cartesPromesse = Promise.race([fabriquerCartes(cartesEl), pause(30000).then(() => null)]).catch((e) => { console.warn("cartes de l'e-mail :", e && e.message); return null; });
     }
-    return planchePromesse;
+    return cartesPromesse;
   };
   /* crochets de test, seulement dans la copie sans serveur (sans la meta lead-endpoint), où tout est déjà libre : ailleurs, rien ne contourne l'accord e-mail */
-  if (!leadUrl) { window.__carteEnPng = carteEnPng; window.__plancheDe = plancheDe; }
+  if (!leadUrl) { window.__carteEnPng = carteEnPng; window.__cartesJointesDe = cartesJointesDe; }
   /* les erreurs de l'e-mail, en mots simples : vide, des espaces, l'arobase ou la fin qui manquent, ou une coquille courante dans le domaine */
   const COQUILLES = { "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gmail.con": "gmail.com", "gmail.fr": "gmail.com",
     "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmail.co": "hotmail.com", "hotmial.fr": "hotmail.fr", "hotmal.fr": "hotmail.fr",
@@ -1858,10 +1878,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
          si bien que le serveur garde la même forme de corps */
       const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.ressources.checked };
       const libelle = b.textContent; attendre(b, $t("Je prépare tes cartes…"));
-      /* la planche part avec l'e-mail ; si elle échoue ou reste trop lourde, l'envoi part sans elle */
-      const resultat = resultatDe(d), jpeg = await plancheDe(d);
-      /* le nom de la pièce jointe suit le nom du projet, « Claude Wrapped 2026 », dans la langue de la page */
-      if (jpeg) { try { resultat.cartes = { nom: EN ? "my-claude-wrapped-2026-cards.jpg" : "mes-cartes-claude-wrapped-2026.jpg", contenu: await asData(jpeg) }; } catch {} }
+      /* les cartes partent avec l'e-mail, une image par carte ; si leur fabrication échoue ou dépasse le budget, l'envoi part sans elles */
+      const resultat = resultatDe(d), cartes = await cartesJointesDe(d);
+      if (cartes) resultat.cartes = { liste: cartes };
       attendre(b, $t("Un instant…"));
       let r = null, rep = {};
       try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.2", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
