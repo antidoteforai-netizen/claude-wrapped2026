@@ -24,7 +24,8 @@ const marquerExternes = (racine = document) => racine.querySelectorAll('a[href^=
   const nomA = a.getAttribute("aria-label"), dit = /nouvel onglet|new tab/i;
   if (nomA) { if (!dit.test(nomA)) a.setAttribute("aria-label", `${nomA} ${$t("(nouvel onglet)")}`); }
   else if (![...a.querySelectorAll(".sr-only")].some((x) => dit.test(x.textContent))) a.insertAdjacentHTML("beforeend", `<span class="sr-only"> ${esc($t("(nouvel onglet)"))}</span>`);
-  if (!a.querySelector(".ico-externe")) { const ref = a.querySelector(".sr-only, .foot-vignette"); if (ref) ref.insertAdjacentHTML("beforebegin", FLECHE_EXTERNE); else a.insertAdjacentHTML("beforeend", FLECHE_EXTERNE); }
+  /* les pastilles des réseaux du pied de page gardent leur seul logo : « (nouvel onglet) » reste dans leur nom pour les lecteurs d'écran */
+  if (!a.querySelector(".ico-externe") && !a.closest(".foot-contact")) { const ref = a.querySelector(".sr-only, .foot-vignette"); if (ref) ref.insertAdjacentHTML("beforebegin", FLECHE_EXTERNE); else a.insertAdjacentHTML("beforeend", FLECHE_EXTERNE); }
 });
 marquerExternes();
 /* le bouton qui copie l'adresse du pied de page : l'icône devient une coche avec un petit pop, un toast le dit (et le son, s'ils jouent), puis tout revient
@@ -39,7 +40,7 @@ document.querySelectorAll("[data-copier]").forEach((b) => {
       Ret.toast({ texte: $t("Adresse copiée !"), son: "copie" });
       retour = setTimeout(() => b.classList.remove("copie-ok"), 2000);
     } catch {
-      const cible = b.parentElement.querySelector("a span") || b.parentElement; const sel = getSelection(); sel.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(cible); sel.addRange(r);
+      const cible = b.querySelector(".foot-adresse") || b; const sel = getSelection(); sel.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(cible); sel.addRange(r);
       Ret.toast({ texte: $t("Ton navigateur a bloqué la copie, alors l'adresse est sélectionnée : copie-la avec ton clavier."), etat: "erreur" });
     }
   });

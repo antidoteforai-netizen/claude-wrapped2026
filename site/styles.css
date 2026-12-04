@@ -102,7 +102,9 @@ details.note[open] summary::before { content: "–"; }
 details.note > div { margin-top: var(--sp-12); line-height: 1.55; }
 .mi { display: inline-block; transform: translateY(115%); transition: transform .9s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i, 0) * 60ms); will-change: transform; }
 .in .mi, .reveal.in .mi { transform: none; }
-.m { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; padding-top: .2em; margin-top: -.2em; }
+/* l'approche serrée des titres (-.055em) fait déborder la dernière lettre de chaque mot hors de sa boîte : la marge de côté élargit le masque
+   sans déplacer les mots, sinon overflow: hidden rogne la fin des mots */
+.m { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; padding-top: .2em; margin-top: -.2em; padding-inline: .04em .1em; margin-inline: -.04em -.1em; }
 .note summary::after { content: ""; }
 /* l'interligne des titres est très serré : le texte qui suit garde de l'air */
 .h2 + .lede, .h2 + p, .h2 + .lede.reveal { margin-top: var(--sp-24); }
@@ -1162,7 +1164,6 @@ main > section#partage-entourage { padding-bottom: var(--sp-64); }
 .foot-contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
 .foot-reseau { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-8); min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; color: var(--creme); text-decoration: none; box-shadow: inset 0 0 0 1.5px rgb(247 245 242 / .55); font: 700 .9375rem/1 var(--police-texte); }
 .foot .foot-reseau { text-decoration: none; }
-.foot-reseau[aria-label^="M'"] { padding-inline: 16px; }
 .foot-reseau svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .foot-reseau:hover { background: var(--creme); color: var(--encre); }
 @media (max-width: 560px) { .foot-bas { flex-direction: column; align-items: start; } }
@@ -1746,12 +1747,11 @@ body.perso .resultat-tete { display: block; }
 .ico-externe { display: inline-block; flex: none; width: .85em; height: .85em; margin-left: .3em; vertical-align: -.08em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .btn .ico-externe { width: 18px; height: 18px; margin-left: 0; stroke-width: 2; }
 .foot-reseau .ico-externe { width: 12px; height: 12px; margin-left: -2px; opacity: .8; }
-/* l'adresse du pied de page et son bouton « copier » : la même pastille de 44 px que les réseaux, l'icône qui devient une coche avec un petit pop */
-.foot-mail { display: inline-flex; align-items: center; gap: var(--sp-4); }
-.foot-copier { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--creme); box-shadow: inset 0 0 0 1.5px rgb(247 245 242 / .55); cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+/* l'adresse du pied de page est un seul bouton qui la copie, dans la même pastille de 44 px que les réseaux : l'icône de copie devient une coche avec un petit pop */
+.foot-copier { padding-inline: 16px; border: 0; background: transparent; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
 .foot-copier:hover { background: var(--creme); color: var(--encre); }
 .foot-copier:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.foot-copier svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.foot-copier .i-copie, .foot-copier .i-coche { width: 18px; height: 18px; }
 .foot-copier .i-coche { display: none; stroke-width: 2.4; }
 .foot-copier.copie-ok { background: var(--jaune); color: var(--encre); box-shadow: none; }
 .foot-copier.copie-ok .i-copie { display: none; }
