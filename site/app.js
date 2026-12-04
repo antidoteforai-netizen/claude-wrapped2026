@@ -640,14 +640,20 @@ const conseilsDe = (d) => {
   }
   return vus;
 };
-/* le champ resultat de l'e-mail « ton Wrapped », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
-   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, les images des cartes s'ajoutent à l'envoi. L'identifiant du personnage
-   (liste fermée PERSONNAGES) part aussi : le serveur l'ignore tant qu'il ne le lit pas (spécification M-spec-serveur.md du chantier M) */
+/* le champ resultat de l'e-mail « ton Wrapped », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, six chiffres au plus pris dans
+   la liste fermée et dans leurs bornes, les clés des conseils et l'identifiant du personnage (liste fermée PERSONNAGES), puis, depuis le retour d'un testeur
+   du 2026-12-04 (« il manque ton analyse, même dans le mail »), l'analyse que Claude a écrite dans le bloc : le verdict du profil, le titre de l'année et sa
+   légende, la raison du personnage, le niveau, le point fort et le point faible avec son premier pas, et trois pistes pour l'an prochain au plus. Chaque texte
+   part sans adresse web et coupé à 500 caractères, pour que la requête reste légère, et le serveur le recoupe, l'échappe et refuse ce qui ressemble à un
+   lien, une adresse e-mail ou un numéro de téléphone (api/_email-wrap.js, texteLibre). Les images des cartes s'ajoutent à l'envoi. */
 const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", connecte: "Connecté", orchestrateur: "Orchestrateur", planificateur: "Planificateur", automatise: "Automatisé", parallele: "Parallèle" };
 /* un titre de profil écrit par le prompt anglais (« Builder-Explorer ») se ramène aux mêmes familles ; le serveur ne reçoit que les noms français */
 const ALIAS_FAMILLES = { builder: "batisseur", explorer: "explorateur", connector: "connecte", connected: "connecte", orchestrator: "orchestrateur", planner: "planificateur", automator: "automatise", automated: "automatise", multitasker: "parallele", parallel: "parallele" };
 const idFamille = (x) => { const s = sansAccent(x); return Object.hasOwn(FAMILLES_WRAP, s) ? s : Object.hasOwn(ALIAS_FAMILLES, s) ? ALIAS_FAMILLES[s] : null; };
-const BORNES = { heures: 9000, jours_actifs: 366, serie_max: 366, mois: 12, projets: 10000, aboutis: 10000, skills: 1000, connexions: 1000, questions: 1e6, mercis: 1e6 };
+const BORNES = { heures: 9000, jours_actifs: 366, tokens: 100000, mois_top: 12, serie_max: 366, mois: 12, projets: 10000, aboutis: 10000, skills: 1000, connexions: 1000, questions: 1e6, mercis: 1e6 };
+/* un texte du bloc qui n'en est pas un (« … », recopié du schéma du prompt, « à écrire », « non mesurable ») compte comme vide, pour qu'aucune carte, aucune
+   section ni l'e-mail ne montre de texte provisoire (règle d'Opaline du 2026-12-03) */
+const ecrit = (s) => { if (typeof s !== "string") return ""; const t = s.trim(); return /[\p{L}\p{N}]/u.test(t) && !/^(à écrire|non mesurable|to be written|not measurable|null|undefined)\b/i.test(t) ? t : ""; };
 /* garde-fous du bloc collé (recette du 2026-12-04) : un nombre du bloc peut arriver en texte, et la page en écrit certains dans son HTML, si bien qu'un
    texte piégé s'y exécutait ; les nombres lus ici sont donc convertis, et ce qui n'est pas un nombre fini est écarté. Le niveau et son échelle deviennent
    des entiers bornés, parce qu'une échelle de 1e9 figeait le navigateur en dessinant autant de barres */
@@ -658,7 +664,12 @@ const entierBorne = (v, min, max) => { const n = nombreOu(v); return n == null ?
 const borne = (o, k, max) => { if (o && typeof o === "object" && !Array.isArray(o) && o[k] != null) { const n = nombreOu(o[k]); o[k] = n != null && n >= 0 && n <= max ? n : null; } };
 const normaliser = (D) => {
   const p = D && D.profil;
-  if (p && typeof p === "object" && !Array.isArray(p)) { const sur = entierBorne(p.sur, 2, 10) || 5; p.sur = sur; p.niveau = entierBorne(p.niveau, 1, sur); }
+  if (p && typeof p === "object" && !Array.isArray(p)) {
+    const sur = entierBorne(p.sur, 2, 10) || 5; p.sur = sur; p.niveau = entierBorne(p.niveau, 1, sur);
+    /* un conseil de famille resté à « … » (le schéma du prompt en montre trois) ne s'affiche ni sur la carte « ta marge de progrès », ni dans le profil,
+       ni dans l'e-mail : ses champs provisoires passent à "", et un conseil vide disparaît */
+    if (Array.isArray(p.types)) p.types.forEach((t) => { if (!t || !t.conseil || typeof t.conseil !== "object") return; ["enjeu", "geste", "prompt"].forEach((k) => { t.conseil[k] = ecrit(t.conseil[k]); }); if (!t.conseil.enjeu && !t.conseil.geste && !t.conseil.prompt) delete t.conseil; });
+  }
   const h = D && D.heures;
   if (h && typeof h === "object") { borne(h, "total", 8784); borne(h, "jours_actifs", 366); if (h.estimation && typeof h.estimation === "object") ["retenue", "basse", "haute"].forEach((k) => borne(h.estimation, k, 8784)); }
   if (D && D.calendrier) { borne(D.calendrier, "n", 366); borne(D.calendrier, "serie_max", 366); }
@@ -694,20 +705,37 @@ const messageAffiche = (t) => { const m = txt(t).trim().toLowerCase(); return /^
 /* les tokens brûlés : le total mesuré du bloc contexte, sinon celui des heures (les deux viennent du même calcul dans le script) */
 const tokensBrules = (d) => { const c = d && d.contexte, h = d && d.heures, v = c && c.brules_milliards != null ? +c.brules_milliards : h && h.tokens_milliards != null ? +h.tokens_milliards : NaN; return isFinite(v) && v > 0 ? v : null; };
 const resultatDe = (d) => {
+  normaliser(d);
   const h = d.heures || {}, K = d.calendrier || {}, R = d.rythme || {}, RC = d.recus || {}, Cp = d.compteurs || {}, A = aboutisDe(d);
   const pub = A && A.categories[0].id === "publie" ? A.categories[0].n : null;
   const moisActifs = Array.isArray(K.jours_actifs) && K.jours_actifs.length ? new Set(K.jours_actifs.map((j) => String(j).slice(0, 7))).size : null;
-  const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["projets", A && A.total], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs], ["connexions", d.connexions && Array.isArray(d.connexions.mcp) ? d.connexions.mcp.length : null]];
+  const cx = d.contexte || {}, brules = tokensBrules(d), fo = forcesDe(d);
+  /* le mois n° 1 du classement, envoyé par son numéro (1 à 12) : le serveur l'écrit en toutes lettres dans la langue de l'e-mail */
+  const m0 = ((d.mois && Array.isArray(d.mois.classement) && d.mois.classement) || []).filter((m) => m && typeof m.mois === "string" && numeroMois(m.mois) > 0).sort((a, b) => (+a.rang || 99) - (+b.rang || 99))[0];
+  /* les six chiffres de l'e-mail, dans l'ordre des cartes (heures, jours actifs, tokens brûlés, mois n° 1, projets publiés, plus longue série), puis, pour
+     un bloc maigre, les autres chiffres connus du serveur */
+  const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["tokens", brules], ["mois_top", m0 ? numeroMois(m0.mois) : null], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["projets", A && A.total], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs], ["connexions", d.connexions && Array.isArray(d.connexions.mcp) ? d.connexions.mcp.length : null]];
   const chiffres = [];
   /* un chiffre nul ne part jamais, et une série d'un seul jour non plus, parce qu'elle ne dit rien */
-  for (const [cle, v] of candidats) { if (chiffres.length === 4) break; if (typeof v === "number" && isFinite(v) && v > 0 && (cle !== "serie_max" || v >= 2) && v <= BORNES[cle]) chiffres.push({ cle, valeur: Math.round(v * 10) / 10 }); }
+  for (const [cle, v] of candidats) { if (chiffres.length === 6) break; if (typeof v === "number" && isFinite(v) && v > 0 && (cle !== "serie_max" || v >= 2) && v <= BORNES[cle]) chiffres.push({ cle, valeur: cle === "tokens" ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10 }); }
   const profil = profilDe(d.profil || {});
   const personnage = idPersonnage(d.personnage);
+  /* l'analyse de l'année, telle que les cartes et les sections la montrent ; un texte provisoire ou vide ne part pas */
+  const libre = (s) => { const t = ecrit(s); return t ? sansAdresse(t).slice(0, 500) : ""; };
+  const P0 = d.profil || {}, TA = d.titre_annee || {}, C = d.conclusion || {};
+  const sur = entierBorne(P0.sur, 2, 10) || 5, nv = entierBorne(P0.niveau, 1, sur), verdict = libre(P0.verdict);
+  const annee = libre(TA.titre) ? { titre: libre(TA.titre), ...(libre(TA.legende) ? { legende: libre(TA.legende) } : {}) } : null;
+  const raison = personnage ? libre(d.personnage.raison) : "";
+  const famille = (t) => t && (idFamille(txt(t.id)) || idFamille(txt(t.nom)));
+  const geste = fo.faible && fo.faible.conseil ? libre(fo.faible.conseil.geste) : "";
+  const forces = { ...(famille(fo.fort) ? { fort: { famille: famille(fo.fort), n: Math.round(fo.fort.appels) } } : {}), ...(famille(fo.faible) ? { faible: { famille: famille(fo.faible), n: Math.max(0, Math.round(fo.faible.appels)), ...(geste ? { geste } : {}) } } : {}) };
+  const pistes = (Array.isArray(C.mettre_en_place) && C.mettre_en_place.length ? C.mettre_en_place : Array.isArray(C.recommandations) ? C.recommandations : []);
+  const suite = pistes.map((x) => x && typeof x === "object" && libre(x.titre) ? { titre: libre(x.titre), ...(libre(x.texte) ? { texte: libre(x.texte) } : {}) } : null).filter(Boolean).slice(0, 3);
+  const analyse = { ...(verdict ? { verdict } : {}), ...(annee ? { annee } : {}), ...(raison ? { personnage_raison: raison } : {}), ...(nv ? { niveau: { n: nv, sur } } : {}), ...(forces.fort || forces.faible ? { forces: { unite: fo.outils ? "appels" : "conversations", ...forces } } : {}), ...(suite.length ? { suite } : {}) };
   /* les cartes du 2026-12-04 : tokens brûlés, remplissage et compactions de la fenêtre de contexte, top des messages, point fort et point faible */
-  const cx = d.contexte || {}, brules = tokensBrules(d), fo = forcesDe(d);
   const top = ((d.messages_favoris && d.messages_favoris.top) || []).filter((x) => x && txt(x.texte).trim() && +x.n > 0).slice(0, 5).map((x) => ({ texte: messageAffiche(x.texte).slice(0, 40), n: Math.round(+x.n) }));
   const cartes = { ...(brules != null ? { tokens_brules_milliards: Math.round(brules * 100) / 100 } : {}), ...(typeof cx.remplissage_moyen === "number" ? { contexte_remplissage: Math.round(cx.remplissage_moyen) } : {}), ...(typeof cx.compactions === "number" ? { contexte_compactions: cx.compactions } : {}), ...(top.length >= 3 ? { top_messages: top } : {}), ...(fo.fort ? { point_fort: fo.fort.id || fo.fort.nom } : {}), ...(fo.faible ? { point_faible: fo.faible.id || fo.faible.nom } : {}) };
-  return { ...(profil ? { profil } : {}), ...(personnage ? { personnage } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet), ...cartes };
+  return { ...(profil ? { profil } : {}), ...(personnage ? { personnage } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet), ...cartes, ...analyse };
 };
 
 /* l'identifiant d'une carte, tiré de sa catégorie en français (« le début » donne le-debut, « le projet n° 1 » le-projet-n-1) : la page l'envoie avec chaque
@@ -2057,9 +2085,19 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const cartesJointesDe = (d) => {
     if (cartesWrap !== d) {
       cartesWrap = d;
-      let cartesEl = items;
-      if (d !== stock) { blague.reprendre(); const boite = document.createElement("div"), k = cartesDe(d); boite.innerHTML = k.cards.map((x) => `<div class="card ${x.cls}" data-carte="${idCarte(x.cat)}">${k.hd()}${x.body}${k.ft(x.cat)}</div>`).join(""); cartesEl = [...boite.children]; }
-      cartesPromesse = Promise.race([fabriquerCartes(cartesEl), pause(30000).then(() => null)]).catch((e) => { console.warn("cartes de l'e-mail :", e && e.message); return null; });
+      let cartesEl = items, hors = null;
+      /* les cartes d'un bloc qui vient d'être collé se fabriquent dans une boîte posée hors de l'écran, invisible et inerte, plutôt que détachée de la page :
+         elles y prennent la largeur et les tailles de texte que le navigateur donne aux cartes du rail, alors que détachées elles sortaient avec la typographie
+         d'un écran de 360 px, plus petite que celle des cartes vues sur ordinateur (recette du PDF joint, 2026-12-04) ; la boîte s'en va une fois les images faites */
+      if (d !== stock) {
+        blague.reprendre();
+        const k = cartesDe(d);
+        hors = document.createElement("div"); hors.setAttribute("aria-hidden", "true"); hors.inert = true;
+        hors.style.cssText = "position:fixed;left:-300vw;top:0;visibility:hidden;pointer-events:none";
+        hors.innerHTML = k.cards.map((x) => `<div class="card ${x.cls}" data-carte="${idCarte(x.cat)}">${k.hd()}${x.body}${k.ft(x.cat)}</div>`).join("");
+        document.body.appendChild(hors); cartesEl = [...hors.children];
+      }
+      cartesPromesse = Promise.race([fabriquerCartes(cartesEl), pause(30000).then(() => null)]).catch((e) => { console.warn("cartes de l'e-mail :", e && e.message); return null; }).finally(() => { if (hors) hors.remove(); });
     }
     return cartesPromesse;
   };
