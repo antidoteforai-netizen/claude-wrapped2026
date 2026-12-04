@@ -1162,7 +1162,9 @@
        a déjà eu certaines réponses (2026-12-04) */
     "Ton prénom, facultatif": "Your first name, optional",
     "Ton prénom ne peut contenir que des lettres, des espaces et des tirets.": "Your first name can only contain letters, spaces and hyphens.",
-    "Sept questions facultatives, une touche par réponse.": "Seven optional questions, one tap per answer.",
+    "Trois questions pour l'étude, toutes facultatives": "Three questions for the study, all optional",
+    "Choisir": "Choose",
+    "Depuis quand tu utilises Claude": "How long you've used Claude",
     "Ton métier": "Your field",
     "design ou produit": "design or product",
     "développement ou tech": "development or tech",

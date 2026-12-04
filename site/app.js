@@ -2137,9 +2137,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     champ.setAttribute("aria-invalid", "true");
     if (envoi) { Ret.son("erreur"); champ.focus(); }
   };
-  /* les sept questions de l'étude (demande d'Opaline du 2026-12-04) : elles se déplient sous sa case quand elle est cochée et ne partent qu'avec elle ; toutes
-     sont facultatives, si bien qu'une puce déjà choisie se décoche d'une seconde touche, et la boîte défile juste assez pour montrer qu'elles sont apparues */
-  const CLES_ETUDE = ["metier", "anciennete", "formule", "usage", "objectif", "frein", "preference"];
+  /* les trois questions de l'étude (demande d'Opaline du 2026-12-04, en listes déroulantes à la place de sept rangées de puces) : elles se déplient sous sa case
+     quand elle est cochée et ne partent qu'avec elle, « Choisir » valant pas de réponse, et la boîte défile juste assez pour montrer qu'elles sont apparues */
+  const CLES_ETUDE = ["metier", "formule", "anciennete"];
   const etudeQ = $("#etude-questions");
   const reponsesEtude = () => { const o = {}; CLES_ETUDE.forEach((k) => { const v = ecran.elements[k] && ecran.elements[k].value; if (v) o[k] = v; }); return Object.keys(o).length ? o : undefined; };
   if (ecran && etudeQ) {
@@ -2147,11 +2147,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     caseEtude.addEventListener("change", () => {
       etudeQ.hidden = !caseEtude.checked;
       if (!caseEtude.checked) return;
-      const intro = etudeQ.firstElementChild.getBoundingClientRect(), vue = corpsE.getBoundingClientRect();
-      if (intro.bottom > vue.bottom - 56) corpsE.scrollBy({ top: intro.top - vue.top - 24, behavior: reduce ? "auto" : "smooth" });
+      const fin = etudeQ.getBoundingClientRect(), vue = corpsE.getBoundingClientRect();
+      if (fin.bottom > vue.bottom - 56) corpsE.scrollBy({ top: fin.bottom - vue.bottom + 64, behavior: reduce ? "auto" : "smooth" });
     });
-    etudeQ.addEventListener("pointerdown", (e) => { if (e.target.matches("input[type=radio]")) e.target.dataset.avant = e.target.checked ? "1" : ""; });
-    etudeQ.addEventListener("click", (e) => { const i = e.target; if (!i.matches("input[type=radio]")) return; if (i.dataset.avant === "1") i.checked = false; delete i.dataset.avant; });
     ecran.elements.prenom.addEventListener("input", () => { if (ecran.elements.prenom.hasAttribute("aria-invalid") && prenomValide(lirePrenom())) direPrenom(null); });
   }
   dlg.addEventListener("close", () => { suiteEmail = null; if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? $t("Mettre à jour mon Wrapped") : $t("Afficher mon Wrapped")); attente = null; });

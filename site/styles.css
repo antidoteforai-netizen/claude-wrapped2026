@@ -1063,16 +1063,18 @@ body.perso #faq { display: none; }
 .wd-case-aide { margin: -6px 0 4px 36px; font-size: .875rem; line-height: 1.5; color: var(--gris); text-wrap: pretty; }
 .wd-age { margin: 4px 0 0; font-size: .875rem; line-height: 1.5; color: var(--gris); }
 .wd-age .lien { min-height: 44px; font-weight: 700; color: var(--encre); }
-/* les questions de l'étude, dépliées sous sa case cochée (2026-12-04) : les puces des cinq questions (.choix), alignées sur le texte de la case, 44 px au doigt */
-.wd-etude { display: grid; gap: 18px; margin: 4px 0 14px 36px; }
+/* les trois questions de l'étude, dépliées sous sa case cochée (2026-12-04) : trois listes déroulantes côte à côte sur ordinateur, alignées sur le texte de
+   la case, et sur téléphone trois rangées serrées, l'étiquette à gauche de sa liste ; 44 px au doigt et 16 px de texte, pour que Safari ne zoome pas */
+.wd-etude { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; margin: 2px 0 12px 36px; padding: 0; border: 0; min-width: 0; }
 .wd-etude[hidden] { display: none; }
-.wd-etude-intro { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--gris); text-wrap: pretty; }
-.wd-etude fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.wd-etude legend { padding: 0; margin-bottom: 8px; font-weight: 700; font-size: .9375rem; }
-.wd-etude .choix { gap: 6px; }
-.wd-etude .choix span { padding: 10px 14px; font-size: .875rem; line-height: 1.2; }
+.wd-etude-champ { display: grid; gap: 4px; min-width: 0; }
+.wd-etude-champ label { font-weight: 700; font-size: .8125rem; line-height: 1.25; text-wrap: pretty; }
+.wd-select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 32px 10px 12px; border: 1.5px solid rgb(21 29 43 / .35); border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23151D2B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; color: var(--encre); font: 400 1rem/1.2 var(--police-texte); text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.wd-select:has(option[value=""]:checked) { color: var(--gris); }
+.wd-select:focus-visible { outline: none; border-color: var(--encre); box-shadow: 0 0 0 3px rgb(99 117 255 / .45); }
 @media (max-width: 560px) {
-  .wd-etude { margin-left: 0; }
+  .wd-etude { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-left: 0; }
+  .wd-etude-champ { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 10px; }
 }
 /* le panneau confidentialité, court, par-dessus la boîte */
 .conf .conf-corps { display: grid; gap: 6px; align-content: start; padding-bottom: 28px; font-size: .9375rem; line-height: 1.55; }
