@@ -15,7 +15,7 @@
     "sur": 5,
     "second": "Planner",
     "verdict": "You write almost everything with Claude and reread each text before sending it.",
-    "limite": "Profile declared with Claude.",
+    "limite": "Profile self-reported with Claude.",
     "niveau_5": "For level 5 you need a fourth active family, and Connector is the closest.",
     "types": [
       {
@@ -28,7 +28,7 @@
       {
         "id": "explorateur",
         "nom": "Explorer",
-        "outils": "what other nonprofits do, the meaning of words in applications",
+        "outils": "what other nonprofits do, grant-application jargon",
         "appels": 25,
         "actif": true
       },
@@ -71,7 +71,7 @@
         "actif": false,
         "verrouille": true,
         "conseil": {
-          "enjeu": "You move one topic at a time, which suits you, except at deadline time, when the newsletter and an application overlap and you lose the thread between two conversations.",
+          "enjeu": "You work on one topic at a time, which suits you, except at crunch time, when the newsletter and an application overlap and you lose the thread between two conversations.",
           "geste": "Open one conversation per project and give it a title, so you can come back without explaining everything again.",
           "prompt": "I'm running two projects this month: the November newsletter and the regional grant application. Help me take stock of each one, with what's done, what's left and the next thing to do."
         }
@@ -84,8 +84,8 @@
         "actif": false,
         "conseil": {
           "enjeu": "Every month you start the same newsletter from a blank page, while a ready template would take the first step for you.",
-          "geste": "Write your newsletter template once and keep it at hand to restart it at the beginning of each month.",
-          "prompt": "Here is the template of my monthly newsletter. From today, when I give you my notes for the month, apply this template without me describing it again, and flag the sections I gave you nothing for."
+          "geste": "Write your newsletter template once and keep it handy to reuse at the start of each month.",
+          "prompt": "Here is the template of my monthly newsletter. From now on, when I give you my notes for the month, apply this template without me describing it again, and flag the sections I gave you nothing for."
         },
         "verrouille": true
       }
@@ -95,7 +95,7 @@
     "top5": [
       {
         "nom": "Monthly newsletter",
-        "role": "your bulletin",
+        "role": "your newsletter",
         "heures": 96,
         "jours": 36
       },
@@ -112,19 +112,19 @@
         "jours": 18
       },
       {
-        "nom": "Planning the weeks",
+        "nom": "Weekly planning",
         "role": "your calendar",
         "heures": 46,
         "jours": 24
       },
       {
-        "nom": "Nonprofit Facebook posts",
+        "nom": "The nonprofit's Facebook posts",
         "role": "your social media",
         "heures": 30,
         "jours": 12
       }
     ],
-    "limite": "Hours and days declared per project, spread by estimate to add up to the total."
+    "limite": "Hours and days reported per project, roughly split so they add up to the total."
   },
   "mois": {
     "classement": [
@@ -177,7 +177,7 @@
         "projets": "The nonprofit's podcast"
       }
     ],
-    "limite": "Statuses as declared."
+    "limite": "Statuses as you reported them."
   },
   "rythme": {
     "jour_semaine": "Tuesday",
@@ -217,7 +217,7 @@
     ],
     "bonne": 312,
     "bravo": "Spot on.",
-    "rate": "Missed, it's about 312 hours, estimated with Claude."
+    "rate": "Not quite, it's about 312 hours, estimated with Claude."
   },
   "succes": {
     "titre": "Your biggest win",
@@ -254,14 +254,14 @@
       },
       {
         "titre": "The 2027 communication plan",
-        "texte": "It moves forward without a skeleton, and a one-page plan approved by the board would frame the rest of the year.",
+        "texte": "It's moving forward with no structure, and a one-page plan approved by the board would frame the rest of the year.",
         "prompt": "Help me write the nonprofit's 2027 communication plan on one page: three goals, the audiences, the channels (newsletter, Facebook, website) and a calendar by quarter. Ask me the questions you need first."
       }
     ],
     "source": "your answers"
   },
   "exemple": true,
-  "_lisezmoi": "Example with made-up numbers (an imaginary communications officer): it serves as a demo until someone pastes their own wrap. Replace it with yours using the “Make my Wrapped” button or with scripts/analyse.py --lang en.",
+  "_lisezmoi": "Example with made-up numbers (an imaginary communications officer): it serves as a demo until someone pastes their own Wrapped. Replace it with yours using the “Make my Wrapped” button or with scripts/analyse.py --lang en.",
   "modeles": {
     "top": [
       {

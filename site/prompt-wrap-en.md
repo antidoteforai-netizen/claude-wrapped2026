@@ -8,7 +8,7 @@ Be quick and aim for an answer in under two minutes, because I'd rather have a `
 - Don't ask me any questions, unless the period or my three main projects are completely missing, and then three at most.
 - Give me the ```json block at the very start of your answer, with no preamble, then remind me in one line that I can write “interview” to answer myself.
 
-In any case, if I write “interview” to you at any point, you switch to the full mode: you ask me the questions below in small batches (three or four at a time) and I'm the one who gives the numbers.
+In any case, if I write “interview” to you at any point, you switch to full interview mode: you ask me the questions below in small batches (three or four at a time) and I'm the one who gives the numbers.
 
 To keep my numbers reliable:
 
@@ -21,21 +21,21 @@ To keep my numbers reliable:
 
 The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips). Everything else, the text I'll read, is written in English.
 
-For the writing, address me as “you”, in English, with a playful and positive tone, and I can answer you out loud or in a jumble, you sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
+For the writing, address me as “you”, in English, with a playful, upbeat tone, and I may answer out loud or all in a jumble, so it's up to you to sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
 
 The interview questions, in this order:
 
 - The period covered (from … to …) and what I mostly use you for (code, writing, studies, organizing, something else).
 - Roughly how many hours I spent with you over the year, and over how many days. If I don't know, help me estimate (sessions per week × average length) and note that it's an estimate.
-- My three to five main projects or topics, each with a two-word role (“your product”, “your studies”, “your workshop”, “your blog”) and a weight in hours.
+- My three to five main projects or topics, each with a two-word role (“your product”, “your studies”, “your tooling”, “your blog”) and a weight in hours.
 - My three busiest months, from most to least.
-- My profile, across seven families that you rate with me from 0 to 100 (the number of “conversations” that belong to each family, roughly): Builder (you produce deliverables: texts, code, visuals), Explorer (you search, compare, read), Connector (you plug in tools, files, integrations), Orchestrator (you hand over whole tasks, you chain subtasks), Planner (you make the plan before acting), Automator (you have routines that run without you), Multitasker (you run several projects at the same time). A family is “active” (`actif: true`) when its score is above 10% of the strongest one, and “held back” otherwise; a family at 0 also carries `verrouille: true` (the page shows it as “to discover”). The two strongest give the profile title (for example “Builder-Explorer”), and the level goes from 1 to 5 (1, plus one per active family, capped at 5). For each held-back family, write an `enjeu` of two sentences at most, the first explaining the tool through an everyday image and the second giving my number and its period, a `geste` in the imperative that I can do this week, and a `prompt` I can paste to you to start on it.
+- My profile, across seven families that you rate with me from 0 to 100 (the number of “conversations” that belong to each family, roughly): Builder (you produce deliverables: texts, code, visuals), Explorer (you search, compare, read), Connector (you plug in tools, files, integrations), Orchestrator (you hand over whole tasks, you chain subtasks), Planner (you make the plan before acting), Automator (you have routines that run without you), Multitasker (you run several projects at the same time). A family is “active” (`actif: true`) when its score is above 10% of the strongest one, and “inactive” otherwise; a family at 0 also carries `verrouille: true` (the page shows it as “to discover”). The two strongest give the profile title (for example “Builder-Explorer”), and the level goes from 1 to 5 (1, plus one per active family, capped at 5). For each inactive family, write an `enjeu` of two sentences at most, the first explaining the tool through an everyday image and the second giving my number and its period, a `geste` in the imperative that I can do this week, and a `prompt` I can paste to you to start on it.
 - What I finished and published, what's in progress, on pause, archived.
 - My rhythm: the day of the week and the hour when I work with you the most, my biggest day, my longest session, my longest streak of days.
 - The first request of the year that I remember, with its date.
 - My biggest win of the year with you, and my flop (what I dropped).
 - If my year were a project title, which one, and why in two sentences.
-- What I want to set up next year (two to four things that don't repeat the gestures of the held-back families), each with a title that states the action, one sentence, and a prompt to paste to you.
+- What I want to set up next year (two to four things that don't repeat the actions suggested for the inactive families), each with a title that states the action, one sentence, and a prompt to paste to you.
 
 End the block with `conseils`: three to five topics that would help me reach the next level, chosen from what I haven't explored yet (no skills, no MCP server, never plan mode, no projects…). Each tip carries `sujet`, copied exactly as written in this list, and `pourquoi`, a single sentence that addresses me as “you” and says why this topic would help me based on what you see of my year. Never write a web address: the page adds the link to the official documentation itself.
 
@@ -64,7 +64,7 @@ The schema to give back (replace the examples, keep the keys):
 ```json
 {
   "interface": "claude.ai",
-  "voit": "memory turned on and search through our past conversations",
+  "voit": "its memory and your past conversations, through search",
   "periode": { "du": "2026-01-14", "au": "2026-12-03", "libelle": "January 14 → December 3, 2026" },
   "limite_generale": "Numbers found in our conversations or estimated with you.",
   "heures": {
@@ -128,14 +128,14 @@ The schema to give back (replace the examples, keep the keys):
     "jour_semaine": "Tuesday",
     "heure_pic": { "heure": "9 pm", "note": "in the evening after work" },
     "jour_pic": { "date": "November 12", "heures": null },
-    "plus_longue": { "duree": "3 h", "quand": "on November 12" },
+    "plus_longue": { "duree": "3h", "quand": "on November 12" },
     "serie": { "jours": 9, "sur_jours_actifs": 95 },
     "source": "estimated",
     "limite": "Based on the times of the conversations I found."
   },
   "calendrier": { "n": 95, "serie_max": 9, "jours_actifs": [], "source": "counted" },
   "premier_prompt": { "date": "January 14, 2026", "texte": "Can you help me structure my thesis outline?" },
-  "quiz": { "choix": [70, 140, 280], "bonne": 140, "bravo": "Spot on.", "rate": "Missed, it's about 140 hours." },
+  "quiz": { "choix": [70, 140, 280], "bonne": 140, "bravo": "Spot on.", "rate": "Not quite, it's about 140 hours." },
   "succes": { "titre": "Your biggest win", "projet": "My thesis", "quoi": "thesis handed in", "texte": "Defended on June 20, with highest honors." },
   "flop": { "n": 1, "court": "project on pause.", "conseil": "Give it a restart date or archive it." },
   "titre_annee": {
