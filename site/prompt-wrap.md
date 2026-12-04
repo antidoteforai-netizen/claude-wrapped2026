@@ -1,10 +1,12 @@
 Tu vas produire mon « Wrap Claude 2026 » : le récapitulatif de mon année avec toi, sous la forme d'un bloc de données que je collerai dans une page web qui le met en cartes. La page tourne dans mon navigateur et n'envoie mon wrap à personne.
 
-D'abord, regarde où tu es, parce que la méthode en dépend :
+Va vite, en visant une réponse en moins de deux minutes, parce que je préfère un `null` à une longue recherche.
 
-- **Si tu es Claude Code**, au terminal ou dans un éditeur (VS Code, Cursor, JetBrains), tu as accès à mes fichiers, alors mesure au lieu d'estimer. Lance `git clone https://github.com/antidoteforai-netizen/claude-wrapped2026 /tmp/claude-wrapped2026 && python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/claude-wrapped2026/site/data.json`, lis le fichier produit, puis complète seulement ce que le script ne sait pas écrire (verdict, conseils des familles en retrait, titre de l'année, plus gros succès, flop, plan de l'an prochain, et le champ `desc` des outils qui n'en ont pas : ce qu'il fait, en huit mots au plus) à partir de ce que tu vois dans mes projets et de ma mémoire, et rends-moi le bloc complet. Les heures, projets, mois, rythme, skills, agents, serveurs MCP et commandes viennent du script, pas de ta main.
+- **Ne clone rien, ne lance aucun script et n'explore aucun fichier**, même si tu as un terminal ou un conteneur. Réponds tout de suite avec ce que tu sais déjà de moi, ta mémoire si elle est activée et, au plus, une recherche dans nos conversations passées si tu as cet outil. Ce que tu ne trouves pas vite vaut `null`.
 - **Si je te colle déjà un bloc JSON mesuré** (la page l'a produit à partir de mon export claude.ai), garde intactes ses sections, complète seulement celles qui manquent, et rends le bloc entier.
-- **Si tu es Claude sur claude.ai, dans l'application ou sur mon téléphone** (sans terminal), fais-moi une version clé en main à partir de ce que tu retrouves de nos échanges et de ta mémoire si tu y as accès. Pose-moi au plus trois questions, seulement si une information indispensable manque (la période, à quoi je t'utilise, mes trois projets principaux).
+- **Si tu es Claude Code en local sur mon ordinateur**, rappelle-moi en une ligne que l'onglet « Claude Code » de la page mesure mon année avec un script, puis réponds comme ailleurs.
+- Ne me pose aucune question, sauf si la période ou mes trois projets principaux te manquent complètement, et alors trois au plus.
+- Rends le bloc ```json dès le début de ta réponse, sans préambule, puis rappelle-moi en une ligne que je peux écrire « interview » pour répondre moi-même.
 
 Dans tous les cas, si je t'écris « interview » à n'importe quel moment, tu passes au mode complet : tu me poses les questions ci-dessous par petits groupes (trois ou quatre à la fois) et c'est moi qui donne les chiffres.
 
@@ -32,6 +34,28 @@ Les questions du mode interview, dans cet ordre :
 - Mon plus gros succès de l'année avec toi, et mon flop (ce que j'ai laissé tomber).
 - Si mon année était un titre de projet, lequel, et pourquoi en deux phrases.
 - Ce que je veux mettre en place l'an prochain (deux à quatre choses qui ne reprennent pas les gestes des familles en retrait), avec pour chacune un titre qui dit l'action, une phrase, et un prompt à te coller.
+
+Termine le bloc par `conseils` : trois à cinq sujets qui m'aideraient à passer au niveau supérieur, choisis d'après ce que je n'ai pas encore exploré (aucune skill, aucun serveur MCP, jamais le mode plan, aucun projet…). Chaque conseil porte `sujet`, recopié tel quel dans cette liste, et `pourquoi`, une seule phrase qui me tutoie et dit pourquoi ce sujet m'aiderait d'après ce que tu vois de mon année. N'écris jamais d'adresse web : la page ajoute elle-même le lien vers la documentation officielle.
+
+- `projets` : les projets de claude.ai, documents et consignes au même endroit
+- `memoire` : la mémoire de Claude d'une conversation à l'autre
+- `artefacts` : les artefacts, des livrables à retoucher et partager
+- `recherche-web` : la recherche web, des réponses récentes et sourcées
+- `recherche-approfondie` : le mode Recherche, un rapport cité sur une question large
+- `connecteurs` : les connecteurs vers Google Drive, Gmail, Slack…
+- `skills` : les skills de claude.ai, une consigne que Claude applique seul
+- `claude-chrome` : Claude dans Chrome, qui navigue et remplit des pages
+- `prompts` : des prompts plus précis
+- `claude-code` : démarrer avec Claude Code
+- `claude-md` : le fichier CLAUDE.md d'un projet
+- `skills-claude-code` : les skills dans Claude Code
+- `mcp` : brancher ses outils avec MCP
+- `sous-agents` : les sous-agents de Claude Code
+- `hooks` : les hooks de Claude Code
+- `mode-plan` : le mode plan de Claude Code
+- `worktrees` : les worktrees, deux chantiers en parallèle
+- `styles-de-sortie` : les styles de sortie de Claude Code
+- `bonnes-pratiques-claude-code` : les bonnes pratiques de Claude Code
 
 Le schéma à rendre (remplace les exemples, garde les clés) :
 
@@ -127,10 +151,14 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
     ],
     "limite": "D'après tes réponses."
   },
-  "manques": ["tes mercis et tes questions", "les jours exacts de ton calendrier"]
+  "manques": ["tes mercis et tes questions", "les jours exacts de ton calendrier"],
+  "conseils": [
+    { "sujet": "projets", "pourquoi": "Tu reviens sur ton mémoire dans des dizaines de conversations, alors un projet garderait tes sources et tes consignes au même endroit." },
+    { "sujet": "recherche-approfondie", "pourquoi": "Tu compares souvent des sources à la main, et le mode Recherche te rendrait un rapport cité en quelques minutes." }
+  ]
 }
 ```
 
 Quelques précisions sur le schéma : trois blocs facultatifs complètent les cartes si tu les connais : `modeles.top` (liste de `nom`, `part` en %), `recus` (`merci`, `stp`, `desole`, `raison`, `questions`, `interruptions`) et `ecriture` (`mots_claude`, `mots_toi`, `lignes`), à laisser à `null` plutôt qu'à estimer au hasard ; si tu connais mes outils, `skills.top`, `agents.top` et `connexions.mcp`, `connexions.outils`, `connexions.cli` sont des listes de `nom`, `n` (le nombre d'appels) et `desc`, qui dit pour chaque outil ce qu'il fait, en huit mots au plus (« lit et modifie tes maquettes Figma ») ; tout ce que je n'ai pas su te dire reste à `null` ou s'omet (les `jours` par projet ou par mois, la `fiche` du titre, `serie`, `jour_pic`), parce que la page s'adapte ; `calendrier.jours_actifs` est une liste de dates au format `AAAA-MM-JJ` que tu laisses vide si tu ne les retrouves pas (la carte n'affiche alors que le nombre de jours) ; `quiz.choix` contient trois nombres, la bonne réponse est le total d'heures, les deux autres sont sa moitié et son double arrondis ; `premier_prompt.date` est un texte libre (« mi-mars 2026 » convient) ; `flop.n` est le nombre de projets laissés en pause ; les `prompt` sont des textes que je te collerai plus tard, écris-les comme une vraie demande complète ; `niveau_5` est la phrase qui dit comment gagner le niveau suivant.
 
-Commence tout de suite : mesure si tu peux, sinon propose la version clé en main, et rappelle-moi en une ligne que je peux écrire « interview » pour répondre moi-même aux questions.
+Commence tout de suite par le bloc, puisque tu as déjà tout ce qu'il te faut.

@@ -12,7 +12,7 @@ Usage : python3 scripts/analyse.py [--annee 2026] [--projets ~/.claude/projects]
 # ni liste de trois, ni tiret cadratin, ni capitale, ni slogan ; aucun texte ne redit un autre texte de la page ;
 # une donnée que le script ne mesure pas s'omet (clé absente ou None) : elle ne s'écrit jamais 0, « non mesurable »
 # ni « à écrire par toi » dans un champ que la page affiche.
-import argparse, collections, datetime as dt, glob, json, os, re, subprocess, sys
+import argparse, collections, datetime as dt, glob, json, os, re, shutil, subprocess, sys
 from zoneinfo import ZoneInfo
 
 ap = argparse.ArgumentParser()
@@ -229,6 +229,36 @@ niveau_5 = (f"Pour passer au niveau {niveau + 1}, il te faut une famille active 
 titre_profil = "-".join(f["nom"] for f in tri[:2]) or "Curieux"
 second = tri[2]["nom"] if len(tri) > 2 else None
 
+# conseils pour passer au niveau supérieur : des sujets pris dans la liste fermée de prompt-wrap.md (les clés de api/conseils-liens.js du site),
+# proposés d'après ce que les transcripts ne montrent pas, chacun avec un « pourquoi » d'une phrase que Claude peut réécrire, sans aucune adresse web
+dossiers = {cwd for _, _, cwd in sessions if cwd and os.path.isdir(cwd)}
+def a_un_claude_md(d):
+    while d and d not in ("/", os.path.expanduser("~")):
+        if os.path.isfile(os.path.join(d, "CLAUDE.md")) or os.path.isfile(os.path.join(d, ".claude", "CLAUDE.md")):
+            return True
+        d = os.path.dirname(d)
+    return False
+sans_claude_md = [d for d in dossiers if not a_un_claude_md(d)]
+pistes = []
+if not skills:
+    pistes.append(("skills-claude-code", "Aucune skill n'apparaît dans tes sessions conservées, alors qu'une skill transformerait une procédure que tu répètes en commande que Claude suit seul."))
+if not mcp:
+    pistes.append(("mcp", f"Aucun serveur MCP ne sert dans tes {fr(prompts)} prompts conservés, si bien que Claude ne va jamais chercher l'information lui-même dans tes outils."))
+if not sum(tools[x] for x in ("EnterPlanMode", "ExitPlanMode")):
+    pistes.append(("mode-plan", "Tu n'as jamais ouvert le mode plan dans tes sessions conservées, alors qu'il te laisserait corriger la démarche de Claude avant qu'il touche à tes fichiers."))
+if not agents:
+    pistes.append(("sous-agents", "Aucun sous-agent ne travaille dans tes sessions conservées, alors qu'il explorerait pour toi sans encombrer ta conversation principale."))
+if sans_claude_md:
+    pistes.append(("claude-md", f"{len(sans_claude_md)} de tes dossiers de travail n'ont pas de fichier CLAUDE.md, si bien que Claude y redécouvre tes règles à chaque session."))
+if not sum(tools[x] for x in ("EnterWorktree", "ExitWorktree")) and len(dossiers) > 1:
+    pistes.append(("worktrees", f"Tu travailles dans {len(dossiers)} dossiers sans aucun worktree, alors que chaque session aurait sa propre copie et ne marcherait plus sur l'autre."))
+for sujet, pourquoi in (("bonnes-pratiques-claude-code", f"Tes {fr(prompts)} prompts de l'année passent par Claude Code, et quelques habitudes, comme lui donner un test à lancer, t'épargneraient des allers-retours."),
+                        ("hooks", "Les hooks ne laissent aucune trace dans tes transcripts, alors vérifie s'il te manque un geste automatique, comme formater après chaque modification.")):
+    if len(pistes) >= 3:
+        break
+    pistes.append((sujet, pourquoi))
+conseils = [{"sujet": s, "pourquoi": p} for s, p in pistes[:5]]
+
 commits = 0
 depots = set()
 for _, _, cwd in sessions:
@@ -329,7 +359,7 @@ def avec_desc(nom, n, d):
 C = "compté"
 virgule = lambda x: f"{x:.1f}".replace(".", ",")
 D = {
-    "_lisezmoi": "Généré par claude-wrapped2026/scripts/analyse.py à partir des transcripts locaux. Corrige librement les textes ; les chiffres viennent des fichiers.",
+    "_lisezmoi": "Généré par claude-wrapped2026/scripts/analyse.py à partir des transcripts locaux. Corrige librement les textes ; les chiffres viennent des fichiers. Le bloc conseils propose des sujets d'après ce que tes transcripts ne montrent pas : gardes-en trois à cinq, pris tels quels dans la liste de site/prompt-wrap.md, et réécris chaque pourquoi en une phrase qui tutoie, sans aucune adresse web.",
     "interface": "Claude Code",
     "voit": "les transcripts encore sur le disque" + (" et l'historique de tes prompts" if hist_jours else ""),
     "periode": {"du": jours[0], "au": jours[-1], "libelle": periode},
@@ -359,6 +389,21 @@ D["recus"].update({"source": C, "limite": "Mots cherchés dans tes prompts et da
 D["ecriture"] = {"mots_claude": mots_claude, "mots_toi": mots_toi, "lignes": lignes, "fichiers": len(touches), "source": C, "limite": "Compté dans le texte des réponses, de tes prompts et des fichiers écrits."}
 hp = heure_pic
 D["rythme"]["horaire"] = "plutôt la nuit" if hp < 5 or hp >= 23 else "plutôt tôt le matin" if hp < 9 else "plutôt le matin" if hp < 12 else "plutôt l'après-midi" if hp < 18 else "plutôt le soir"
-json.dump(D, open(A.sortie, "w"), ensure_ascii=False, indent=2)
+D["conseils"] = conseils
+bloc = json.dumps(D, ensure_ascii=False, indent=2)
+with open(A.sortie, "w", encoding="utf-8") as f:
+    f.write(bloc)
+# le bloc part aussi dans le presse-papiers, pour qu'il ne reste qu'à le coller dans la page : pbcopy (macOS), clip (Windows), wl-copy ou xclip (Linux)
+copie = False
+for cmd, octets in ((["pbcopy"], bloc.encode("utf-8")), (["clip"], ("\ufeff" + bloc).encode("utf-16-le")), (["wl-copy"], bloc.encode("utf-8")), (["xclip", "-selection", "clipboard"], bloc.encode("utf-8"))):
+    if shutil.which(cmd[0]):
+        try:
+            subprocess.run(cmd, input=octets, timeout=10, check=True, capture_output=True)
+            copie = True
+            break
+        except Exception:
+            pass
 print(f"OK : {A.sortie} · {len(fichiers)} transcripts · {total_h:.1f} h · {len(jours)} jours · projet n° 1 {n1[0]}")
+print(f"Ton bloc est copié : colle-le dans la page avec Cmd+V (ou Ctrl+V). Il est aussi dans {A.sortie}." if copie
+      else f"Ton bloc est dans {A.sortie} : importe ce fichier dans la page avec « Importer wrap.json ».")
 
