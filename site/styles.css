@@ -535,14 +535,11 @@ body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
 @media (max-width: 960px) {
   .arrow { display: none; }
 }
-@supports (animation-timeline: view()) {
-  .slider .card { animation: tombe linear both; animation-timeline: view(block); animation-range: entry 0% entry 90%; }
-  .slider .card.tilt { animation: none; }
-}
+/* retouche 6 : plus d'entrée « tombe » liée au défilement sur les cartes du rail ; dans un rail horizontal, sa ligne de temps se calculait mal et certaines
+   cartes restaient au départ pâles, décalées et penchées */
 @media (pointer: coarse) {
   .arrow { min-height: 44px; }
 }
-@keyframes tombe { from { transform: translateY(70px) rotate(3deg); opacity: .4; } to { transform: none; opacity: 1; } }
 
 .card header svg { width: 1.1rem; height: 1.1rem; }
 /* aucun mot long (une adresse, un nom de profil) n'élargit la carte ; un mot ne se coupe qu'en dernier recours */
@@ -623,11 +620,15 @@ body.curseur-on #slider, body.curseur-on #slider .card { cursor: none; }
 }
 
 .manques .h3 { margin-bottom: var(--sp-8); }
-.manques-liste { list-style: none; padding: 0; margin-top: var(--sp-24); display: grid; gap: var(--sp-12); }
-.manques-liste li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12) var(--sp-24); font-weight: var(--w-500); }
-.manques-liste li .copie { margin: 0; }
+/* retouche 11 : une liste alignée, un filet par ligne, le nom à gauche et le bouton à droite ; retouche 12 : plus de « .manques * » qui forçait l'encre
+   jusque dans le libellé des boutons, si bien qu'au survol (fond encre) le bouton devenait une pastille noire, le flash vu au défilement */
+.manques-liste { list-style: none; padding: 0; margin: var(--sp-24) 0 0; display: grid; max-width: 44rem; border-top: 1px solid rgb(21 29 43 / .14); }
+.manques-liste li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); padding: var(--sp-12) 0; border-bottom: 1px solid rgb(21 29 43 / .14); font: 500 1rem/1.35 var(--police-texte); }
+.manques-liste li .copie { margin: 0; flex: none; justify-content: flex-end; }
+.manques-liste li .copie .etat:empty { display: none; }
 .manques .complet { margin-top: var(--sp-24); }
-.manques * { color: var(--encre); }
+.manques .actions { margin-top: var(--sp-24); }
+.manques .copier-prompt, .manques .btn { min-height: 44px; padding: 12px 22px; border-radius: 999px; font: 700 .9375rem/1 var(--police-texte); }
 .manques .note { margin-top: 0; font-size: .875rem; line-height: 1.55; font-family: var(--police-texte); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .manques { color: var(--encre); }
 
@@ -1121,7 +1122,9 @@ main > section#cartes.defile { padding-block: 0; }
 /* n° 16 et 35 : le partage du lien du site, sur un seul jaune du titre à l'image */
 .partage-site { color: var(--encre); }
 .partage-site .h2 { color: var(--encre); text-align: center; }
-.apercu-lien { margin: var(--sp-48) auto 0; max-width: 820px; }
+/* retouche 13 : la section tient dans la hauteur de l'écran, si bien qu'une fois collée son titre reste sous le bandeau au lieu de passer derrière lui */
+.apercu-lien { margin: var(--sp-48) auto 0; width: min(100%, 820px, max(300px, calc((100svh - 500px) * 1.9))); }
+main > section#partage-entourage { padding-bottom: var(--sp-64); }
 .apercu-lien img { width: 100%; height: auto; border-radius: 20px; box-shadow: 0 30px 60px -36px rgb(21 29 43 / .55); }
 .partage-site-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-16) var(--sp-24); margin-top: var(--sp-32); }
 .partage-site-actions .btn { min-height: 56px; padding-inline: 32px; font-size: 1.0625rem; }
@@ -1516,4 +1519,52 @@ svg.logo-x { fill: currentColor; stroke: none; }
 /* sur téléphone, la lueur du titre se resserre sur lui : la ligne de la période, juste dessous, garde 4,5:1 sur le bleu */
 @media (max-width: 699px) {
   .hero { background: radial-gradient(ellipse min(74vw, 1080px) calc(var(--h1-h) * .62) at 50% var(--h1-y), var(--bleu-vif) 0%, rgb(99 117 255 / .78) 40%, rgb(99 117 255 / 0) 100%), linear-gradient(180deg, var(--bleu) 0%, #4457EE 60%, var(--bleu-fonce) 100%); }
+}
+
+/* ---------- retouches d'Opaline du 2026-12-04 sur la vue « wrap créé » ---------- */
+/* 1. le temps passé : une horloge à gauche du chiffre, l'aiguille des heures et l'anneau jaune font le tour ensemble, figés sous mouvement réduit */
+.heures-ligne { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); }
+.horloge { flex: none; width: clamp(64px, 11vw, 168px); height: auto; overflow: visible; }
+.h-cadran { fill: var(--encre); }
+.h-temps { fill: none; stroke: var(--jaune); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 70 100; }
+.h-graduations path { stroke: var(--papier); stroke-width: 4; stroke-linecap: round; opacity: .5; }
+.h-aiguille { stroke: var(--papier); stroke-width: 6; stroke-linecap: round; transform-origin: 60px 60px; }
+.h-heure { transform: rotate(252deg); }
+.h-minute { transform: rotate(60deg); }
+.h-axe { fill: var(--jaune); }
+@media (prefers-reduced-motion: no-preference) {
+  /* le tour commence aux deux tiers, pour que l'anneau se voie dès l'arrivée */
+  .h-minute { animation: horloge-tour 3s linear infinite; }
+  .h-heure { animation: horloge-tour 36s linear -24s infinite; }
+  .h-temps { animation: horloge-remplit 36s linear -24s infinite; }
+}
+@keyframes horloge-tour { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes horloge-remplit { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 100 0; } }
+#heures .relance { margin-top: var(--sp-32); max-width: 24ch; }
+/* 4. sous le niveau, la phrase qui situe la personne */
+.profil-rang { margin-top: var(--sp-24); width: fit-content; max-width: 36ch; padding: var(--sp-12) var(--sp-24); border-radius: var(--br-16); background: var(--encre); color: var(--jaune); font: 600 clamp(1.0625rem, 1.5vw, 1.25rem)/1.3 var(--police-grotesque); letter-spacing: -.01em; }
+/* 5. le titre des cartes passe devant tout ce que la scène porte, toujours en papier sur la nuit */
+#cartes .h2 { position: relative; z-index: 2; color: var(--papier); }
+/* 6. au bout du rail, la flèche inutile s'efface au lieu de recouvrir la première ou la dernière carte */
+.arrow.au-bout { opacity: 0; visibility: hidden; }
+/* 6. la carte résumé : le nom du projet n° 1 prend toute la largeur, en plus petit, sans couper un mot */
+.card .mini .mot { grid-column: 1 / -1; }
+.card .mini .mot b { font-size: 1.25rem; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: normal; }
+/* 8. la carte du profil : les cinq niveaux en entier, ceux qui sont atteints pleins, le sien en jaune */
+.card .echelle { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.card .echelle li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent); font: 600 .8125rem/1 var(--police-grotesque); white-space: nowrap; }
+.card .echelle li b { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: color-mix(in srgb, currentColor 16%, transparent); font-size: .75rem; }
+.card .echelle li.fait { box-shadow: none; background: color-mix(in srgb, currentColor 16%, transparent); }
+.card .echelle li.ici { box-shadow: none; background: var(--jaune); color: var(--encre); }
+.card .echelle li.ici b { background: var(--encre); color: var(--jaune); }
+/* 10. l'export sur une ligne propre : les formats et les deux boutons à la même hauteur (52 px), centrés ; sur téléphone, les formats en trois parts égales */
+.cartes .export { justify-content: center; }
+.cartes .export .actions { margin-top: 0; }
+.cartes .formats { padding: 4px; }
+.export-mail { flex-basis: 100%; margin: 0; text-align: center; font: 500 .9375rem/1.4 var(--police-texte); color: var(--creme); }
+@media (max-width: 560px) {
+  .cartes .formats { display: flex; width: 100%; }
+  .cartes .formats button { flex: 1 1 0; }
+  .cartes .export .actions { width: 100%; }
+  .cartes .export .actions .btn { flex: 1 1 100%; }
 }

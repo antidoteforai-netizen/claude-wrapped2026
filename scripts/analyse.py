@@ -216,12 +216,13 @@ for f in fam:
                    if f["appels"] else "Claude ne l'a jamais utilisée dans tes sessions conservées.")
         f["conseil"] = {"enjeu": f"{e} {chiffre}", "geste": g, "prompt": pr}
 # le verdict décrit les deux familles les plus fortes, le niveau suivant nomme la famille en retrait la plus proche de son seuil
-FAIT = {"batisseur": "fais écrire et lancer du code à Claude", "explorateur": "lui fais lire et chercher avant d'écrire",
-        "connecte": "le branches sur tes outils par des serveurs MCP", "orchestrateur": "lui confies des tâches entières",
-        "planificateur": "fais un plan avant d'agir", "automatise": "laisses des routines tourner sans toi",
-        "parallele": "mènes plusieurs chantiers à la fois"}
+# relu au skill humanizer (2026-12-04) : un geste concret par famille, sans paire de verbes plaquée, et les deux familles reliées par « et »
+FAIT = {"batisseur": "laisses Claude écrire et lancer ton code", "explorateur": "lui fais lire ton projet avant qu'il écrive",
+        "connecte": "le branches sur tes outils avec des serveurs MCP", "orchestrateur": "lui confies des tâches entières",
+        "planificateur": "prépares un plan avant d'agir", "automatise": "laisses des routines tourner sans toi",
+        "parallele": "mènes plusieurs chantiers en même temps"}
 tri = sorted(actifs, key=lambda f: -f["appels"])
-verdict = ("Tu " + ", et tu ".join(FAIT[f["id"]] for f in tri[:2]) + ".") if tri else ""
+verdict = ("Tu " + " et tu ".join(FAIT[f["id"]] for f in tri[:2]) + ".") if tri else ""
 retrait = sorted((f for f in fam if not f["actif"]), key=lambda f: -f["appels"])
 niveau_5 = (f"Pour passer au niveau {niveau + 1}, il te faut une famille active de plus, et la famille {retrait[0]['nom']} "
             f"est la plus proche, à {fr(retrait[0]['appels'])} appels sur les {fr(seuil)} qu'il lui faut."

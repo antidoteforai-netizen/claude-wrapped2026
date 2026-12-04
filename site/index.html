@@ -23,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -138,8 +138,13 @@
     <div class="wrap">
       <div class="heures-grid">
         <div class="heures-chiffre">
-          <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
+          <div class="heures-ligne">
+            <!-- le temps qui passe : une horloge dont les aiguilles tournent et dont le cadran se remplit de jaune, figée sous mouvement réduit -->
+            <svg class="horloge reveal" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="h-cadran" cx="60" cy="60" r="54"/><circle class="h-temps" cx="60" cy="60" r="40" pathLength="100" transform="rotate(-90 60 60)"/><g class="h-graduations"><path d="M60 12v9M60 99v9M12 60h9M99 60h9"/></g><path class="h-aiguille h-heure" d="M60 60V36"/><path class="h-aiguille h-minute" d="M60 60V20"/><circle class="h-axe" cx="60" cy="60" r="6"/></svg>
+            <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
+          </div>
           <p class="lede reveal">avec Claude cette année.</p>
+          <p class="relance reveal" id="heures-relance" hidden></p>
         </div>
         <figure class="annee reveal" id="annee-jours" hidden></figure>
       </div>
@@ -155,6 +160,7 @@
           <h2 class="h2 reveal" id="profil-titre"></h2>
           <p class="verdict reveal" id="profil-verdict"></p>
           <div class="level reveal" id="profil-niveau"></div>
+          <p class="profil-rang reveal" id="profil-rang" hidden></p>
         </div>
         <div class="embleme reveal" id="profil-embleme" aria-hidden="true"></div>
       </div>
@@ -277,13 +283,13 @@
         <div class="formats" role="radiogroup" aria-label="Format du téléchargement">
           <button type="button" role="radio" aria-checked="true" data-fmt="png-all" data-label="Télécharger les cartes en PNG" tabindex="0">PNG</button>
           <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Télécharger en PDF" tabindex="-1">PDF</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="png-one" data-label="Télécharger cette carte" tabindex="-1">Cette carte</button>
           <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé" tabindex="-1">Résumé</button>
         </div>
         <div class="actions">
           <button class="btn" id="exporter" type="button">Télécharger les cartes en PNG</button>
           <button class="btn outline" id="partager" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg>Partager</button>
         </div>
+        <p class="export-mail si-lead" id="export-mail">Tes cartes et les conseils de Claude arrivent aussi dans ta boîte.</p>
         <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       </div>
     </div>
@@ -354,7 +360,7 @@
       <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
       <p class="note">Ces sections restent masquées tant que leurs chiffres manquent, alors copie le prompt d'une section, colle-le dans Claude et recolle sa réponse avec le bouton juste en dessous.</p>
       <ul class="manques-liste" id="manques-liste"></ul>
-      <div class="actions"><button class="btn outline" type="button" data-completer>Recoller ma réponse</button></div>
+      <div class="actions"><button class="btn" type="button" data-completer>Recoller ma réponse</button></div>
     </div>
   </section>
 
@@ -664,6 +670,6 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
   <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Je revis mon année depuis le début, sans effacer mon wrap" title="Revivre mon année depuis le début, mon wrap reste là"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

@@ -51,6 +51,8 @@ const EMBLEMES = {
   /* deux pistes qui avancent côte à côte et se rejoignent */
   parallele: E(`<rect x="52" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="112" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="58" y="84" width="24" height="76" rx="12" fill="${clay}"/><rect x="118" y="112" width="24" height="48" rx="12" fill="${clay}"/><circle cx="70" cy="72" r="9" fill="${ink}"/><circle cx="130" cy="100" r="9" fill="${ink}"/><path d="M70 176c0-8 60-8 60 0" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`)
 };
+/* les cinq niveaux génériques du wrap, du premier essai à la maîtrise, chacun avec l'emblème d'une famille : #monter les montre, et la carte du profil y place la personne */
+const NIVEAUX = [["explorateur", "Curieux"], ["planificateur", "Apprenti"], ["batisseur", "Bricoleur"], ["orchestrateur", "Chef d'orchestre"], ["automatise", "Maestro"]];
 /* coche et croix des familles, en SVG : la famille active, ou pas encore */
 const COCHE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`;
 const CROIX = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>`;
@@ -289,10 +291,12 @@ const BLAGUES = {
     [["Un projet en pause : il est en vacances, et il ne m'a même pas envoyé de carte postale.", "quotidien"]],
     [["{v} projets en pause : ils jouent aux cartes en attendant ton retour.", "quotidien"]],
     [["{v} projets en pause : ils réclament un syndicat.", "quotidien"], ["{v} projets en pause : de quoi remplir une salle d'attente, magazines compris.", "quotidien"]]] },
-  niveau: { seuils: [3, 4], textes: [
-    [],
+  /* une phrase par marche : on débute, on repère quand j'invente, il reste une marche, ou il n'en reste plus (retouche d'Opaline du 2026-12-04) */
+  niveau: { seuils: [3, 4, 5], textes: [
+    [["Niveau {v} sur 5 : on débute ensemble, et ça tombe bien, j'adore expliquer deux fois.", "niveau"]],
     [["Niveau {v} sur 5 : assez pour repérer quand j'invente, pas encore pour m'en empêcher.", "assurance"]],
-    [["Niveau {v} sur 5 : tu sais traduire mes « Bien sûr ! » en « je vais essayer ».", "tic « Bien sûr »"], ["Niveau {v} sur 5 : tu me demandes plus court, et grâce à toi, j'y arrive presque.", "bavardage"]]] }
+    [["Niveau {v} sur 5 : il ne te reste qu'une marche, et je peux te l'expliquer en douze étapes.", "niveau"]],
+    [["Niveau {v} sur 5 : tu n'as plus besoin de moi, et je vais quand même te proposer trois améliorations.", "niveau"]]] }
 };
 /* règle de tirage de BLAGUES.md : le même tic lasse vite, alors un palier à deux variantes prend celle dont le ressort n'est pas encore sorti,
    et chaque ressort apparaît au plus deux fois par wrap ; le compteur se remet à zéro à chaque rendu des cartes (blagues.reprendre()) */
@@ -458,7 +462,7 @@ const resultatDe = (d) => {
 function cartesDe(D) {
   const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
   const parExport = D.source === "export claude.ai", top = (P.top5 || [])[0] || {}, hp = R.heure_pic && R.heure_pic.heure != null ? R.heure_pic : null;
-  const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
+  const K = D.calendrier, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
   /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
   const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
   const hd = () => `<header><span>Wrap Claude 2026</span>${MARK}</header>`;
@@ -476,13 +480,13 @@ function cartesDe(D) {
   const pub = A && A.categories[0] && A.categories[0].id === "publie" ? A.categories[0].n : null;
   /* le plus gros succès : le projet publié désigné dans data.json, avec ses chiffres pris dans le top 5 */
   const SU = D.succes || null, suP = SU && (P.top5 || []).find((x) => x.nom === SU.projet) || {};
-  const lettres = (p.types || []).filter((t) => t.actif).map((t) => `<div class="tile"><b>${t.nom[0]}</b><span>${esc(t.nom)}</span></div>`).join("");
+  /* les cinq niveaux sur la carte du profil, chacun en entier : ceux qui sont atteints pleins, le sien en jaune */
+  const echelle = (nv) => `<ol class="echelle" aria-label="Les cinq niveaux">${NIVEAUX.map(([, nom], i) => `<li class="${i + 1 < nv ? "fait" : i + 1 === nv ? "ici" : ""}"><b>${i + 1}</b>${esc(nom)}</li>`).join("")}</ol>`;
   const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
   const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
   const defs = [
     () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">Wrap<br>Claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
-    () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}${dit(blague("heures", HH, { v: `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}` }))}</div>${shape("disc")}` }),
     () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
     /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
@@ -491,7 +495,7 @@ function cartesDe(D) {
     () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p>`}<p class="s">${((g) => { const fois = (n) => (n === 1 ? "une fois" : `${fr(n)} fois`); const l = [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const debut = l.length ? `Tu as ${l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]}` : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
     /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
     () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">Ton record, c'est ${K.serie_max} jours d'affilée.</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
-    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div>${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p>${echelle(p.niveau)}${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
     () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
     /* les cinq projets en liste classée, chaque nom entier sur sa ligne au-dessus d'un trait proportionnel : un nom long passe à la ligne au lieu d'être coupé */
     () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} arrive en tête.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
@@ -500,7 +504,7 @@ function cartesDe(D) {
     () => (besoin(R.jour_semaine && hp && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} vers ${esc(hp.heure)}, c'est ton créneau.</p>${bars(hph, "hours")}${dit(blague("pic", hp.heure))}</div>` }),
     () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || (F.n > 1 ? "projets en pause." : "projet en pause."))}</p><p class="s">${esc(F.conseil || (F.n > 1 ? "Archive-les ou donne-leur une date." : "Archive-le ou donne-lui une date."))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
     () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
-    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">Ton année avec Claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
+    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">Ton année avec Claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
   return { cards, hd, ft };
@@ -550,6 +554,10 @@ function cartesDe(D) {
     if (HH == null) throw new Error("pas d'heures");
     c.dataset.count = HH; c.dataset.dec = est ? 0 : (HH % 1 ? 1 : 0);
     if (D.source === "export claude.ai") $("#heures .lede").textContent = "avec Claude, d'après les dates de tes messages.";
+    /* la phrase sous le chiffre, selon le volume : 800 h et plus (plus de deux heures par jour), 250 h et plus (environ cinq heures par semaine), 50 h et plus (une heure par semaine), moins de 50 h */
+    const rel = $("#heures-relance");
+    rel.textContent = HH >= 800 ? "Tu ne dors donc jamais ?" : HH >= 250 ? "C'est ce qu'on appelle rentabiliser son abonnement !" : HH >= 50 ? "Si tu veux rentabiliser ton abonnement, il faut accélérer le mouvement !" : "Où étais-tu passé ?";
+    rel.hidden = false;
     if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}, dont ${fr(h.total, 1)} mesurées sur les transcripts qui restent.`; }
     /* une valeur à 0 dollar n'est pas une mesure : la case ne s'affiche pas */
     /* l'année en jours, à droite du chiffre : les vrais jours actifs du calendrier, mois par mois, sinon la part des jours actifs sur 365 ;
@@ -587,7 +595,13 @@ function cartesDe(D) {
   /* le second profil n'apparaît que s'il n'est pas déjà dans le titre */
   const second = p.second && !p.titre.toLowerCase().includes(p.second.toLowerCase()) && p.second !== "aucun" ? p.second : "";
   if (p.niveau == null) $("#profil-niveau").hidden = true;
-  else $("#profil-niveau").innerHTML = `${p.niveau >= 1 ? MEDAILLE : ""}<span class="level-barres" aria-hidden="true">${Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("")}</span><span>niveau ${p.niveau} sur ${p.sur || 5}${second ? ` · second profil ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  else {
+    /* sous le niveau, une phrase qui situe la personne : les profils experts aux niveaux 4 et 5, une phrase qui donne envie de monter aux autres */
+    const sur = p.sur || 5, rang = $("#profil-rang");
+    rang.textContent = p.niveau >= sur - 1 ? "Tu fais partie des profils experts !" : p.niveau >= sur - 2 ? "Tu as un usage solide, et une famille de plus te ferait passer chez les profils experts !" : "Tu débutes, et chaque nouvelle famille essayée te fera monter d'un niveau !";
+    rang.hidden = false;
+  }
+  if (p.niveau != null) $("#profil-niveau").innerHTML = `${p.niveau >= 1 ? MEDAILLE : ""}<span class="level-barres" aria-hidden="true">${Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("")}</span><span>niveau ${p.niveau} sur ${p.sur || 5}${second ? ` · second profil ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
   /* l'image du profil : l'emblème de la famille du titre, et celui de la seconde en médaillon quand le titre en nomme deux */
   const idsTitre = sansAccent(p.titre).split(/\s*-\s*/).filter((x) => Object.hasOwn(EMBLEMES, x));
   const idsProfil = idsTitre.length ? idsTitre : p.types.filter((t) => t && t.actif && EMBLEMES[t.id]).sort((a, b) => (b.appels || 0) - (a.appels || 0)).map((t) => t.id);
@@ -617,7 +631,6 @@ function cartesDe(D) {
      Cinq marches : la puce blanche et bleue part de la deuxième et rebondit jusqu'à la quatrième sur le ressort de la page, puis la cinquième s'anime et son drapeau
      se lève ; sous mouvement réduit, l'état final est posé d'emblée. Dessous, cinq niveaux génériques, du premier essai à la maîtrise, chacun avec son emblème. */
   essaie("monter", () => {
-    const NIVEAUX = [["explorateur", "Curieux"], ["planificateur", "Apprenti"], ["batisseur", "Bricoleur"], ["orchestrateur", "Chef d'orchestre"], ["automatise", "Maestro"]];
     const DEPART = 1, ARRIVEE = 3, larg = 112, hM = (i) => 46 + i * 40, X = (i) => 20 + i * larg, Y = (i) => 250 - hM(i), cx = (i) => X(i) + larg / 2, posToi = (i) => `translate(${cx(i)}px, ${Y(i) - 24}px)`;
     const vis = $("#monter-visuel"), fait = reduce ? ARRIVEE : DEPART;
     vis.innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${NIVEAUX.map((_, i) => `<g class="marche ${i <= fait ? "faite" : i === 4 ? "suivante" : "loin"}" style="--i:${i}"><rect x="${X(i) + 4}" y="${Y(i)}" width="${larg - 8}" height="${hM(i)}" rx="14"/><text x="${cx(i)}" y="${Y(i) + 40}" text-anchor="middle">${i + 1}</text></g>`).join("")}<g class="toi" style="transform:${posToi(fait)}"><g class="toi-corps"><circle r="18"/><circle r="7" cy="-1"/></g></g><g class="drapeau" transform="translate(${cx(4)} ${Y(4) - 8})"><g class="drapeau-mat"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></g></svg>`;
@@ -715,7 +728,8 @@ function cartesDe(D) {
   const phraseA = A.total >= 12 ? `OMG, ${A.total} projets ouverts${nPause ? ` dont ${nPause} en pause` : ""} : faire le tri, ce serait pas mal !`
     : A.total <= 5 ? (nPub ? `${nPub} publié${nPub > 1 ? "s" : ""} sur ${A.total}, c'est une belle lancée : continue comme ça !` : `${A.total} projet${A.total > 1 ? "s" : ""} ouvert${A.total > 1 ? "s" : ""}, de quoi rester concentré : continue sur ta lancée !`)
     : `${A.total} projets ouverts, c'est encore tenable : garde le cap et ne t'éparpille pas !`;
-  $("#aboutis-relance").textContent = phraseA; $("#aboutis-relance").hidden = false;
+  /* la phrase passe à la ligne après les deux-points : le constat, puis le conseil */
+  $("#aboutis-relance").innerHTML = esc(phraseA).replace(/ : /, "&nbsp;:<br>"); $("#aboutis-relance").hidden = false;
   $("#note-aboutis").innerHTML = phrases(A.limite);
   });
 
@@ -795,13 +809,11 @@ function cartesDe(D) {
   });
 
   /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe (cartesDe, plus haut) */
-  const top = (P.top5 || [])[0] || {}, Q = D.quiz;
+  const top = (P.top5 || [])[0] || {};
   const { cards, hd, ft } = cartesDe(D);
   const slider = $("#slider");
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
-  /* quiz */
-  slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
-  /* frappe du premier prompt quand on arrive sur sa carte ; plus de lecture automatique, c'est le défilement qui fait avancer les cartes */
+  /* frappe du premier prompt dès que sa carte est vraiment à l'écran (elle l'est souvent dès l'arrivée, deuxième du rail), pour qu'elle ne montre jamais un terminal vide */
   const typeIn = slider.querySelector(".type-in");
   const typer = () => { if (!typeIn || typeIn.dataset.done) return; typeIn.dataset.done = "1"; const t = typeIn.dataset.text; if (reduce) { typeIn.textContent = t; return; } let i = 0; const tick = () => { typeIn.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, 28); }; tick(); };
   const dots = $("#dots"), items = [...slider.children], barrePlein = $("#barre-plein"), barreCompte = $("#barre-compte");
@@ -810,7 +822,9 @@ function cartesDe(D) {
   let idx = 0, timer = 0;
   /* la barre du slider : un trait continu qui suit la progression, des points cliquables et le numéro de la carte */
   const majBarre = (p) => { if (barrePlein) barrePlein.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`; };
-  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; if (idx === 1) typer(); };
+  /* les flèches s'effacent au bout du rail : au départ, la flèche de gauche ne recouvre plus la première carte */
+  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; $("#prev").classList.toggle("au-bout", idx === 0); $("#next").classList.toggle("au-bout", idx === items.length - 1); if (typeIn && typeIn.closest(".card") === items[idx]) typer(); };
+  if (typeIn) { const carteTerm = typeIn.closest(".card"), oT = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { oT.disconnect(); typer(); } }, { threshold: 0.6 }); oT.observe(carteTerm); }
   /* positions mesurées à l'écran, si bien que le zoom des cartes (défilement vertical) ne fausse rien */
   const leftOf = (i) => items[i].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
   const padL = () => parseFloat(getComputedStyle(slider).paddingLeft);
@@ -975,10 +989,6 @@ function cartesDe(D) {
   const etatCharge = (m) => enCours($("#copie-etat"), m);
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   const EXPORTS = {
-    "png-one": async () => {
-      etatCharge(`Préparation de la carte ${idx + 1}…`);
-      try { telecharger(await rendre(idx), nomCarte(idx)); etat(`Ta carte ${idx + 1} est dans tes téléchargements.`); return true; } catch (e) { return echec(e); }
-    },
     "png-all": async () => {
       try {
         for (let i = 0; i < items.length; i++) { etatCharge(`Carte ${i + 1} sur ${items.length}…`); telecharger(await rendre(i), nomCarte(i)); await pause(350); }
@@ -1405,7 +1415,7 @@ function cartesDe(D) {
     $("#email-titre").textContent = mode === "wrap" ? "Ton wrap est prêt !" : "Tes cartes sont prêtes !";
     /* une seule phrase au-dessus du champ : ce que l'e-mail apporte, les cartes et des conseils sur mesure */
     $("#email-bravo").textContent = h && mode === "wrap" ? `Tes ${fr(h)} heures avec Claude t'attendent, alors laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.`
-      : "Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.";
+      : "Laisse ton e-mail : tes cartes se téléchargent, et tu les reçois aussi par e-mail avec les conseils de Claude sur les habitudes à prendre.";
     rendreMain($("#email-envoyer"), "Recevoir mes cartes et mes conseils");
     formColler.hidden = true; ecran.hidden = false;
     if (!dlg.open) dlg.showModal();

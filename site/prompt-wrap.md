@@ -76,7 +76,7 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
     "niveau": 4,
     "sur": 5,
     "second": "Connecté",
-    "verdict": "Tu produis beaucoup, et tu vérifies avant de livrer.",
+    "verdict": "Tu écris tes chapitres avec Claude et tu vérifies chaque source avant de rendre.",
     "source": "estimé",
     "limite": "Familles estimées d'après les sujets de nos conversations.",
     "niveau_5": "Pour le niveau 5, il te faut une quatrième famille active, et la famille Orchestrateur est la plus proche.",
