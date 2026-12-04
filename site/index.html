@@ -163,13 +163,13 @@
     </div>
   </section>
 
-  <!-- l'élément central de la page : la marche qui reste à gravir, dessinée d'après le niveau du wrap -->
+  <!-- l'élément central de la page : une promesse, la même pour tout le monde (la puce grimpe du niveau 2 au niveau 4, puis le drapeau se lève sur le 5) -->
   <section class="monter" id="monter" aria-labelledby="monter-titre">
     <div class="wrap">
       <div class="monter-visuel reveal" id="monter-visuel" aria-hidden="true"></div>
-      <h2 class="h2 reveal" id="monter-titre">Pour monter d'un <em>niveau</em></h2>
-      <p class="monter-texte" id="niveau5"></p>
-      <ul class="monter-familles" id="monter-familles" hidden></ul>
+      <h2 class="h2 reveal" id="monter-titre">Obtiens des conseils pour monter d'un <em>niveau</em></h2>
+      <p class="monter-texte" id="niveau5">Claude repère tes habitudes de vibe coding et te guide pas à pas pour gagner en efficacité !</p>
+      <ol class="monter-familles" id="monter-familles" aria-label="Les cinq niveaux du wrap"></ol>
     </div>
   </section>
 
@@ -390,7 +390,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <h2 class="h2 reveal" id="partager-site-titre">Partage-le à ton <em>entourage</em>&nbsp;!</h2>
       <figure class="apercu-lien reveal">
         <img src="img/apercu-lien.webp" alt="L'aperçu du lien tel que tes amis le verront : le titre « ton année avec claude » sur fond bleu, avec une carte d'exemple." width="1200" height="630" loading="lazy">
-        <figcaption><b>Wrap Claude 2026 : ton année avec Claude</b><span>opaline.design</span></figcaption>
       </figure>
       <div class="partage-site-actions reveal">
         <div class="groupe-partage">
@@ -449,7 +448,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 
   <section class="faq vitrine-only" id="faq">
     <div class="wrap">
-      <h2 class="h2 reveal">Vos questions, mes <em>réponses</em></h2>
+      <h2 class="h2 reveal">Vos questions, des <em>réponses</em></h2>
       <div class="faq-liste reveal">
         <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton wrap nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon wrap » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton wrap part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton wrap partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>

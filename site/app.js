@@ -611,20 +611,44 @@ function cartesDe(D) {
     </li>`).join("");
   $("#note-profil").innerHTML = p.prompts ? `<b>${fr(p.prompts)} prompts pour ${fr(p.appels_outils)} appels d'outils</b>, soit environ ${p.ratio_outils_par_prompt} appels par prompt. ${phrases(p.limite)}` : phrases(p.limite);
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
-  /* « pour monter d'un niveau » : la marche suivante dessinée d'après le niveau, le texte qui arrive mot à mot, et les familles encore en retrait */
-  if (!p.niveau_5 || p.niveau == null || p.niveau >= (p.sur || 5)) { $("#monter").hidden = true; return; }
-  const sur = p.sur || 5, nv = Math.max(0, Math.min(sur, p.niveau)), larg = 560 / sur;
-  const marches = Array.from({ length: sur }, (_, i) => { const hM = 46 + i * 40, x = 20 + i * larg, y = 250 - hM, cls = i < nv ? "faite" : i === nv ? "suivante" : "loin"; return `<g class="marche ${cls}" style="--i:${i}"><rect x="${(x + 4).toFixed(1)}" y="${y}" width="${(larg - 8).toFixed(1)}" height="${hM}" rx="14"/><text x="${(x + larg / 2).toFixed(1)}" y="${y + 40}" text-anchor="middle">${i + 1}</text></g>`; }).join("");
-  const xT = 20 + (nv - 1) * larg + larg / 2, yT = 250 - (46 + (nv - 1) * 40), xS = 20 + nv * larg + larg / 2, yS = 250 - (46 + nv * 40);
-  $("#monter-visuel").innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${marches}${nv >= 1 ? `<g class="toi" style="--x:${xT.toFixed(1)}px;--y:${(yT - 24).toFixed(1)}px"><circle r="18"/><circle r="7" cy="-1"/></g>` : ""}<g class="drapeau" transform="translate(${xS.toFixed(1)} ${(yS - 8).toFixed(1)})"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></svg>`;
-  /* le texte arrive mot à mot : chaque mot dans un masque, décalé de 35 ms */
-  $("#niveau5").innerHTML = txt(p.niveau_5).trim().split(/\s+/).map((w, i) => `<span class="mmot" style="--i:${i}">${esc(w)}</span>`).join(" ");
-  $("#niveau5").classList.add("reveal");
-  const retrait = p.types.filter((t) => t && !t.actif && EMBLEMES[t.id]);
-  if (retrait.length) { $("#monter-familles").innerHTML = retrait.map((t, i) => `<li class="reveal" style="--i:${i}"><span class="mini-emb" aria-hidden="true">${EMBLEMES[t.id]}</span>${esc(t.nom)}</li>`).join(""); $("#monter-familles").hidden = false; $("#monter-familles").setAttribute("aria-label", "Les familles encore en retrait"); }
   });
 
-  if ($("#profil").hidden) $("#monter").hidden = true;
+  /* « obtiens des conseils pour monter d'un niveau » : une promesse, la même pour tout le monde, puisque la section montre ce que le wrap apporte et pas un résultat.
+     Cinq marches : la puce blanche et bleue part de la deuxième et rebondit jusqu'à la quatrième sur le ressort de la page, puis la cinquième s'anime et son drapeau
+     se lève ; sous mouvement réduit, l'état final est posé d'emblée. Dessous, cinq niveaux génériques, du premier essai à la maîtrise, chacun avec son emblème. */
+  essaie("monter", () => {
+    const NIVEAUX = [["explorateur", "Curieux"], ["planificateur", "Apprenti"], ["batisseur", "Bricoleur"], ["orchestrateur", "Chef d'orchestre"], ["automatise", "Maestro"]];
+    const DEPART = 1, ARRIVEE = 3, larg = 112, hM = (i) => 46 + i * 40, X = (i) => 20 + i * larg, Y = (i) => 250 - hM(i), cx = (i) => X(i) + larg / 2, posToi = (i) => `translate(${cx(i)}px, ${Y(i) - 24}px)`;
+    const vis = $("#monter-visuel"), fait = reduce ? ARRIVEE : DEPART;
+    vis.innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${NIVEAUX.map((_, i) => `<g class="marche ${i <= fait ? "faite" : i === 4 ? "suivante" : "loin"}" style="--i:${i}"><rect x="${X(i) + 4}" y="${Y(i)}" width="${larg - 8}" height="${hM(i)}" rx="14"/><text x="${cx(i)}" y="${Y(i) + 40}" text-anchor="middle">${i + 1}</text></g>`).join("")}<g class="toi" style="transform:${posToi(fait)}"><g class="toi-corps"><circle r="18"/><circle r="7" cy="-1"/></g></g><g class="drapeau" transform="translate(${cx(4)} ${Y(4) - 8})"><g class="drapeau-mat"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></g></svg>`;
+    /* le texte arrive mot à mot : chaque mot dans un masque, décalé de 40 ms */
+    $("#niveau5").innerHTML = $("#niveau5").textContent.trim().split(/\s+/).map((w, i) => `<span class="mmot" style="--i:${i}">${esc(w)}</span>`).join(" ");
+    $("#niveau5").classList.add("reveal");
+    $("#monter-familles").innerHTML = NIVEAUX.map(([id, nom], i) => `<li class="reveal" style="--i:${i}"><span class="mini-emb" aria-hidden="true">${EMBLEMES[id]}</span>${esc(nom)}</li>`).join("");
+    if (reduce) { vis.classList.add("fini"); return; }
+    const toi = vis.querySelector(".toi"), corps = vis.querySelector(".toi-corps"), mat = vis.querySelector(".drapeau-mat"), marches = [...vis.querySelectorAll(".marche")];
+    const ressortCss = getComputedStyle(document.documentElement).getPropertyValue("--ressort").trim(), ressort = ressortCss && CSS.supports("transition-timing-function", ressortCss) ? ressortCss : "cubic-bezier(.34, 1.56, .64, 1)";
+    /* chaque animation pose son état final en style, puis se retire, pour que rien ne s'empile */
+    const attends = (ms) => new Promise((r) => setTimeout(r, ms));
+    const joue = (el, images, options, fin) => { const a = el.animate(images, options); return a.finished.then(() => { el.style.transform = fin; a.cancel(); }); };
+    mat.style.transform = "scale(1, 0)";
+    const jouer = async () => {
+      await attends(1500);
+      for (let i = DEPART; i < ARRIVEE; i++) {
+        const xa = cx(i), ya = Y(i) - 24, xb = cx(i + 1), yb = Y(i + 1) - 24;
+        await joue(toi, [{ transform: `translate(${xa}px, ${ya}px)`, easing: "cubic-bezier(.2, .7, .4, 1)" }, { transform: `translate(${(xa + xb) / 2}px, ${Math.min(ya, yb) - 52}px)`, easing: "cubic-bezier(.6, 0, .8, .4)" }, { transform: `translate(${xb}px, ${yb}px)` }], { duration: 620 }, posToi(i + 1));
+        marches[i + 1].classList.replace("loin", "faite");
+        joue(corps, [{ transform: "scale(1.3, .62)" }, { transform: "scale(1, 1)" }], { duration: 750, easing: ressort }, "");
+        await attends(260);
+      }
+      await attends(200);
+      joue(marches[4].querySelector("rect"), [{ transform: "scale(1, .86)" }, { transform: "scale(1, 1)" }], { duration: 800, easing: ressort }, "");
+      await joue(mat, [{ transform: "scale(1, 0)" }, { transform: "scale(1, 1)" }], { duration: 900, easing: ressort }, "");
+      vis.classList.add("fini");
+    };
+    const o = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect(); jouer().catch(() => { toi.style.transform = posToi(ARRIVEE); mat.style.transform = ""; marches.forEach((m, i) => { if (i <= ARRIVEE) m.classList.replace("loin", "faite"); }); vis.classList.add("fini"); }); }, { threshold: 0.5 });
+    o.observe(vis);
+  });
 
   /* projets */
   essaie("projets", () => {
