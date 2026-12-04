@@ -201,7 +201,7 @@
     "Copier le prompt du plan B": "Copy the plan B prompt",
     "Le dépôt sur GitHub<span class=\"sr-only\"> (nouvel onglet)</span>": "The repository on GitHub<span class=\"sr-only\"> (new tab)</span>",
     "Tout reste dans ton navigateur.": "Everything stays in your browser.",
-    "Ton bloc reste dans ton navigateur, et ton résultat ne part que vers ton e-mail.": "Your block stays in your browser, and your results only go to your inbox.",
+    "Ton bloc reste dans ton navigateur : seul ton résultat en sort, pour arriver dans ta boîte mail.": "Your block stays in your browser: only your result leaves it, to land in your inbox.",
     "<span class=\"sans-lead\">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class=\"si-lead\">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.": "<span class=\"sans-lead\">Your block is kept in your browser's local storage and sent nowhere.</span><span class=\"si-lead\">Your block is kept in your browser's local storage, and only your key numbers, your tip topics, your top messages and images of your cards leave it, to reach you by email.</span> This independent project has no connection with Anthropic, the maker of Claude.",
     "Ton Wrapped est prêt !": "Your Wrapped is ready!",
     "Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.": "Leave your email: you'll get your cards and tailored tips to take your Claude skills to the next level.",
@@ -1148,6 +1148,8 @@
   /* « Ce que Claude va extraire » (onglet du prompt), la case de l'étude et sa phrase d'aide (2026-12-04) */
   Object.assign(EN, {
     "Ce que Claude va extraire": "What Claude will extract",
+    /* l'indice des boîtes qui défilent, posé par app.js tant qu'on n'a pas défilé */
+    "Fais défiler": "Scroll down",
     "Ton temps": "Your time",
     "Tes heures avec Claude et tes jours actifs.": "Your hours with Claude and your active days.",
     "Tes mois": "Your months",

@@ -750,7 +750,8 @@ body.perso #faq { display: none; }
 .creer::backdrop { background: rgba(21, 29, 43, .55); }
 .confirme p { font-size: .875rem; line-height: 1.55; font-family: var(--police-texte); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .wd[open] { display: flex; }
-.wd { border: 0; padding: 0; width: min(34rem, calc(100vw - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); border-radius: 28px; background: var(--creme); color: var(--encre); overflow: hidden; box-shadow: 0 40px 80px -32px rgb(21 29 43 / .45); position: fixed; inset: 0; margin: auto; }
+/* la boîte prend jusqu'à 92 % de la hauteur de l'écran (retour d'Opaline du 2026-12-04 : l'étape 3 restait coupée sous le pied), et son pied reste toujours visible */
+.wd { border: 0; padding: 0; width: min(40rem, calc(100vw - 2rem)); max-height: min(60rem, 92vh); max-height: min(60rem, 92dvh); border-radius: 28px; background: var(--creme); color: var(--encre); overflow: hidden; box-shadow: 0 40px 80px -32px rgb(21 29 43 / .45); position: fixed; inset: 0; margin: auto; }
 .wd::backdrop { background: rgb(21 29 43 / .55); backdrop-filter: blur(6px); }
 .wd-form { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
 .wd-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 12px 28px; }
@@ -786,7 +787,7 @@ body.perso #faq { display: none; }
 .wd-depot.survol { background: rgb(255 224 104 / .45); border-color: var(--encre); }
 .wd-ico-xl svg { width: 36px; height: 36px; }
 .wd-pied { flex: none; display: grid; gap: 12px; padding: 16px 28px 24px; border-top: 1px solid rgb(21 29 43 / .1); background: var(--creme); }
-.wd-confid { font-size: .875rem; color: var(--gris); }
+.wd-confid { font-size: .875rem; color: var(--gris); text-wrap: pretty; }
 .wd-confid .wd-ico svg { width: 16px; height: 16px; }
 .wd-cta { width: 100%; justify-content: center; min-height: 56px; font-size: 1.0625rem; }
 .wd-titre { margin: 0; font-weight: 700; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.03em; font-family: "Overused Grotesk", sans-serif; }
@@ -812,11 +813,29 @@ body.perso #faq { display: none; }
   }
 }
 @media (max-width: 560px) {
-  .wd { width: 100vw; max-width: 100vw; max-height: 92dvh; border-radius: 24px 24px 0 0; margin: auto 0 0; }
+  .wd { width: 100vw; max-width: 100vw; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 24px 24px 0 0; margin: auto 0 0; }
 }
 @media (hover: hover) {
   .wd-fermer:hover { background: rgb(21 29 43 / .13); }
 }
+/* le fondu de défilement (retour d'Opaline du 2026-12-04) : tant qu'il reste du contenu au-dessous ou au-dessus, un fondu couleur papier le dit au bord de la zone
+   qui défile, et « Fais défiler » s'y ajoute jusqu'au premier défilement ; app.js pose deux ancres de hauteur nulle autour de .wd-corps, qui ne prennent aucun clic,
+   et --barre laisse la barre de défilement à découvert quand le système en affiche une */
+.wd-fondu { position: relative; z-index: 1; flex: none; height: 0; pointer-events: none; }
+.wd-fondu::before { content: ""; position: absolute; left: 0; right: var(--barre, 0px); opacity: 0; transition: opacity var(--d-200) ease-out; }
+.wd-fondu-haut::before { top: 0; height: 24px; background: linear-gradient(var(--creme), transparent); }
+.wd-fondu-bas::before { bottom: 0; height: 52px; background: linear-gradient(transparent, var(--creme) 60%); }
+.wd-fondu.voit::before { opacity: 1; }
+.wd-defiler { position: absolute; left: 50%; bottom: 5px; translate: -50% 0; display: inline-flex; align-items: center; gap: 4px; font: 700 .8125rem/1 var(--police-texte); color: var(--gris); white-space: nowrap; opacity: 0; transition: opacity var(--d-200) ease-out; }
+.wd-defiler svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wd-fondu.indice .wd-defiler { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .wd-fondu.indice .wd-defiler svg { animation: wd-pousse 1.2s var(--courbe) 600ms 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-fondu::before, .wd-defiler { transition: none; }
+}
+@keyframes wd-pousse { 50% { translate: 0 3px; } }
 @keyframes wd-entre { from { opacity: 0; scale: .98; translate: 0 12px; } }
 @keyframes wd-monte { from { translate: 0 100%; } }
 @keyframes wd-fond { from { opacity: 0; } }

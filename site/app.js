@@ -2137,6 +2137,26 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     $("#conf-fermer").addEventListener("click", () => conf.close());
     conf.addEventListener("click", (e) => { if (e.target === conf) conf.close(); });
   }
+  /* les boîtes qui défilent (retour d'Opaline du 2026-12-04) : deux ancres de hauteur nulle encadrent chaque .wd-corps, et leur fondu couleur papier dit qu'il reste
+     du contenu au-dessus ou au-dessous, alors que « Fais défiler » s'ajoute en bas jusqu'au premier défilement ; le défilement et la taille du contenu (onglet, détail
+     déplié, message) les remettent à jour, ce qui marche aussi dans Safari sur iPhone, et les ancres ne prennent aucun clic */
+  document.querySelectorAll(".wd .wd-corps").forEach((corps) => {
+    const ancre = (cote) => { const a = document.createElement("div"); a.className = `wd-fondu wd-fondu-${cote}`; a.setAttribute("aria-hidden", "true"); return a; };
+    const haut = ancre("haut"), bas = ancre("bas");
+    bas.innerHTML = `<span class="wd-defiler"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 9.5l6 6 6-6"/></svg>${esc($t("Fais défiler"))}</span>`;
+    corps.before(haut); corps.after(bas);
+    let defile = false;
+    const suivre = () => {
+      const reste = corps.scrollHeight - corps.clientHeight - corps.scrollTop, barre = `${corps.offsetWidth - corps.clientWidth}px`;
+      haut.style.setProperty("--barre", barre); bas.style.setProperty("--barre", barre);
+      haut.classList.toggle("voit", corps.scrollTop > 2);
+      bas.classList.toggle("voit", reste > 2);
+      bas.classList.toggle("indice", !defile && reste > 48);
+    };
+    corps.addEventListener("scroll", () => { if (corps.scrollTop > 8) defile = true; suivre(); }, { passive: true });
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(suivre); ro.observe(corps); [...corps.children].forEach((c) => ro.observe(c)); }
+    suivre();
+  });
   /* sources et limites repliées : la page montre le chiffre, le détail reste à portée */
   document.querySelectorAll("p.note[id^=note-]").forEach((n) => { const d = document.createElement("details"); d.className = "note reveal"; d.innerHTML = `<summary>${$t("Source et limite")}</summary><div>${n.innerHTML}</div>`; n.replaceWith(d); });
   /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
