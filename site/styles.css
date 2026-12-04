@@ -72,7 +72,7 @@ main > section[id] { border-radius: 0; margin-inline: 0; border-top: 0; padding-
 main > section#connexions, main > section#creer-mon-wrap { background: var(--degrade-bleu); }
 main > section#manifeste, main > section#heures, main > section#conclusion, main > section#apropos { background: var(--degrade-papier); }
 main > section#comment, main > section#profil, main > section#outils, main > section#manques, main > section#faq { background: var(--degrade-ciel); }
-main > section#aboutis, main > section#rythme, main > section#partager-site, main > section#projets { background: var(--degrade-jaune); }
+main > section#aboutis, main > section#rythme, main > section#partage-entourage, main > section#projets { background: var(--degrade-jaune); }
 main > section#mois, main > section#titre, main > section#cartes { background: var(--degrade-nuit); }
 /* la trame de points du « comment » reste posée sur son dégradé */
 main > section#comment { background: radial-gradient(rgb(21 29 43 / .16) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--degrade-ciel); }
@@ -81,7 +81,7 @@ main > section#comment { background: radial-gradient(rgb(21 29 43 / .16) 1px, tr
 .hero, #connexions, #creer-mon-wrap { --gris: #fff; color: #fff; }
 #mois, #titre, #cartes, .foot { --gris: #B8BFCC; color: var(--papier); }
 /* sur le jaune, la pastille et le bouton plein passent en encre, pour ne pas se fondre dans le fond */
-#aboutis, #rythme, #partager-site, #projets { --pastille-fond: var(--encre); --pastille-texte: var(--jaune); --plein-fond: var(--encre); --plein-texte: var(--jaune); --trait: var(--encre); --gris: var(--gris-fonce); }
+#aboutis, #rythme, #partage-entourage, #projets { --pastille-fond: var(--encre); --pastille-texte: var(--jaune); --plein-fond: var(--encre); --plein-texte: var(--jaune); --trait: var(--encre); --gris: var(--gris-fonce); }
 /* sur le ciel et le jaune, le gris secondaire fonce pour tenir 4,5:1 jusqu'au bas du dégradé */
 #comment, #profil, #outils, #manques, #faq { --gris: var(--gris-fonce); }
 /* le grain : un bruit SVG en soft-light sous le contenu de chaque section et du bandeau ; les orbes ::after restent posées par-dessus */
@@ -1185,3 +1185,31 @@ main > section#cartes.defile { padding-block: 0; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   .foot-vignette { transition: none; translate: -50% 0; scale: 1; rotate: 0deg; }
 }
+.foot a.foot-brand { text-decoration: none; }
+@media (max-width: 560px) { .foot-contact li:first-child { flex-basis: 100%; } }
+/* étapes de « comment » : le numéro en grand dans un disque jaune à l'encre, comme les pastilles des titres, et l'aperçu de chaque geste */
+.geste-carte > .geste-num { top: 16px; left: 16px; width: 48px; height: 48px; background: var(--jaune); color: var(--encre); font: 800 1.625rem/1 var(--police-grotesque); letter-spacing: -.04em; box-shadow: 0 0 0 3px var(--encre), 0 10px 20px -10px rgb(0 0 0 / .6); }
+.geste-carte:nth-child(3) > .geste-num { color: var(--encre); }
+/* le fond mesh : une vignette douce par-dessus le champ, sous l'aperçu ; sans WebGL, le même mélange en dégradés CSS */
+.geste-trame::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 48px 6px rgb(16 19 27 / .38); }
+.sans-gl .geste-trame canvas { display: none; }
+.sans-gl .geste-carte:nth-child(1) .geste-trame { background: radial-gradient(80% 90% at 30% 40%, var(--jaune), transparent 70%), radial-gradient(70% 80% at 90% 70%, #C9D2FF, transparent 70%), var(--bleu-fonce); }
+.sans-gl .geste-carte:nth-child(2) .geste-trame { background: radial-gradient(80% 90% at 40% 50%, #C9D2FF, transparent 70%), radial-gradient(70% 80% at 95% 40%, var(--bleu-moyen), transparent 70%), var(--bleu-fonce); }
+.sans-gl .geste-carte:nth-child(3) .geste-trame { background: radial-gradient(80% 90% at 50% 45%, var(--bleu-moyen), transparent 70%), radial-gradient(70% 80% at 100% 60%, var(--jaune-bas), transparent 70%), var(--bleu-fonce); }
+.sans-gl .geste-carte:nth-child(4) .geste-trame { background: radial-gradient(80% 90% at 55% 55%, var(--jaune-bas), transparent 70%), radial-gradient(70% 80% at 0% 40%, var(--bleu-moyen), transparent 70%), var(--bleu-fonce); }
+.geste-prompt { rotate: 2deg; }
+.gc-texte { white-space: normal; display: block; max-height: 4.4em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.geste-conv { gap: .6em; rotate: -1.5deg; }
+.gc-bulle { padding: .65em .8em; border-radius: 12px; font: 400 .9em/1.4 var(--police-texte); }
+.gc-moi { justify-self: end; max-width: 86%; background: var(--encre); color: var(--creme); border-bottom-right-radius: 4px; }
+.gc-claude { display: grid; gap: .35em; background: #fff; border: 1.5px solid rgb(21 29 43 / .18); border-bottom-left-radius: 4px; }
+.gc-claude b { font: 700 .95em/1 var(--police-texte); }
+.gc-code { display: block; padding: .5em .6em; border-radius: 8px; background: var(--ciel); color: var(--encre); font: 400 .85em/1.45 var(--police-texte); white-space: nowrap; overflow: hidden; }
+.geste-colle { left: 19%; right: 5%; }
+/* le bouton de partage du site en groupe de deux segments collés : le bouton plein avec son icône, puis le compteur de partages quand il existe */
+.groupe-partage { display: inline-flex; align-items: stretch; flex-wrap: wrap; justify-content: center; }
+.partage-site-actions .groupe-partage-btn { gap: 10px; min-height: 56px; padding-inline: 28px 32px; font-size: 1.0625rem; font-weight: 700; }
+.groupe-partage-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.groupe-partage-compte { display: inline-flex; align-items: center; min-height: 56px; padding: 0 22px; border-radius: 0 999px 999px 0; box-shadow: inset 0 0 0 2px var(--encre); color: var(--encre); font: 700 1rem/1 var(--police-texte); white-space: nowrap; }
+.groupe-partage:has(.groupe-partage-compte:not([hidden])) .groupe-partage-btn { border-radius: 999px 0 0 999px; }
+.partage-reseaux .lien-action { min-width: 44px; justify-content: center; }

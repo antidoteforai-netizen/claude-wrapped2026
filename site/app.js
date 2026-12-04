@@ -1075,15 +1075,21 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const partageSite = $("#partager-site"), etatSite = $("#partager-site-etat");
   if (partageSite) {
     const lienSite = "https://opaline.design/ressources/claudewrapped/?utm_source=partage-site&utm_medium=lien";
+    /* le compteur de partages (GET /api/partages, sur opaline.design seulement) : masqué tant qu'il n'a pas répondu, en cas d'échec ou sous dix partages */
+    const compteEl = $("#partages-compte"); let partages = null;
+    const montrerCompte = () => { if (partages == null || !compteEl) return; compteEl.textContent = `${fr(partages)} partage${partages > 1 ? "s" : ""}`; compteEl.hidden = false; };
+    if (leadUrl && compteEl) fetch("/api/partages").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && typeof d.total === "number" && isFinite(d.total) && d.total >= 10) { partages = Math.round(d.total); montrerCompte(); } }).catch(() => {});
     partageSite.addEventListener("click", async () => {
+      if (partages != null) { partages++; montrerCompte(); }
+      compter("partage-site", { geste: "bouton" });
       if (navigator.share) {
-        try { await navigator.share({ title: "Wrap Claude 2026", text: "Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.", url: lienSite }); etatSite.textContent = "Merci, ton entourage va adorer !"; compter("wrap-partage-site", { geste: "feuille" }); return; }
+        try { await navigator.share({ title: "Wrap Claude 2026", text: "Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.", url: lienSite }); etatSite.textContent = "Merci, ton entourage va adorer !"; return; }
         catch (e) { if (e && e.name === "AbortError") return; }
       }
-      try { await navigator.clipboard.writeText(lienSite); etatSite.textContent = "Lien copié, il n'attend plus que tes amis !"; compter("wrap-partage-site", { geste: "lien" }); }
+      try { await navigator.clipboard.writeText(lienSite); etatSite.textContent = "Lien copié, il n'attend plus que tes amis !"; }
       catch { etatSite.textContent = `Ton navigateur a bloqué la copie, alors voici le lien : ${lienSite}`; }
     });
-    document.querySelectorAll("[data-partage-reseau]").forEach((a) => a.addEventListener("click", () => compter("wrap-partage-site", { geste: a.dataset.partageReseau })));
+    document.querySelectorAll("[data-partage-reseau]").forEach((a) => a.addEventListener("click", () => compter("partage-site", { geste: a.dataset.partageReseau })));
   }
   /* parcours : le collage. La page extrait seule le bloc de ce qui est collé ; en mise à jour, une section seule se range dans le wrap gardé,
      un bloc complet du même wrap le complète, et un autre wrap le remplace et fait oublier l'accord de téléchargement */
@@ -1189,7 +1195,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partager-site": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
@@ -1407,67 +1413,81 @@ function gestes() {
   if (reduce) cartesG.forEach((c) => c.classList.add("vu"));
   else { const ov = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("vu"); ov.unobserve(e.target); } }), { threshold: .4 }); cartesG.forEach((c) => ov.observe(c)); }
 
-  /* la trame : une grille de points calée sur la liste, sept niveaux de lumière, une lueur douce dessous (une petite image agrandie) */
-  const TAU = Math.PI * 2, PAS = 7, NIV = 7, FIGE = 2.4;
-  const rgb = (h) => { const x = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(String(h).trim()); return x ? x.slice(1).map((v) => parseInt(v, 16)) : [255, 255, 255]; };
-  const T = cartesG.map((li) => { const cv = li.querySelector("canvas"), tr = cv.parentElement; return { li, tr, cv, ctx: cv.getContext("2d"), lueur: document.createElement("canvas") }; }).filter((t) => t.ctx);
-  let pile = false, periode = 60;
+  /* le fond des étapes, un « mesh drift » : des taches de couleur douces qui dérivent et se fondent, avec du grain et une légère vignette.
+     Un seul contexte WebGL dessine tout le champ dans les coordonnées de la liste, puis chaque carte en recopie sa part dans son canvas 2D,
+     si bien que les couleurs se suivent d'une carte à l'autre (jaune, ciel, bleu, jaune bas) ; sans WebGL, un dégradé CSS prend le relais. */
+  const FIGE = 2.4;
+  const T = cartesG.map((li) => { const cv = li.querySelector(".geste-trame canvas"), tr = cv && cv.parentElement; return cv && { li, tr, cv, ctx: cv.getContext("2d") }; }).filter((t) => t && t.ctx);
+  const gl_cv = document.createElement("canvas");
+  const gl = gl_cv.getContext("webgl", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true }) || null;
+  const VS = "attribute vec2 p; varying vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }";
+  const FS = `precision mediump float;
+varying vec2 v; uniform vec2 r; uniform float t; uniform float pile; uniform vec3 c0; uniform vec3 c1; uniform vec3 c2; uniform vec3 c3; uniform vec3 c4;
+float h(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 tache(vec3 acc, inout float w, vec2 q, vec2 c, vec3 col, float s){ float d = length(q - c); float k = exp(-d * d / (s * s)); w += k; return acc + col * k; }
+void main(){
+  vec2 px = vec2(v.x, 1. - v.y) * r;
+  float L = pile > .5 ? r.y : r.x, l = pile > .5 ? r.x : r.y;
+  vec2 q = pile > .5 ? vec2(px.y, px.x) : px;
+  float a = t * .18, s = l * .62;
+  vec3 acc = vec3(0.); float w = 0.;
+  acc = tache(acc, w, q, vec2(L * .12 + 40. * sin(a * 1.1), l * (.45 + .25 * sin(a * .9))), c0, s);
+  acc = tache(acc, w, q, vec2(L * .37 + 50. * sin(a * .8 + 1.7), l * (.55 + .3 * cos(a * .7 + .4))), c1, s);
+  acc = tache(acc, w, q, vec2(L * .63 + 45. * cos(a * .9 + 2.2), l * (.4 + .3 * sin(a * 1.2 + 1.1))), c2, s);
+  acc = tache(acc, w, q, vec2(L * .88 + 40. * sin(a * 1.3 + .5), l * (.6 + .25 * cos(a + 2.))), c3, s);
+  acc = tache(acc, w, q, vec2(L * (.5 + .45 * sin(a * .35)), l * (.5 + .4 * cos(a * .5 + 1.3))), c4, s * .9);
+  acc = tache(acc, w, q, vec2(L * (.25 + .2 * cos(a * .45 + 3.)), l * (1.05 + .1 * sin(a))), c2 * .9, s * .8);
+  acc = tache(acc, w, q, vec2(L * (.75 + .2 * sin(a * .4 + 2.4)), l * (-.05 + .1 * cos(a * 1.1))), c0, s * .8);
+  vec3 col = acc / max(w, 1e-4);
+  col += (h(gl_FragCoord.xy + fract(t * 7.) * 91.) - .5) * .09;
+  gl_FragColor = vec4(col, 1.);
+}`;
+  let prog = null, U = {};
+  if (gl) {
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+    const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+    if (vs && fs) {
+      prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+    }
+    if (prog) {
+      gl.useProgram(prog);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ["r", "t", "pile", "c0", "c1", "c2", "c3", "c4"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+      const v3 = (hx) => hx.match(/[\da-f]{2}/gi).map((x) => parseInt(x, 16) / 255);
+      /* jaune, ciel, bleu #5469FF, jaune bas, et un bleu profond qui donne du relief */
+      [["c0", "FFE068"], ["c1", "C9D2FF"], ["c2", "5469FF"], ["c3", "F5C94A"], ["c4", "3442D6"]].forEach(([n, hx]) => gl.uniform3fv(U[n], v3(hx)));
+    }
+  }
+  if (!prog) liste.classList.add("sans-gl");
+  let pile = false, LW = 0, LH = 0, ECH = 1;
   const mesurer = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    LW = liste.clientWidth; LH = liste.clientHeight;
     T.forEach((t) => {
       t.ox = t.li.offsetLeft + t.tr.offsetLeft; t.oy = t.li.offsetTop + t.tr.offsetTop; t.w = t.tr.clientWidth; t.h = t.tr.clientHeight;
-      t.cv.width = Math.max(1, Math.round(t.w * dpr)); t.cv.height = Math.max(1, Math.round(t.h * dpr)); t.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      t.xs = []; t.ys = [];
-      for (let X = Math.ceil((t.ox - PAS / 2) / PAS) * PAS + PAS / 2; X < t.ox + t.w; X += PAS) t.xs.push(X);
-      for (let Y = Math.ceil((t.oy - PAS / 2) / PAS) * PAS + PAS / 2; Y < t.oy + t.h; Y += PAS) t.ys.push(Y);
-      t.lv = new Uint8Array(t.xs.length * t.ys.length); t.col = new Float32Array(t.xs.length); t.ep = new Float32Array(t.xs.length); t.rang = new Float32Array(t.ys.length);
-      t.gw = Math.max(1, Math.ceil(t.xs.length / 3)); t.gh = Math.max(1, Math.ceil(t.ys.length / 3));
-      t.lueur.width = t.gw; t.lueur.height = t.gh; t.gctx = t.lueur.getContext("2d"); t.img = t.gctx.createImageData(t.gw, t.gh);
-      t.rgb = rgb(getComputedStyle(t.li).getPropertyValue("--teinte"));
-      t.styles = Array.from({ length: NIV + 1 }, (_, n) => `rgba(${t.rgb.join(",")},${(.12 + .88 * n / NIV).toFixed(3)})`);
+      t.cv.width = Math.max(1, Math.round(t.w * dpr)); t.cv.height = Math.max(1, Math.round(t.h * dpr));
     });
     pile = T.length > 1 && T.every((t) => Math.abs(t.ox - T[0].ox) < 2);
-    periode = Math.max(36, (T[0] ? T[0].h : 160) / 2.6);
+    /* le champ se calcule à la résolution de l'écran, plafonnée, et chaque carte en recopie son rectangle */
+    ECH = Math.min(dpr, 1.5, 2400 / Math.max(1, LW), 2400 / Math.max(1, LH));
+    gl_cv.width = Math.max(1, Math.round(LW * ECH)); gl_cv.height = Math.max(1, Math.round(LH * ECH));
     /* les cartes de la quatrième étape occupent les trois quarts de la hauteur de leur trame */
     const pose4 = arrivee && arrivee.querySelector(".gc-pose");
     if (pose4 && pose4.offsetHeight) arrivee.style.setProperty("--kc", (arrivee.clientHeight * .74 / pose4.offsetHeight).toFixed(3));
   };
-  const dessiner = (s, fige) => {
-    /* le courant de lumière avance d'étape en étape, en unités de carte, et revient au début après la quatrième */
-    const courant = (s * .3) % (T.length + 1.6) - .8;
-    T.forEach((t, i) => {
-      const { ctx, xs, ys, lv, col, ep, rang, w, h } = t;
-      if (!xs.length || !ys.length) return;
-      /* trois rubans par carte qui ondulent et s'affinent par endroits ; en ligne, l'ondulation court vers la droite, en pile les rubans descendent d'une carte à l'autre */
-      for (let a = 0; a < xs.length; a++) { const X = xs[a]; col[a] = pile ? 1.9 * Math.sin(X * .011 + s * .5) + .7 * Math.sin(X * .026 - s * .8 + 1.3) : 2.4 * Math.sin(X * .011 - s * .8) + .9 * Math.sin(X * .024 + s * .5 + 1.7); ep[a] = .5 + .5 * Math.sin(X * .009 + s * .35 + .6); }
-      for (let b = 0; b < ys.length; b++) rang[b] = ((ys[b] - (pile ? s * 26 : s * 4)) / periode) * TAU;
-      let k = 0;
-      for (let b = 0; b < ys.length; b++) {
-        for (let a = 0; a < xs.length; a++, k++) {
-          const c = .5 + .5 * Math.cos(rang[b] + col[a]), c2 = c * c, bande = c2 * (1 - ep[a] * (1 - c2));
-          const tache = .72 + .28 * Math.sin(xs[a] * .021 + ys[b] * .013 - s * 1.1);
-          const u = pile ? (ys[b] - t.oy) / h : (xs[a] - t.ox) / w, q = i + u - courant;
-          const v = bande * tache * (fige ? 1.05 : .68 + .6 * Math.exp(-q * q * 3));
-          lv[k] = Math.min(NIV, Math.round(v * NIV));
-        }
-      }
-      /* la lueur : un pixel pour neuf points, agrandi avec lissage */
-      const px = t.img.data, nx = xs.length;
-      for (let gy = 0; gy < t.gh; gy++) for (let gx = 0; gx < t.gw; gx++) { const o = (gy * t.gw + gx) * 4, a = Math.min(nx - 1, gx * 3 + 1), b = Math.min(ys.length - 1, gy * 3 + 1); px[o] = t.rgb[0]; px[o + 1] = t.rgb[1]; px[o + 2] = t.rgb[2]; px[o + 3] = Math.round(255 * lv[b * nx + a] / NIV); }
-      t.gctx.putImageData(t.img, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalAlpha = .45; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(t.lueur, 0, 0, w, h); ctx.globalAlpha = 1;
-      for (let n = 0; n <= NIV; n++) {
-        const r = .5 + 1.75 * n / NIV; let rien = true; ctx.beginPath();
-        for (let b = 0, j = 0; b < ys.length; b++) { const y = ys[b] - t.oy; for (let a = 0; a < nx; a++, j++) { if (lv[j] !== n) continue; const x = xs[a] - t.ox; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); rien = false; } }
-        if (!rien) { ctx.fillStyle = t.styles[n]; ctx.fill(); }
-      }
-    });
+  const dessiner = (s) => {
+    if (!prog) return;
+    gl.viewport(0, 0, gl_cv.width, gl_cv.height);
+    gl.uniform2f(U.r, LW, LH); gl.uniform1f(U.t, s); gl.uniform1f(U.pile, pile ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    T.forEach((t) => { t.ctx.drawImage(gl_cv, t.ox * ECH, t.oy * ECH, t.w * ECH, t.h * ECH, 0, 0, t.cv.width, t.cv.height); });
   };
   const t0 = performance.now(), maintenant = () => (performance.now() - t0) / 1000 + FIGE;
-  mesurer(); dessiner(FIGE, reduce);
-  new ResizeObserver(() => { mesurer(); dessiner(reduce ? FIGE : maintenant(), reduce); }).observe(liste);
-  if (reduce) return;
+  mesurer(); dessiner(FIGE);
+  new ResizeObserver(() => { mesurer(); dessiner(reduce ? FIGE : maintenant()); }).observe(liste);
+  if (reduce || !prog) return;
   /* trente images par seconde au plus, et seulement quand un bout de la liste se voit vraiment : la section suivante, collante, finit par la recouvrir */
   let raf = 0, dernier = 0, rafV = 0;
   const boucle = (now) => { raf = requestAnimationFrame(boucle); if (now - dernier < 33) return; dernier = now; dessiner(maintenant(), false); };
