@@ -245,7 +245,7 @@ const cacher = (id) => { const s = document.getElementById(id); if (s) s.hidden 
 /* ce qu'il faut à chaque section, pour écrire le prompt qui la complète */
 const MANQUES = {
   heures: ["Le temps passé", "heures.total (nombre d'heures), heures.jours_actifs, heures.limite"],
-  profil: ["Ton profil", "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (sept familles avec nom, outils, appels, actif)"],
+  profil: ["Ton profil", "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (sept familles avec nom, outils, appels, actif, et description : une phrase sur ce que j'y ai vraiment fait)"],
   projets: ["Tes projets", "projets.top5 (nom, role, heures ou tokens_milliards, jours)"],
   mois: ["Les mois les plus actifs", "mois.classement (rang, mois, heures ou tokens_milliards, jours) avec au moins deux mois chiffrés"],
   aboutis: ["Tes projets publiés", "aboutis.total et aboutis.categories (id, nom, n, projets)"],
@@ -798,20 +798,26 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   else $("#profil-embleme").hidden = true;
   /* le script compte des appels d'outils, alors que Claude estime des conversations : l'unité suit la source */
   const unite = p.appels_outils != null ? $t("appels") : "conversations";
-  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, une coche ou une croix, le chiffre en grand, puis le conseil sur toute la largeur
-     quand la famille est en retrait, avec le geste d'abord, l'enjeu ensuite et le prompt à copier */
-  $("#types").innerHTML = p.types.map((t, i) => `
-    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" id="famille-${esc(t.id)}">
+  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, une coche ou une croix, le chiffre, puis ce que la personne a fait
+     dans la famille (le champ description, écrit par Claude d'après ses conversations ; à défaut, la liste générique d'outils), et le conseil quand la famille
+     est en retrait, avec le geste d'abord, l'enjeu ensuite et le prompt à copier. Retouche du 2026-12-04 : sur grand écran, les familles actives vont par deux
+     et une famille en retrait prend la rangée, son conseil à droite ; une famille active seule sur sa rangée la prend aussi (classe « pleine »). */
+  const familles = [...p.types].filter((t) => t && t.nom).sort((x, y) => (!!y.actif - !!x.actif) || ((+y.appels || 0) - (+x.appels || 0)));
+  const pleine = new Set(); let suite = [];
+  familles.concat([null]).forEach((t) => { if (t && !t.conseil) { suite.push(t); return; } if (suite.length % 2) pleine.add(suite[suite.length - 1]); suite = []; });
+  $("#types").innerHTML = familles.map((t) => { const desc = txt(t.description).trim(), generique = txt(t.outils).trim(); return `
+    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""} ${pleine.has(t) ? "pleine" : ""}" id="famille-${esc(t.id)}">
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
-      <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
+      <div class="tname"><h3>${esc(t.nom)}</h3></div>
       <span class="statut ${t.actif ? "oui" : "non"}">${t.actif ? COCHE : CROIX}<span class="sr-only">${t.actif ? $t("famille active dans ton profil") : $t("famille pas encore active")}</span></span>
       <span class="n">${t.appels != null ? `${fr(t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
+      ${desc || generique ? `<p class="type-desc${desc ? " perso" : ""}">${esc(desc || generique)}</p>` : ""}
       ${t.conseil ? `<div class="conseil">
         ${t.conseil.geste ? `<p class="geste">${esc(t.conseil.geste)}</p>` : ""}
         ${t.conseil.enjeu ? `<p class="enjeu">${esc(t.conseil.enjeu)}</p>` : ""}
         ${copyBtn(t.conseil.prompt, t.nom)}
       </div>` : ""}
-    </li>`).join("");
+    </li>`; }).join("");
   $("#note-profil").innerHTML = p.prompts ? `${$t("<b>{prompts} prompts pour {appels} appels d'outils</b>, soit environ {ratio} appels par prompt.", { prompts: fr(p.prompts), appels: fr(p.appels_outils), ratio: p.ratio_outils_par_prompt })} ${phrases(p.limite)}` : phrases(p.limite);
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
   });
@@ -852,6 +858,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     vis.innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${NIVEAUX.map((_, i) => `<g class="marche ${classeMarche(i)}" style="--i:${i}"><rect x="${X(i) + 4}" y="${Y(i)}" width="${larg - 8}" height="${hM(i)}" rx="14"/><text x="${cx(i)}" y="${Y(i) + 40}" text-anchor="middle">${i + 1}</text></g>`).join("")}<g class="toi" style="transform:${posToi(fait)}">${nv ? `<g class="toi-etiquette"><rect x="-28" y="-66" width="56" height="30" rx="15"/><text y="-45" text-anchor="middle">${esc($t("toi"))}</text></g>` : ""}<g class="toi-corps"><circle r="18"/><circle r="7" cy="-1"/></g></g><g class="drapeau" transform="translate(${xDrapeau} ${Y(4) - 8})"><g class="drapeau-mat"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></g></svg>`;
     if (nv) {
       vis.classList.add("perso");
+      /* retouche d'Opaline du 2026-12-04 : un mot de félicitation qui monte avec la marche, en pastille penchée collée sur l'illustration ; il saute quand la puce
+         se pose (classe « pose »), et il est là d'emblée sous mouvement réduit. Hors de l'illustration (aria-hidden), si bien que le lecteur d'écran le lit avant le titre. */
+      const BRAVO = ["Bien joué\u00a0!", "Joli coup\u00a0!", "Bravo\u00a0!", "Impressionnant\u00a0!", "Légendaire\u00a0!"];
+      if ($("#monter-bravo")) $("#monter-bravo").remove();
+      vis.insertAdjacentHTML("afterend", `<p class="bravo bravo-${nv}" id="monter-bravo">${esc($t(BRAVO[nv - 1]))}</p>`);
       const nom = (k) => esc($t(NIVEAUX[k][1])).replace(/ /g, "&nbsp;");
       $("#monter-titre").innerHTML = nv === 5 ? $t("Tu es <em>{nom}</em>, tout en haut", { nom: nom(4) }) : $t("Tu es <em>{nom}</em>, et ce n'est qu'un début", { nom: nom(nv - 1) });
       /* un fait vrai du Wrapped : ses heures, sinon ses projets, sinon sa famille la plus forte */

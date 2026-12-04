@@ -22,6 +22,7 @@
         "id": "batisseur",
         "nom": "Bâtisseur",
         "outils": "newsletter, rapport, dossiers, posts",
+        "description": "Tu as écrit avec Claude ta newsletter, ton rapport, tes dossiers de subvention et une bonne partie de tes posts.",
         "appels": 70,
         "actif": true
       },
@@ -29,6 +30,7 @@
         "id": "explorateur",
         "nom": "Explorateur",
         "outils": "ce que font d'autres assos, sens des mots des dossiers",
+        "description": "Tu lui as demandé ce que font les autres assos, et le sens exact des mots qui piquent dans les dossiers.",
         "appels": 25,
         "actif": true
       },
@@ -36,6 +38,7 @@
         "id": "planificateur",
         "nom": "Planificateur",
         "outils": "plan du rapport, trame de la newsletter",
+        "description": "Tu as posé avec lui le plan du rapport et la trame de la newsletter avant d'écrire la moindre ligne.",
         "appels": 20,
         "actif": true
       },
@@ -43,6 +46,7 @@
         "id": "connecte",
         "nom": "Connecté",
         "outils": "PDF joints deux ou trois fois",
+        "description": "Tu lui as joint un PDF deux ou trois fois, et le reste du temps tu as recopié les morceaux à la main.",
         "appels": 6,
         "actif": false,
         "conseil": {
@@ -55,6 +59,7 @@
         "id": "orchestrateur",
         "nom": "Orchestrateur",
         "outils": "tâches déléguées",
+        "description": "Tu lui as confié une tâche entière trois fois, et tout le reste paragraphe par paragraphe.",
         "appels": 3,
         "actif": false,
         "conseil": {
@@ -67,6 +72,7 @@
         "id": "parallele",
         "nom": "Parallèle",
         "outils": "plusieurs chantiers à la fois",
+        "description": "Un sujet à la fois, même en plein bouclage : tu n'as jamais ouvert deux chantiers côte à côte.",
         "appels": 0,
         "actif": false,
         "verrouille": true,
@@ -80,6 +86,7 @@
         "id": "automatise",
         "nom": "Automatisé",
         "outils": "routines",
+        "description": "Aucune routine ne tourne encore sans toi.",
         "appels": 0,
         "actif": false,
         "conseil": {

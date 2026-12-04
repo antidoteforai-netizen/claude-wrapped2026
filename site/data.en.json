@@ -22,6 +22,7 @@
         "id": "batisseur",
         "nom": "Builder",
         "outils": "newsletter, report, applications, posts",
+        "description": "You wrote your newsletter, your report, your grant applications and a good share of your posts with Claude.",
         "appels": 70,
         "actif": true
       },
@@ -29,6 +30,7 @@
         "id": "explorateur",
         "nom": "Explorer",
         "outils": "what other nonprofits do, grant-application jargon",
+        "description": "You asked it what other nonprofits do, and what the prickly words in grant applications really mean.",
         "appels": 25,
         "actif": true
       },
@@ -36,6 +38,7 @@
         "id": "planificateur",
         "nom": "Planner",
         "outils": "report outline, newsletter template",
+        "description": "You outlined the report and the newsletter template with it before writing a single line.",
         "appels": 20,
         "actif": true
       },
@@ -43,6 +46,7 @@
         "id": "connecte",
         "nom": "Connector",
         "outils": "PDFs attached two or three times",
+        "description": "You attached a PDF two or three times, and the rest of the time you copied the pieces in by hand.",
         "appels": 6,
         "actif": false,
         "conseil": {
@@ -55,6 +59,7 @@
         "id": "orchestrateur",
         "nom": "Orchestrator",
         "outils": "delegated tasks",
+        "description": "You handed it a whole task three times, and everything else one paragraph at a time.",
         "appels": 3,
         "actif": false,
         "conseil": {
@@ -67,6 +72,7 @@
         "id": "parallele",
         "nom": "Multitasker",
         "outils": "several projects at once",
+        "description": "One topic at a time, even in the final rush: you never ran two projects side by side.",
         "appels": 0,
         "actif": false,
         "verrouille": true,
@@ -80,6 +86,7 @@
         "id": "automatise",
         "nom": "Automator",
         "outils": "routines",
+        "description": "No routine runs without you yet.",
         "appels": 0,
         "actif": false,
         "conseil": {

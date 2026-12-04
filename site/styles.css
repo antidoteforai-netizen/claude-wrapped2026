@@ -2045,3 +2045,36 @@ main > section#manifeste { padding-top: calc(var(--section-y) + var(--sp-48)); }
 /* « Ce que tu fais le moins bien » : le premier pas dans un aplat, celui de la bulle de Claude, à pleine opacité pour garder 4,5:1 */
 .card .s.premier-pas { max-width: none; padding: 10px 12px; border-radius: var(--br-12); background: var(--bulle); opacity: 1; }
 .card .s.premier-pas b { font-weight: 700; }
+
+/* #profil, retouche du 2026-12-04 : les familles en cartes de papier. Le logo, le nom, la coche et le chiffre en tête, puis ce que la personne a fait dans la famille
+   sur toute la largeur de la carte ; sur grand écran, les familles actives vont par deux, et une famille en retrait prend toute la rangée avec son conseil à droite */
+.types { grid-template-columns: minmax(0, 1fr); gap: var(--sp-12); }
+.type, .type.on, .type.locked, .type.lacune { grid-template-columns: 4rem minmax(0, 1fr) auto; grid-template-areas: "logo nom pill" "logo n n" "desc desc desc" "conseil conseil conseil"; align-items: center; align-content: start; gap: var(--sp-8) var(--sp-16); padding: var(--sp-24); border: 0; border-radius: var(--br-24); background: rgb(255 255 255 / .6); box-shadow: inset 0 0 0 1px rgb(21 29 43 / .07); }
+.type.lacune { background: rgb(255 255 255 / .36); }
+.type.locked { box-shadow: inset 0 0 0 1.5px var(--bleu); }
+.type > .hz { width: 4rem; height: 4rem; border-radius: var(--br-16); }
+.type h3 { font-size: clamp(1.625rem, 2.1vw, 2.125rem); }
+.type .n { min-width: 0; text-align: left; font-size: 1.5rem; }
+.type-desc { grid-area: desc; margin: var(--sp-8) 0 0; max-width: 64ch; font: 400 .9375rem/1.45 var(--police-texte); color: var(--gris); }
+.type-desc.perso { font: 500 clamp(1rem, 1.15vw, 1.125rem)/1.45 var(--police-texte); color: var(--encre); text-wrap: pretty; }
+.type.lacune .conseil { grid-area: conseil; margin-top: var(--sp-8); background: rgb(255 255 255 / .78); }
+@media (min-width: 1000px) {
+  .types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .type.lacune, .type.pleine { grid-column: 1 / -1; }
+  .type.lacune { grid-template-columns: 4rem minmax(0, 1fr) auto minmax(0, 1.15fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "logo nom pill conseil" "logo n n conseil" "desc desc desc conseil" ". . . conseil"; column-gap: var(--sp-24); }
+  .type.lacune .conseil { margin-top: 0; align-self: stretch; }
+}
+@media (max-width: 760px) {
+  .type, .type.on, .type.locked, .type.lacune { grid-template-columns: 3rem minmax(0, 1fr) auto; padding: var(--sp-16); }
+  .type > .hz { width: 3rem; height: 3rem; border-radius: var(--br-12); }
+}
+
+/* #monter, retouche du 2026-12-04 : le mot de félicitation, une pastille penchée collée en haut à gauche de l'illustration, qui saute quand la puce se pose ;
+   bleu de la page à texte blanc (5:1), jaune à texte encre au sommet ; posée d'emblée sous mouvement réduit */
+#monter .wrap { position: relative; }
+.bravo { position: absolute; z-index: 3; top: 0; left: calc(var(--page-x) + max(0px, (100% - 2 * var(--page-x) - 620px) / 2)); margin: 0; padding: .38em .9em .42em; border-radius: 999px; background: var(--bleu); color: #fff; font: 700 clamp(1rem, 1.45vw, 1.375rem)/1.1 var(--police-grotesque); letter-spacing: -.01em; white-space: nowrap; rotate: -7deg; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .85), 0 12px 26px -12px rgb(0 0 0 / .7); }
+.bravo-5 { background: var(--jaune); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre), 0 12px 26px -12px rgb(0 0 0 / .7); }
+@media (prefers-reduced-motion: no-preference) {
+  .bravo { scale: 0; transition: scale .7s var(--ressort); }
+  .monter-visuel.pose + .bravo { scale: 1; }
+}

@@ -524,6 +524,11 @@
     ", ton niveau": ", your level",
     "Tu es <em>{nom}</em>, et ce n'est qu'un début": "You're at the <em>{nom}</em> level, and this is only the beginning",
     "Tu es <em>{nom}</em>, tout en haut": "You're a <em>{nom}</em>, right at the top",
+    "Bien joué\u00a0!": "Nice one!",
+    "Joli coup\u00a0!": "Sweet!",
+    "Bravo\u00a0!": "Well done!",
+    "Impressionnant\u00a0!": "Impressive!",
+    "Légendaire\u00a0!": "Legendary!",
     "{h} heures avec Claude": "{h} hours with Claude",
     "{n} projets sur le feu": "{n} projects on the go",
     "une vraie force côté {famille}": "real strength in the {famille} family",
@@ -601,7 +606,7 @@
       ],
       "profil": [
         "Your profile",
-        "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (seven families with nom, outils, appels, actif)"
+        "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (seven families with nom, outils, appels, actif, and description: one sentence on what I actually did in it)"
       ],
       "projets": [
         "Your projects",
