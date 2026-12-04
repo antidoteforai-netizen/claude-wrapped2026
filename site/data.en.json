@@ -261,7 +261,7 @@
     "source": "your answers"
   },
   "exemple": true,
-  "_lisezmoi": "Example with made-up numbers (an imaginary communications officer): it serves as a demo until someone pastes their own wrap. Replace it with yours using the “Make my wrap” button or with scripts/analyse.py --lang en.",
+  "_lisezmoi": "Example with made-up numbers (an imaginary communications officer): it serves as a demo until someone pastes their own wrap. Replace it with yours using the “Make my Wrapped” button or with scripts/analyse.py --lang en.",
   "modeles": {
     "top": [
       {

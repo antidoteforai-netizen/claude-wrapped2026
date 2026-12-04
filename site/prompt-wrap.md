@@ -1,4 +1,4 @@
-Tu vas produire mon « Wrap Claude 2026 » : le récapitulatif de mon année avec toi, sous la forme d'un bloc de données que je collerai dans une page web qui le met en cartes. La page tourne dans mon navigateur et n'envoie mon wrap à personne.
+Tu vas produire mon « Claude Wrapped 2026 » : le récapitulatif de mon année avec toi, sous la forme d'un bloc de données que je collerai dans une page web qui le met en cartes. La page tourne dans mon navigateur et n'envoie mon Wrapped à personne.
 
 Va vite, en visant une réponse en moins de deux minutes, parce que je préfère un `null` à une longue recherche.
 

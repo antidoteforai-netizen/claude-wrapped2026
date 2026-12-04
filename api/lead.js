@@ -1,4 +1,4 @@
-/* Lead magnet du Wrap Claude 2026 : reçoit un mail (et un prénom facultatif) avec un consentement explicite, et crée une page dans une base Notion.
+/* Lead magnet du Claude Wrapped 2026 : reçoit un mail (et un prénom facultatif) avec un consentement explicite, et crée une page dans une base Notion.
    Le jeton Notion ne quitte jamais le serveur. Variables d'environnement Vercel : NOTION_TOKEN (intégration interne), NOTION_LEADS_DB (identifiant de la base).
    Propriétés attendues dans la base : « Email » (type e-mail), « Nom » (titre), « Source » (texte), « Consentement » (case à cocher), « Reçu le » (date). */
 const RE_MAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i;

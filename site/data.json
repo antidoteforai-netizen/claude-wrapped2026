@@ -261,7 +261,7 @@
     "source": "tes réponses"
   },
   "exemple": true,
-  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n'a collé son propre wrap. Remplace-le par le tien avec le bouton « Je crée mon wrap » ou avec scripts/analyse.py.",
+  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n'a collé son propre wrap. Remplace-le par le tien avec le bouton « Je crée mon Wrapped » ou avec scripts/analyse.py.",
   "modeles": {
     "top": [
       {

@@ -1,4 +1,4 @@
-You're going to produce my “Claude Wrap 2026”: the recap of my year with you, as a block of data that I'll paste into a web page that turns it into cards. The page runs in my browser and doesn't send my wrap to anyone.
+You're going to produce my “Claude Wrapped 2026”: the recap of my year with you, as a block of data that I'll paste into a web page that turns it into cards. The page runs in my browser and doesn't send my Wrapped to anyone.
 
 Be quick and aim for an answer in under two minutes, because I'd rather have a `null` than a long search.
 

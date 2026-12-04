@@ -3,39 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wrap Claude 2026 : ton année avec Claude en cartes à partager</title>
-<meta name="description" content="Fais ton Claude Wrap 2026, le récapitulatif de ton année avec Claude, et reçois des conseils pour passer au niveau supérieur. Gratuit, sans aucun lien avec Anthropic.">
+<title>Claude Wrapped 2026 : ton année avec Claude en cartes à partager</title>
+<meta name="description" content="Fais ton Claude Wrapped 2026, le récapitulatif de ton année avec Claude, et reçois des conseils pour passer au niveau supérieur. Gratuit, sans aucun lien avec Anthropic.">
 <link rel="canonical" href="https://opaline.design/ressources/claudewrapped/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Opaline Mustière">
 <meta property="og:url" content="https://opaline.design/ressources/claudewrapped/">
-<meta property="og:title" content="Wrap Claude 2026 : ton année avec Claude">
-<meta property="og:description" content="Fais ton Claude Wrap 2026 et reçois les conseils qui te feront passer au niveau supérieur.">
+<meta property="og:title" content="Claude Wrapped 2026 : ton année avec Claude">
+<meta property="og:description" content="Fais ton Claude Wrapped 2026 et reçois les conseils qui te feront passer au niveau supérieur.">
 <meta property="og:image" content="https://opaline.design/ressources/claudewrapped/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Le hero du Wrap Claude 2026 : ton année avec Claude, sur fond bleu, avec une carte d'exemple.">
+<meta property="og:image:alt" content="Le hero du Claude Wrapped 2026 : ton année avec Claude, sur fond bleu, avec une carte d'exemple.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Wrap Claude 2026 : ton année avec Claude">
-<meta name="twitter:description" content="Fais ton Claude Wrap 2026 et reçois les conseils qui te feront passer au niveau supérieur.">
+<meta name="twitter:title" content="Claude Wrapped 2026 : ton année avec Claude">
+<meta name="twitter:description" content="Fais ton Claude Wrapped 2026 et reçois les conseils qui te feront passer au niveau supérieur.">
 <meta name="twitter:image" content="https://opaline.design/ressources/claudewrapped/img/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="stylesheet" href="styles.css?v=35">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="nav">
-  <a class="brand" href="#debut" aria-label="Wrap Claude 2026, retour en haut">
+  <a class="brand" href="#debut" aria-label="Claude Wrapped 2026, retour en haut">
     <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>
-    <span>Wrap Claude 2026</span>
+    <span>Claude Wrapped 2026</span>
   </a>
-  <button class="btn outline perso-only" id="recommencer" type="button">Effacer mon wrap</button>
+  <button class="btn outline perso-only" id="recommencer" type="button">Effacer mon Wrapped</button>
   <a class="btn outline" href="#cartes" id="nav-cartes">Mes cartes</a>
-  <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+  <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon Wrapped</button>
+  <!-- les sons de la page (retours.js) : aria-pressed dit s'ils jouent, le choix reste dans ce navigateur -->
+  <button type="button" class="sons" id="sons" aria-pressed="false" aria-label="Sons"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="sons-ondes" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="sons-muet" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <!-- le sélecteur de langue du portfolio : les deux langues visibles, la courante marquée, chaque nom écrit dans sa langue (i18n.js) -->
   <nav class="langues" aria-label="Language switcher">
     <ul class="langues-liste" role="list">
@@ -51,20 +53,20 @@
     <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:58%;top:93%;background:#FFE068"></i></div>
     <div class="wrap">
       <h1 class="display" id="h1">Ton année<br>avec <em>Claude</em></h1>
-      <p class="lede definition">Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.</p>
+      <p class="lede definition">Fais ton Claude Wrapped 2026, et reçois les conseils qui te feront passer au niveau supérieur.</p>
       <p class="lede periode" id="periode"></p>
       <!-- une seule rangée de deux boutons par mode (perso, vitrine ou mesure) : un plein, un contour -->
       <div class="row">
         <a class="btn mesure-only" href="#heures">Je découvre mon année ↓</a>
-        <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+        <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Je crée mon Wrapped</button>
         <a class="btn perso-only" href="#telecharger" data-partager-hero>Partager mes cartes</a>
         <button class="btn outline perso-only" type="button" data-rejouer>Je revis mon année depuis le début</button>
-        <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+        <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon Wrapped</button>
         <a class="btn outline vitrine-only" href="#exemple">Voir l'exemple d'abord ↓</a>
       </div>
       <p class="mode exemple mesure-only">Tu regardes l'année d'Opaline, et la tienne t'attend juste là.</p>
       <p class="mode vitrine-only">Gratuit, sans aucun lien avec Anthropic.</p>
-      <p class="mode perso">Ton wrap reste dans ce navigateur. <button class="lien" id="effacer" type="button">Effacer mon wrap</button></p>
+      <p class="mode perso">Ton Wrapped reste dans ce navigateur. <button class="lien" id="effacer" type="button">Effacer mon Wrapped</button></p>
     </div>
   </section>
   <section class="manifeste vitrine-only" id="manifeste" aria-labelledby="manifeste-titre">
@@ -72,12 +74,12 @@
       <h2 class="manifeste-txt" id="manifeste-titre">Retour sur ton année grâce à une rétrospective entièrement basée sur tes données Claude.</h2>
     </div>
     <!-- l'éventail : de vraies cartes clonées par app.js (gestes), inertes ; le texte alternatif reste sur la figure -->
-    <figure class="vitrine-cadre" id="exemple" tabindex="-1" role="img" aria-label="Cinq cartes du Wrap Claude 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil."></figure>
+    <figure class="vitrine-cadre" id="exemple" tabindex="-1" role="img" aria-label="Cinq cartes du Claude Wrapped 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil."></figure>
   </section>
 
   <section class="comment vitrine-only" id="comment" aria-labelledby="comment-titre">
     <div class="wrap">
-      <h2 class="h2 reveal" id="comment-titre">Comment créer ton <em>Wrap</em>&nbsp;?</h2>
+      <h2 class="h2 reveal" id="comment-titre">Comment créer ton <em>Wrapped</em>&nbsp;?</h2>
       <p class="lede reveal">Deux copier-coller suffisent, et c'est Claude qui se tape les comptes à ta place.</p>
       <ol class="gestes-liste reveal">
         <li class="geste-carte">
@@ -86,7 +88,7 @@
             <canvas aria-hidden="true"></canvas>
             <div class="geste-objet geste-colle geste-prompt" aria-hidden="true" inert>
               <div class="gc-ligne"><span class="gc-num">1</span><b>Le prompt</b></div>
-              <div class="gc-zone gc-texte"><span>Tu vas produire mon « Wrap Claude 2026 » : le récapitulatif de mon année avec toi, sous la forme d'un bloc de données…</span></div>
+              <div class="gc-zone gc-texte"><span>Tu vas produire mon « Claude Wrapped 2026 » : le récapitulatif de mon année avec toi, sous la forme d'un bloc de données…</span></div>
               <div class="gc-cta">Copier</div>
             </div>
           </div>
@@ -101,7 +103,7 @@
           <div class="geste-trame">
             <canvas aria-hidden="true"></canvas>
             <div class="geste-objet geste-colle geste-conv" aria-hidden="true" inert>
-              <div class="gc-bulle gc-moi">Tu vas produire mon « Wrap Claude 2026 »…</div>
+              <div class="gc-bulle gc-moi">Tu vas produire mon « Claude Wrapped 2026 »…</div>
               <div class="gc-bulle gc-claude"><b>Claude</b><span class="gc-code">```json<br>{ "periode": { "du": "2026-01-04",<br>&nbsp;&nbsp;"au": "2026-12-03" },</span></div>
             </div>
           </div>
@@ -117,7 +119,7 @@
             <div class="geste-objet geste-colle" aria-hidden="true" inert>
               <div class="gc-ligne"><span class="gc-num">3</span><b>Colle sa réponse ici</b></div>
               <div class="gc-zone"><span>{ "heures": { "total": 312 },</span><span>"recus": { "merci": 214 } }</span></div>
-              <div class="gc-cta">Afficher mon wrap</div>
+              <div class="gc-cta">Afficher mon Wrapped</div>
             </div>
           </div>
           <div class="geste-corps">
@@ -133,7 +135,7 @@
             <div class="geste-objet geste-cartes" aria-hidden="true"></div>
           </div>
           <div class="geste-corps">
-            <div class="geste-tete"><h3 class="geste-nom">Obtiens ton wrap&nbsp;!</h3></div>
+            <div class="geste-tete"><h3 class="geste-nom">Obtiens ton Wrapped&nbsp;!</h3></div>
             <p>Tes cartes s'affichent, et tes conseils pour progresser arrivent dans ta boîte mail.</p>
           </div>
         </li>
@@ -143,6 +145,11 @@
 
   <section id="heures">
     <div class="wrap">
+      <!-- l'ancre stable du résultat : on y arrive après l'e-mail (et au rechargement sur #resultat) ; le titre ne se montre qu'avec un Wrapped affiché, jamais en vitrine,
+           et app.js le remonte dans la première section visible si celle des heures est masquée -->
+      <div class="resultat-tete" id="resultat">
+        <h2 class="h2 reveal" id="resultat-titre">Ton <em>résultat</em></h2>
+      </div>
       <div class="heures-grid">
         <div class="heures-chiffre">
           <div class="heures-ligne">
@@ -182,7 +189,7 @@
       <div class="monter-visuel reveal" id="monter-visuel" aria-hidden="true"></div>
       <h2 class="h2 reveal" id="monter-titre">Obtiens des conseils pour monter d'un <em>niveau</em></h2>
       <p class="monter-texte" id="niveau5">Claude repère tes habitudes de vibe coding et te guide pas à pas pour gagner en efficacité !</p>
-      <ol class="monter-familles" id="monter-familles" aria-label="Les cinq niveaux du wrap"></ol>
+      <ol class="monter-familles" id="monter-familles" aria-label="Les cinq niveaux du Wrapped"></ol>
     </div>
   </section>
 
@@ -280,7 +287,7 @@
     </div>
     <div class="slider-wrap">
       <button class="arrow prev" id="prev" type="button" aria-label="Carte précédente" aria-keyshortcuts="ArrowLeft">←</button>
-      <div class="slider" id="slider" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Cartes du wrap"></div>
+      <div class="slider" id="slider" tabindex="0" role="region" aria-roledescription="carrousel" aria-label="Cartes du Wrapped"></div>
       <button class="arrow next" id="next" type="button" aria-label="Carte suivante" aria-keyshortcuts="ArrowRight">→</button>
     </div>
     <div class="wrap">
@@ -304,11 +311,15 @@
     </div>
     <div class="wrap cartes-suite">
       <div class="export-suite">
+        <!-- le partage, juste après un téléchargement : un bloc bleu avec l'aperçu de la carte à partager (clone inerte posé par app.js) et le seul bouton plein de l'écran -->
         <div class="partage" id="partage" role="region" aria-labelledby="partage-titre" hidden>
-          <h3 class="h3" id="partage-titre">Partage tes cartes</h3>
-          <p class="partage-texte" id="partage-texte">Envoie ta carte à quelqu'un qui utilise Claude, et il créera la sienne depuis le lien.</p>
-          <button class="btn" id="partager-apres" type="button">Partager ma carte</button>
-          <p class="note" id="partage-etat" role="status" aria-live="polite"></p>
+          <div class="partage-apercu" id="partage-apercu" aria-hidden="true"></div>
+          <div class="partage-corps">
+            <h3 class="h3" id="partage-titre">Partage tes cartes</h3>
+            <p class="partage-texte" id="partage-texte">Envoie ton résultat à quelqu'un qui utilise Claude. Il pourra également tester à son tour !</p>
+            <button class="btn" id="partager-apres" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg><span>Partager ma carte</span></button>
+            <p class="note" id="partage-etat" role="status" aria-live="polite"></p>
+          </div>
         </div>
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
           <h3 class="h3" id="questions-titre" tabindex="-1">Cinq questions pour la suite, si tu veux</h3>
@@ -348,13 +359,13 @@
 
   <section class="trompe" id="trompe" hidden aria-labelledby="trompe-titre">
     <div class="wrap">
-      <h2 class="h2 reveal" id="trompe-titre">Ton wrap se <em>trompe</em>&nbsp;?</h2>
+      <h2 class="h2 reveal" id="trompe-titre">Ton Wrapped se <em>trompe</em>&nbsp;?</h2>
       <div class="trompe-grid">
       <div class="trompe-pourquoi">
       <p class="lede reveal">Ça arrive, parce que Claude ne voit que ce que son interface lui montre : claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut.</p>
       </div>
       <ol class="trompe-liste reveal">
-        <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon wrap », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
+        <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon Wrapped », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
         <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
         <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
       </ol>
@@ -380,7 +391,7 @@
         <article class="chemin">
           <h3 class="h3">Avec ton export claude.ai</h3>
           <p>La page lit les dates de tes messages dans ton navigateur et en tire tes heures, tes mois et ton rythme.</p>
-          <button class="btn" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+          <button class="btn" type="button" data-ouvrir-creer>Je crée mon Wrapped</button>
         </article>
         <article class="chemin">
           <h3 class="h3">Tu sais utiliser un lien GitHub ? Fais-toi plaisir !</h3>
@@ -401,9 +412,6 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
   <section class="partage-site" id="partage-entourage" aria-labelledby="partager-site-titre">
     <div class="wrap">
       <h2 class="h2 reveal" id="partager-site-titre">Partage-le à ton <em>entourage</em>&nbsp;!</h2>
-      <figure class="apercu-lien reveal">
-        <img src="img/apercu-lien.webp" alt="L'aperçu du lien tel que tes amis le verront : le titre « ton année avec claude » sur fond bleu, avec une carte d'exemple." width="1200" height="630" loading="lazy">
-      </figure>
       <div class="partage-site-actions reveal">
         <div class="groupe-partage">
           <button class="btn groupe-partage-btn" id="partager-site" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>Partager le lien</button>
@@ -411,9 +419,9 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
         </div>
         <ul class="partage-reseaux" aria-label="Ou directement sur">
           <li><a class="lien lien-action" data-partage-reseau="linkedin" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dlinkedin%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=Fais%20ton%20Claude%20Wrap%202026%20%3A&amp;url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dx%26utm_medium%3Dpartage"><svg class="ico logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Fais%20ton%20Claude%20Wrap%202026%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dwhatsapp%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1.2-3.9A7.8 7.8 0 1 1 8.6 18.4z"/><path d="M9.3 8.8c.2 2.6 2.4 5 5.2 5.7l1-1.1-1.6-.9-.8.6c-1-.5-1.8-1.3-2.3-2.3l.6-.8-.9-1.6z"/></svg>WhatsApp<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="email" href="mailto:?subject=Fais%20ton%20Claude%20Wrap%202026&amp;body=Le%20r%C3%A9capitulatif%20de%20ton%20ann%C3%A9e%20avec%20Claude%2C%20gratuit%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Demail%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg>E-mail</a></li>
+          <li><a class="lien lien-action" data-partage-reseau="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=J'ai%20fait%20le%20r%C3%A9cap%20de%20mon%20ann%C3%A9e%20avec%20Claude%2C%20en%20cartes%2C%20et%20j'ai%20re%C3%A7u%20des%20conseils%20pour%20passer%20au%20niveau%20sup%C3%A9rieur.%20Fais%20le%20tien%2C%20c'est%20gratuit%20%3A&amp;url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dx%26utm_medium%3Dpartage"><svg class="ico logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a></li>
+          <li><a class="lien lien-action" data-partage-reseau="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=J'ai%20fait%20le%20r%C3%A9cap%20de%20mon%20ann%C3%A9e%20avec%20Claude%2C%20en%20cartes%2C%20et%20j'ai%20re%C3%A7u%20des%20conseils%20pour%20passer%20au%20niveau%20sup%C3%A9rieur.%20Fais%20le%20tien%2C%20c'est%20gratuit%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dwhatsapp%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1.2-3.9A7.8 7.8 0 1 1 8.6 18.4z"/><path d="M9.3 8.8c.2 2.6 2.4 5 5.2 5.7l1-1.1-1.6-.9-.8.6c-1-.5-1.8-1.3-2.3-2.3l.6-.8-.9-1.6z"/></svg>WhatsApp<span class="sr-only"> (nouvel onglet)</span></a></li>
+          <li><a class="lien lien-action" data-partage-reseau="email" href="mailto:?subject=Fais%20ton%20Claude%20Wrap%202026&amp;body=J'ai%20fait%20le%20r%C3%A9cap%20de%20mon%20ann%C3%A9e%20avec%20Claude%2C%20en%20cartes%2C%20et%20j'ai%20re%C3%A7u%20des%20conseils%20pour%20passer%20au%20niveau%20sup%C3%A9rieur.%20Fais%20le%20tien%2C%20c'est%20gratuit%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Demail%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg>E-mail</a></li>
         </ul>
       </div>
       <p class="partage-site-etat" id="partager-site-etat" role="status" aria-live="polite"></p>
@@ -424,15 +432,15 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap apropos-grid">
       <img class="apropos-photo reveal" src="img/opaline.webp" alt="Portrait d'Opaline Mustière" width="960" height="924" loading="lazy">
       <div class="reveal">
-        <h2 class="h2" id="apropos-titre">Derrière le <em>wrap</em></h2>
-        <p class="lede">Je suis Opaline Mustière, product designer. J'ai construit ce wrap pour revoir ma propre année avec Claude, puis je l'ai ouvert à tout le monde, en code libre.</p>
-        <a class="btn outline" href="https://opaline.design">Voir mon portfolio</a>
+        <h2 class="h2" id="apropos-titre">Derrière le <em>Wrapped</em></h2>
+        <p class="lede">Hello, je suis Opaline Mustière, product designer. Récemment, je me suis demandé si Claude allait faire le sien, de la même manière que Spotify avait sorti son Wrapped 2026. J'ai beau chercher partout, je ne l'ai pas trouvé. Alors j'ai créé le mien et je l'ai ouvert à tout le monde !</p>
+        <a class="btn outline" href="https://opaline.design" target="_blank" rel="noopener">Voir mon portfolio<svg class="ico-externe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5"/><path d="M17.5 13.5v4.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4.5"/></svg><span class="sr-only"> (nouvel onglet)</span></a>
         <div class="suite si-lead" id="suite">
           <p class="suite-titre">On reste en contact ?</p>
           <div class="suite-liens">
-            <a class="btn outline" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
-            <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
-            <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
           </div>
           <!-- le mot doux (chantier D) : une question, un bouton qui déplie le champ, un e-mail facultatif ; envoyé à la fonction de la meta lead-endpoint avec objet "mot" -->
           <div class="mot si-lead" id="mot">
@@ -463,18 +471,43 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap">
       <h2 class="h2 reveal">Vos questions, des <em>réponses</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton wrap nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon wrap » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton wrap part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton wrap partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton wrap.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>
-        <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon wrap », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon wrap ».</p></details>
-        <details><summary>Mon wrap se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
-        <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui, avec ton export de données : dans l'application ou sur le site, va dans Réglages, Confidentialité, Exporter les données, et tu reçois un zip par e-mail. Dépose-le dans « Je crée mon wrap » et la page mesure dans ton navigateur tes heures, tes mois, ton rythme et ta première demande, sans que le fichier quitte ton appareil. Claude complète ensuite ton profil et les textes avec un prompt que la page te prépare.</p></details>
-        <details><summary>Et si j'utilise Claude Code ?</summary><p>Prends l'onglet « Claude Code » de « Je crée mon wrap » : deux commandes lancent le script du dépôt, qui lit tes transcripts en local et mesure tes heures, tes projets, tes outils et ton rythme au lieu de les estimer. Le script n'envoie rien, et il copie ton bloc pour que tu le colles dans la page. Comme Claude Code efface ses transcripts au bout de 30 jours par défaut, ta page te donne aussi un prompt pour garder les prochains.</p></details>
+        <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon Wrapped », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon Wrapped ».</p></details>
+        <details><summary>Mon Wrapped se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
+        <details><summary>Je n'ai pas Claude Code, je peux quand même mesurer ?</summary><p>Oui, avec ton export de données : dans l'application ou sur le site, va dans Réglages, Confidentialité, Exporter les données, et tu reçois un zip par e-mail. Dépose-le dans « Je crée mon Wrapped » et la page mesure dans ton navigateur tes heures, tes mois, ton rythme et ta première demande, sans que le fichier quitte ton appareil. Claude complète ensuite ton profil et les textes avec un prompt que la page te prépare.</p></details>
+        <details><summary>Et si j'utilise Claude Code ?</summary><p>Prends l'onglet « Claude Code » de « Je crée mon Wrapped » : deux commandes lancent le script du dépôt, qui lit tes transcripts en local et mesure tes heures, tes projets, tes outils et ton rythme au lieu de les estimer. Le script n'envoie rien, et il copie ton bloc pour que tu le colles dans la page. Comme Claude Code efface ses transcripts au bout de 30 jours par défaut, ta page te donne aussi un prompt pour garder les prochains.</p></details>
         <details><summary>Je dois répondre à des questions ?</summary><p>Non, sauf si tu en as envie : par défaut, Claude fait une version clé en main et te pose au plus trois questions, si une information indispensable lui manque. Écris-lui « interview » pour raconter ton année toi-même, par petits groupes de questions.</p></details>
         <details><summary>Je peux corriger ce que Claude a écrit ?</summary><p>Oui, le bloc est du texte : modifie-le avant de le coller et recolle-le autant de fois que tu veux, puisque les textes de Claude restent des brouillons.</p></details>
         <details><summary>C'est un produit Anthropic ?</summary><p>Non, c'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT, et « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien.</p></details>
         <details><summary>Et ChatGPT, Mistral, les autres ?</summary><p>Pas pour l'instant, parce que le prompt et le script sont écrits pour Claude, et si l'outil s'ouvre un jour à d'autres assistants, il changera de nom.</p></details>
       </div>
-      <div class="actions reveal"><button class="btn" type="button" data-ouvrir-creer>Je crée mon wrap</button></div>
+    </div>
+  </section>
+
+  <!-- la section de fin, en vitrine : ce que le Wrapped rapporte (des conseils à mettre en place en 2027), puis le bouton plein qui ouvre la boîte ;
+       la note de résolutions se coche à l'arrivée, et reste cochée et immobile sous mouvement réduit (app.js) -->
+  <section class="resolutions vitrine-only" id="resolutions" aria-labelledby="resolutions-titre">
+    <div class="wrap resolutions-grid">
+      <div class="resolutions-texte">
+        <h2 class="h2 reveal" id="resolutions-titre">Tes <em>résolutions</em> 2027, Claude les a déjà écrites</h2>
+        <ul class="resolutions-points reveal">
+          <!-- quatorze : les quinze cartes possibles d'app.js moins celle de l'atelier et du produit, que ni le prompt ni le script ne donnent -->
+          <li>Jusqu'à 14 cartes de ton année, à garder et à partager.</li>
+          <li>Des conseils sur mesure, avec les fiches officielles de Claude.</li>
+          <li>Gratuit, en deux copier-coller.</li>
+        </ul>
+        <div class="row reveal"><button class="btn" type="button" data-ouvrir-creer>Je crée mon Wrapped</button></div>
+      </div>
+      <div class="resolutions-note reveal" id="resolutions-note" aria-hidden="true">
+        <p class="resolutions-note-titre">Mes résolutions 2027</p>
+        <ul>
+          <li><span class="case"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.5l4 4L18 8"/></svg></span>Écrire mon CLAUDE.md</li>
+          <li><span class="case"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.5l4 4L18 8"/></svg></span>Tester le mode plan</li>
+          <li><span class="case"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.5l4 4L18 8"/></svg></span>Ranger mes routines en skills</li>
+          <li><span class="case"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.5l4 4L18 8"/></svg></span>Brancher mes outils avec MCP</li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
@@ -482,11 +515,11 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
 <dialog class="wd" id="creer" aria-labelledby="creer-titre">
   <form class="wd-form" id="coller" method="dialog" novalidate>
     <header class="wd-head">
-      <h2 class="wd-titre" id="creer-titre" tabindex="-1" autofocus>Crée ton wrap</h2>
+      <h2 class="wd-titre" id="creer-titre" tabindex="-1" autofocus>Crée ton Wrapped</h2>
       <button class="wd-fermer" id="creer-fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="wd-corps">
-      <div class="wd-onglets" role="tablist" aria-label="Comment créer ton wrap">
+      <div class="wd-onglets" role="tablist" aria-label="Comment créer ton Wrapped">
         <button type="button" role="tab" id="onglet-prompt" aria-selected="true" aria-controls="panneau-prompt">Le prompt</button>
         <button type="button" role="tab" id="onglet-export" aria-selected="false" aria-controls="panneau-export" tabindex="-1">Mon export</button>
         <button type="button" role="tab" id="onglet-code" aria-selected="false" aria-controls="panneau-code" tabindex="-1">Claude Code</button>
@@ -558,7 +591,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
         </ol>
       </div>
       <div class="wd-panneau wd-maj" id="panneau-maj" hidden>
-        <p class="wd-maj-texte">Colle ce que Claude t'a rendu, un bloc entier ou une seule section, et ton wrap garde tout le reste.</p>
+        <p class="wd-maj-texte">Colle ce que Claude t'a rendu, un bloc entier ou une seule section, et ton Wrapped garde tout le reste.</p>
         <div class="wd-ligne"><label for="json-maj"><b>Colle sa réponse ici</b></label></div>
         <textarea class="wd-zone" id="json-maj" rows="6" spellcheck="false" placeholder="Toute sa réponse, même avec du texte autour" aria-describedby="erreur-json confid"></textarea>
       </div>
@@ -574,11 +607,11 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
             <li><b>Dans Claude Code, au terminal</b><span>Prends l'onglet « Claude Code » de cette boîte : deux commandes lancent le script qui mesure tes sessions au lieu de les estimer.</span></li>
             <li><b>Dans VS Code</b><span>Ouvre son terminal et suis le même onglet « Claude Code », qui mesure de la même façon.</span></li>
           </ul>
-          <h3>Si ton wrap se trompe</h3>
+          <h3>Si ton Wrapped se trompe</h3>
           <p>Claude ne raconte que ce qu'il voit depuis l'endroit où tu lui parles : ton historique et sa mémoire quand tu les as activés sur claude.ai et dans l'application, ou tes sessions encore sur le disque dans Claude Code, qui efface celles de plus de 30 jours. Relance le prompt là où tu travailles le plus, dépose ton export dans l'onglet « Mon export », ou complète ensuite les sections qui manquent.</p>
           <h3>En dernier recours, le plan B</h3>
-          <p>Ce prompt envoie Claude lire les consignes du wrap sur GitHub, si bien qu'il marche même quand la page ne te donne pas le sien.</p>
-          <pre class="wd-code"><code id="planb">Va lire les consignes du « Wrap Claude 2026 » à cette adresse : https://raw.githubusercontent.com/antidoteforai-netizen/claude-wrapped2026/main/site/prompt-wrap.md (le dépôt entier est sur https://github.com/antidoteforai-netizen/claude-wrapped2026). Suis-les pour faire le bilan de mon année avec toi, puis rends-moi un seul bloc de code JSON valide qui suit leur schéma. Si tu ne peux pas ouvrir l'adresse, dis-le-moi au lieu d'inventer le schéma.</code></pre>
+          <p>Ce prompt envoie Claude lire les consignes du Wrapped sur GitHub, si bien qu'il marche même quand la page ne te donne pas le sien.</p>
+          <pre class="wd-code"><code id="planb">Va lire les consignes du « Claude Wrapped 2026 » à cette adresse : https://raw.githubusercontent.com/antidoteforai-netizen/claude-wrapped2026/main/site/prompt-wrap.md (le dépôt entier est sur https://github.com/antidoteforai-netizen/claude-wrapped2026). Suis-les pour faire le bilan de mon année avec toi, puis rends-moi un seul bloc de code JSON valide qui suit leur schéma. Si tu ne peux pas ouvrir l'adresse, dis-le-moi au lieu d'inventer le schéma.</code></pre>
           <div class="wd-aide-actions">
             <button class="btn outline" id="copier-planb" type="button">Copier le prompt du plan B</button>
             <a class="lien" href="https://github.com/antidoteforai-netizen/claude-wrapped2026" target="_blank" rel="noopener">Le dépôt sur GitHub<span class="sr-only"> (nouvel onglet)</span></a>
@@ -590,23 +623,23 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     <footer class="wd-pied">
       <div class="wd-ligne wd-confid" id="confid"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span class="sans-lead">Tout reste dans ton navigateur.</span><span class="si-lead">Ton bloc reste dans ton navigateur, et ton résultat ne part que vers ton e-mail.</span><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-confid" aria-label="Plus d'infos sur tes données">i</button></div>
       <p class="wd-info-texte" id="info-confid" hidden><span class="sans-lead">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class="si-lead">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils et la planche de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.</p>
-      <button class="btn wd-cta" type="submit">Afficher mon wrap</button>
+      <button class="btn wd-cta" type="submit">Afficher mon Wrapped</button>
     </footer>
   </form>
-  <!-- parcours : l'écran de l'e-mail, entre le collage et l'affichage du wrap (opaline.design seulement, si-lead) -->
+  <!-- parcours : l'écran de l'e-mail, entre le collage et l'affichage du Wrapped (opaline.design seulement, si-lead) -->
   <form class="wd-form wd-email si-lead" id="ecran-email" hidden novalidate aria-labelledby="email-titre">
     <header class="wd-head">
-      <h2 class="wd-titre" id="email-titre" tabindex="-1">Ton wrap est prêt !</h2>
+      <h2 class="wd-titre" id="email-titre" tabindex="-1">Ton Wrapped est prêt !</h2>
       <button class="wd-fermer" type="button" data-fermer-creer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="wd-corps">
       <p class="wd-bravo" id="email-bravo">Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.</p>
-      <label class="wd-label" for="wrap-email">Ton e-mail</label>
-      <input class="wd-champ" id="wrap-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-erreur email-age">
+      <label class="wd-label" for="wrap-email">Ton e-mail, pour recevoir ton résultat</label>
+      <input class="wd-champ" id="wrap-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-erreur email-age">
       <div class="wd-message" id="email-erreur" role="alert"></div>
       <fieldset class="wd-choix">
         <legend>Et si tu veux</legend>
-        <label class="kit-consent"><input type="checkbox" name="etude"><span>J'autorise à partager mes résultats afin de participer à une future étude.</span></label>
+        <label class="kit-consent"><input type="checkbox" name="etude"><span>J'autorise à partager mes résultats afin de participer à une étude.</span></label>
         <label class="kit-consent"><input type="checkbox" name="ressources"><span>Je veux recevoir les prochaines ressources d'Opaline, dont les résultats de l'étude. Désinscription en un clic.</span></label>
       </fieldset>
       <p class="wd-age" id="email-age">Tu confirmes avoir 15 ans ou plus, et ce que je fais de ton e-mail tient en quelques lignes dans <button class="lien" type="button" data-confidentialite>confidentialité</button>.</p>
@@ -626,7 +659,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     </header>
     <div class="wd-corps conf-corps">
       <p><b>Qui :</b> moi, Opaline Mustière, à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</p>
-      <p><b>Pour quoi :</b> t'ouvrir ton wrap et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une future étude, sans ton nom, ou mes prochaines ressources, dont les résultats de l'étude.</p>
+      <p><b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une future étude, sans ton nom, ou mes prochaines ressources, dont les résultats de l'étude.</p>
       <p class="conf-envoi">Ton résultat et tes cartes partent par e-mail, seulement à l'adresse qui les demande.</p>
       <p><b>Où :</b> chez Brevo, dans l'Union européenne.</p>
       <p><b>Combien de temps :</b> le temps de l'étude, 24 mois au plus.</p>
@@ -643,11 +676,11 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <button class="wd-fermer" type="submit" value="non" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="wd-corps">
-      <p class="confirme-texte" id="confirme-texte">Ton wrap sera effacé de ce navigateur, et tu pourras en coller un nouveau quand tu veux.</p>
+      <p class="confirme-texte" id="confirme-texte">Ton Wrapped sera effacé de ce navigateur, et tu pourras en coller un nouveau quand tu veux.</p>
     </div>
     <footer class="wd-pied confirme-actions">
-      <button class="btn outline" type="submit" value="non">Garder mon wrap</button>
-      <button class="btn danger" type="submit" value="oui">Effacer mon wrap</button>
+      <button class="btn outline" type="submit" value="non">Garder mon Wrapped</button>
+      <button class="btn danger" type="submit" value="oui">Effacer mon Wrapped</button>
     </footer>
   </form>
 </dialog>
@@ -655,15 +688,15 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 <svg class="flammes" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 160V120 C10 120 14 122 20 112 C26 126 32 116 40 120 C47 126 50 140 54 130 C58 144 62 122 68 126 C75 126 78 108 82 98 C86 112 90 122 96 126 C103 114 106 74 110 64 C114 78 118 110 124 114 C131 120 134 140 138 130 C142 144 146 116 152 120 C164 114 169 140 176 130 C183 144 190 110 200 114 C207 120 210 74 214 64 C218 78 222 116 228 120 C235 114 238 74 242 64 C246 78 250 110 256 114 C264 126 268 60 273 50 C278 64 283 122 290 126 C304 126 310 140 318 130 C326 144 335 122 346 126 C360 114 366 92 374 82 C382 96 391 110 402 114 C410 126 414 140 419 130 C424 144 429 122 436 126 C444 120 448 108 453 98 C458 112 463 116 470 120 C478 114 482 74 487 64 C492 78 497 110 504 114 C518 126 524 108 532 98 C540 112 549 122 560 126 C568 126 572 140 577 130 C582 144 587 122 594 126 C608 114 614 60 622 50 C630 64 639 110 650 114 C660 126 664 140 670 130 C676 144 682 122 690 126 C697 114 700 74 704 64 C708 78 712 110 718 114 C732 120 738 122 746 112 C754 126 763 116 774 120 C788 120 794 92 802 82 C810 96 819 116 830 120 C842 120 847 74 854 64 C861 78 868 116 878 120 C888 114 892 108 898 98 C904 112 910 110 918 114 C926 114 930 60 935 50 C940 64 945 110 952 114 C959 120 962 74 966 64 C970 78 974 116 980 120 C994 120 1000 92 1008 82 C1016 96 1025 116 1036 120 C1048 126 1053 108 1060 98 C1067 112 1074 122 1084 126 C1091 126 1094 140 1098 130 C1102 144 1106 122 1112 126 C1124 120 1129 122 1136 112 C1143 126 1150 116 1160 120 C1168 120 1172 92 1177 82 C1182 96 1187 116 1194 120 C1201 114 1204 60 1208 50 C1212 64 1216 110 1222 114 C1236 120 1242 74 1250 64 C1258 78 1267 116 1278 120 C1288 120 1292 60 1298 50 C1304 64 1310 116 1318 120 C1332 126 1338 92 1346 82 C1354 96 1363 122 1374 126 C1386 114 1391 140 1398 130 C1405 144 1412 110 1422 114 C1432 126 1436 92 1442 82 C1448 96 1454 122 1462 126 L1440 120V160Z"/></svg>
 <footer class="foot">
   <div class="wrap">
-    <a class="brand foot-brand" href="#debut" aria-label="Wrap Claude 2026, retour en haut">
+    <a class="brand foot-brand" href="#debut" aria-label="Claude Wrapped 2026, retour en haut">
       <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>
-      <span>Wrap Claude 2026</span>
+      <span>Claude Wrapped 2026</span>
     </a>
     <small id="pied"></small>
     <div class="foot-bas">
       <small>Projet personnel d'<a class="foot-lien" href="https://opaline.design">Opaline Mustière<span class="foot-vignette" aria-hidden="true"><img src="img/vignette-opaline.jpg" alt="" width="640" height="400" loading="lazy" decoding="async"></span></a>, en code ouvert sur <a class="foot-lien" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub<span class="foot-vignette" aria-hidden="true"><img src="img/vignette-github.jpg" alt="" width="640" height="400" loading="lazy" decoding="async"></span></a> et sans lien avec Anthropic, qui édite Claude.</small>
       <ul class="foot-contact" aria-label="Contact et réseaux">
-        <li><a class="foot-reseau" href="mailto:bonjour@opaline.design" aria-label="M'écrire à bonjour@opaline.design" data-reseau="email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg><span>bonjour@opaline.design</span></a></li>
+        <li class="foot-mail"><a class="foot-reseau" href="mailto:bonjour@opaline.design" aria-label="M'écrire à bonjour@opaline.design" data-reseau="email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg><span>bonjour@opaline.design</span></a><button class="foot-copier" type="button" aria-label="Copier l'adresse e-mail" data-copier="bonjour@opaline.design"><svg class="i-copie" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5A2 2 0 0 0 13.5 4.5h-7A2 2 0 0 0 4.5 6.5v7a2 2 0 0 0 2 2h2"/></svg><svg class="i-coche" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button></li>
         <li><a class="foot-reseau" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" aria-label="Instagram (nouvel onglet)" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></a></li>
         <li><a class="foot-reseau" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" aria-label="LinkedIn (nouvel onglet)" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg></a></li>
         <li><a class="foot-reseau" href="https://x.com/opalinedesign" target="_blank" rel="noopener" aria-label="X (nouvel onglet)" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
@@ -672,11 +705,15 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     <p class="foot-legal"><a class="foot-lien" href="https://opaline.design/mentions-legales#wrap">Mentions légales et confidentialité</a><span>Sans cookie, sans publicité</span></p>
   </div>
 </footer>
+<!-- les deux raccourcis du coin, chacun avec son infobulle à gauche (survol à la souris et focus au clavier, jamais au toucher) ; « Recommencer mon Wrapped » n'existe qu'avec un Wrapped affiché -->
 <div class="coin" id="coin">
-  <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Je revis mon année depuis le début, sans effacer mon wrap" title="Revivre mon année depuis le début, mon wrap reste là"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
-  <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Recommencer mon Wrapped"><span class="coin-bulle" aria-hidden="true">Recommencer mon Wrapped</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
+  <a class="coin-btn" href="#debut" aria-label="Aller en haut"><span class="coin-bulle" aria-hidden="true">Aller en haut</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
-<script src="i18n.js?v=34"></script>
-<script src="app.js?v=34"></script>
+<!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+<script src="i18n.js?v=35"></script>
+<script src="retours.js?v=35"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>

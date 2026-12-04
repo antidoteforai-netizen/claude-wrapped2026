@@ -1,4 +1,4 @@
-# Wrap Claude 2026
+# Claude Wrapped 2026
 
 **Je ne récolte aucune donnée, et ce produit n'est pas en partenariat avec Anthropic**, l'éditeur de Claude : projet personnel, indépendant, en code ouvert. Détail dans « Vie privée et indépendance ».
 

@@ -4,6 +4,9 @@ const $ = (s, r = document) => r.querySelector(s);
 /* la langue de la page (i18n.js, chargé avant) : $t traduit une phrase française par sa clé, comme le useT du portfolio ; sans i18n.js, tout reste en français */
 const I18N = window.I18N || { LANG: "fr", tables: {}, $t: (s, v) => (v ? String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] == null ? "" : String(v[k]))) : s) };
 const { $t } = I18N, EN = I18N.LANG === "en";
+/* les toasts et les sons (retours.js, chargé juste avant) : les messages d'état passagers partent dans un toast, les erreurs à corriger restent en ligne */
+/* « Ret » et pas « R », qui désigne le rythme dans le rendu */
+const Ret = window.Retours || { toast: () => 0, fermer() {}, son() {}, celebrer() {} };
 /* « fr » formate un nombre à la manière de la langue de la page (1 234,5 ou 1,234.5) */
 const fr = (n, d = 0) => new Intl.NumberFormat(EN ? "en-US" : "fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
 /* une heure écrite en texte (« 21 h », « 9 h 30 », « 9 pm », « 9:30 am ») devient un nombre de 0 à 23 */
@@ -12,9 +15,38 @@ const heureNum = (s) => { const m = String(s == null ? "" : s).trim().match(/^(\
 const etiquetteHeure = (h) => (EN ? `${h % 12 || 12}${h < 12 ? "am" : "pm"}` : `${h} h`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+/* les liens externes s'ouvrent dans un nouvel onglet, avec la petite flèche de « Voir mon portfolio » et « (nouvel onglet) » pour les lecteurs d'écran ;
+   le logo (#debut) et les liens mailto restent dans la page. Repassé après le rendu, pour les liens écrits par app.js (conseils, doc) */
+const FLECHE_EXTERNE = `<svg class="ico-externe" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5"/><path d="M17.5 13.5v4.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4.5"/></svg>`;
+const marquerExternes = (racine = document) => racine.querySelectorAll('a[href^="http"]').forEach((a) => {
+  if (a.dataset.externe || a.closest("[inert]")) return;
+  a.dataset.externe = "1"; a.target = "_blank"; a.rel = "noopener";
+  const nomA = a.getAttribute("aria-label"), dit = /nouvel onglet|new tab/i;
+  if (nomA) { if (!dit.test(nomA)) a.setAttribute("aria-label", `${nomA} ${$t("(nouvel onglet)")}`); }
+  else if (![...a.querySelectorAll(".sr-only")].some((x) => dit.test(x.textContent))) a.insertAdjacentHTML("beforeend", `<span class="sr-only"> ${esc($t("(nouvel onglet)"))}</span>`);
+  if (!a.querySelector(".ico-externe")) { const ref = a.querySelector(".sr-only, .foot-vignette"); if (ref) ref.insertAdjacentHTML("beforebegin", FLECHE_EXTERNE); else a.insertAdjacentHTML("beforeend", FLECHE_EXTERNE); }
+});
+marquerExternes();
+/* le bouton qui copie l'adresse du pied de page : l'icône devient une coche avec un petit pop, un toast le dit (et le son, s'ils jouent), puis tout revient
+   au bout de deux secondes ; si le navigateur refuse, l'adresse est sélectionnée pour un copier au clavier */
+document.querySelectorAll("[data-copier]").forEach((b) => {
+  let retour = 0;
+  b.addEventListener("click", async () => {
+    const texte = b.dataset.copier;
+    try {
+      await navigator.clipboard.writeText(texte);
+      clearTimeout(retour); b.classList.remove("copie-ok"); void b.offsetWidth; b.classList.add("copie-ok");
+      Ret.toast({ texte: $t("Adresse copiée !"), son: "copie" });
+      retour = setTimeout(() => b.classList.remove("copie-ok"), 2000);
+    } catch {
+      const cible = b.parentElement.querySelector("a span") || b.parentElement; const sel = getSelection(); sel.removeAllRanges(); const r = document.createRange(); r.selectNodeContents(cible); sel.addRange(r);
+      Ret.toast({ texte: $t("Ton navigateur a bloqué la copie, alors l'adresse est sélectionnée : copie-la avec ton clavier."), etat: "erreur" });
+    }
+  });
+});
 
 /* Mesure d'audience : Umami sans cookie, chargé seulement sur opaline.design (ni en local, ni dans les copies du dépôt),
-   six étapes comptées (bouton, début, wrap généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Brevo. */
+   six étapes comptées (bouton, début, Wrapped généré, export, partage, e-mail) et jamais une donnée du wrap. Les UTM du lien d'arrivée suivent l'e-mail jusque dans Brevo. */
 const mesure = /(^|\.)opaline\.design$/.test(location.hostname), fileMesure = [];
 if (mesure && !document.querySelector("script[data-website-id]")) {
   const s = document.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js";
@@ -59,7 +91,7 @@ const EMBLEMES = {
   /* deux pistes qui avancent côte à côte et se rejoignent */
   parallele: E(`<rect x="52" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="112" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="58" y="84" width="24" height="76" rx="12" fill="${clay}"/><rect x="118" y="112" width="24" height="48" rx="12" fill="${clay}"/><circle cx="70" cy="72" r="9" fill="${ink}"/><circle cx="130" cy="100" r="9" fill="${ink}"/><path d="M70 176c0-8 60-8 60 0" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`)
 };
-/* les cinq niveaux génériques du wrap, du premier essai à la maîtrise, chacun avec l'emblème d'une famille : #monter les montre, et la carte du profil y place la personne */
+/* les cinq niveaux génériques du Wrapped, du premier essai à la maîtrise, chacun avec l'emblème d'une famille : #monter les montre, et la carte du profil y place la personne */
 const NIVEAUX = [["explorateur", "Curieux"], ["planificateur", "Apprenti"], ["batisseur", "Bricoleur"], ["orchestrateur", "Chef d'orchestre"], ["automatise", "Maestro"]];
 /* coche et croix des familles, en SVG : la famille active, ou pas encore */
 const COCHE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`;
@@ -146,12 +178,12 @@ document.addEventListener("click", async (e) => {
   const etat = b.nextElementSibling;
   try {
     await navigator.clipboard.writeText(b.dataset.prompt);
-    b.dataset.busy = "1"; b.classList.add("balaye");
+    b.dataset.busy = "1"; b.classList.add("balaye"); etat.textContent = "";
+    Ret.toast({ texte: $t("Prompt « {nom} » copié : colle-le dans Claude.", { nom: b.dataset.nom }), son: "copie" });
     await fondu(b, $t("Copié"));
-    etat.textContent = $t("Prompt « {nom} » copié : colle-le dans Claude.", { nom: b.dataset.nom });
     setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
   }
-  catch { etat.textContent = $t("Copie refusée par ton navigateur, mais pas de panique : sélectionne le texte ci-dessous et copie-le."); etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
+  catch { Ret.son("erreur"); etat.textContent = $t("Copie refusée par ton navigateur, mais pas de panique : sélectionne le texte ci-dessous et copie-le."); etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
 });
 
 /* Ce que fait un outil, en huit mots au plus : le champ desc du bloc d'abord, sinon ce petit dictionnaire des outils connus, sinon rien */
@@ -197,7 +229,7 @@ const list = (titre, icon, arr, mcp = false) => {
   return `<div class="list"><h3>${ICONES[icon] ? `<span class="list-ico">${ICONES[icon]}</span>` : ""}<span class="list-titre">${titre}</span><small class="list-total">${fr(somme)} ${somme > 1 ? $t("appels") : $t("appel")}</small></h3><ol>${arr.map((x) => { const d = descOutil(x, mcp); return `<li><span class="nom"><span>${esc(x.nom)}</span>${d ? `<small class="desc">${esc(d)}</small>` : ""}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`; }).join("")}</ol></div>`;
 };
 
-/* Source des données : le wrap collé par la personne (gardé dans son navigateur seulement), sinon l'exemple data.json */
+/* Source des données : le Wrapped collé par la personne (gardé dans son navigateur seulement), sinon l'exemple data.json */
 const CLE = "wrap-claude-2026";
 const lireStock = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch { return null; } };
 const stock = lireStock();
@@ -219,7 +251,7 @@ const MANQUES = {
   conclusion: ["L'an prochain", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"],
 };
 if (EN && I18N.tables.MANQUES) Object.assign(MANQUES, I18N.tables.MANQUES);
-const promptManque = (id) => $t("Dans mon bloc « Wrap Claude 2026 », la section « {section} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : {cles}), que je recollerai tel quel dans la page.", { section: MANQUES[id][0], cles: MANQUES[id][1] });
+const promptManque = (id) => $t("Dans mon bloc « Claude Wrapped 2026 », la section « {section} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : {cles}), que je recollerai tel quel dans la page.", { section: MANQUES[id][0], cles: MANQUES[id][1] });
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
 /* les sources et les limites se lisent comme des phrases, sans étiquette en gras devant : chaque morceau finit par un point, avec une majuscule de début de phrase */
@@ -233,7 +265,7 @@ const phrases = (...l) => l.filter((x) => !Object.hasOwn(STATUTS, txt(x).trim().
 
 /* Claude réagit sous le chiffre d'une carte : le tableau final de textes/BLAGUES.md, retenu par huit personas (compréhension 4,5 et plaisir 4 au moins,
    personne de gêné), où Claude se moque de ses propres tics et jamais de la personne. Chaque palier a son seuil, chaque texte son ressort ;
-   un palier que les personas n'ont pas validé reste vide, et la carte garde alors son chiffre sans phrase. {v} est la vraie valeur du wrap,
+   un palier que les personas n'ont pas validé reste vide, et la carte garde alors son chiffre sans phrase. {v} est la vraie valeur du Wrapped,
    {nom}, {mot} et {outil} viennent du bloc quand la carte les a. « seuils » range la valeur (le nombre de seuils franchis), « palier » le fait à la main. */
 const BLAGUES = {
   heures: { seuils: [40, 200], textes: [
@@ -312,7 +344,7 @@ const BLAGUES = {
 /* en anglais, les mêmes paliers et les mêmes ressorts, avec des blagues adaptées (i18n.js) plutôt que traduites */
 if (EN && I18N.tables.BLAGUES) Object.keys(BLAGUES).forEach((k) => { if (I18N.tables.BLAGUES[k]) BLAGUES[k].textes = I18N.tables.BLAGUES[k]; });
 /* règle de tirage de BLAGUES.md : le même tic lasse vite, alors un palier à deux variantes prend celle dont le ressort n'est pas encore sorti,
-   et chaque ressort apparaît au plus deux fois par wrap ; le compteur se remet à zéro à chaque rendu des cartes (blagues.reprendre()) */
+   et chaque ressort apparaît au plus deux fois par Wrapped ; le compteur se remet à zéro à chaque rendu des cartes (blagues.reprendre()) */
 let ressortsVus = {};
 /* blague(type, valeur, vars) : valeur est le vrai chiffre (ou l'heure en texte pour « pic ») ; vars.v remplace l'affichage du chiffre (« ≈312 ») */
 const blague = (type, valeur, vars = {}) => {
@@ -330,15 +362,15 @@ const blague = (type, valeur, vars = {}) => {
 blague.reprendre = () => { ressortsVus = {}; };
 
 /* parcours : le bloc collé. La réponse de Claude arrive souvent entière, avec du texte autour, des balises ```json ou des guillemets typographiques :
-   la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un wrap complet), sinon une ou plusieurs sections
-   dont toutes les clés sont celles d'un wrap (le morceau qui complète un wrap affiché). Sans rien de bon, elle dit pourquoi : vide, rien, coupe ou abime. */
+   la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un Wrapped complet), sinon une ou plusieurs sections
+   dont toutes les clés sont celles d'un Wrapped (le morceau qui complète un Wrapped affiché). Sans rien de bon, elle dit pourquoi : vide, rien, coupe ou abime. */
 const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source", "conseils"];
 const finObjet = (s, i) => { let d = 0, chaine = false; for (let j = i; j < s.length; j++) { const c = s[j]; if (chaine) { if (c === "\\") j++; else if (c === '"') chaine = false; } else if (c === '"') chaine = true; else if (c === "{") d++; else if (c === "}" && !--d) return j; } return -1; };
 const reparerJson = (s) => s.replace(/[“”„‟″]/g, '"').replace(/[  ]/g, " ").replace(/,(\s*[}\]])/g, "$1");
 const extraireBloc = (texte) => {
   const brut = String(texte || "").replace(/^﻿/, "").replace(/[​-‍⁠]/g, "");
   if (!brut.trim()) return { raison: "vide" };
-  let coupe = false, abime = false;
+  let coupe = false, abime = false, autre = false;
   const lire = (s) => {
     /* un morceau n'est jamais pris à l'intérieur d'un bloc coupé ou abîmé : ce serait une sous-partie, pas une section */
     let complet = null, morceau = null, apresCoupe = false, casseJusqua = -1;
@@ -349,21 +381,37 @@ const extraireBloc = (texte) => {
       if (!o || typeof o !== "object" || Array.isArray(o)) continue;
       if (o.periode) complet = o;
       else if (!apresCoupe && i > casseJusqua && !morceau && Object.keys(o).length && Object.keys(o).every((k) => CLES_WRAP.includes(k))) morceau = o;
+      /* un JSON propre mais qui n'est pas un Wrapped (une autre réponse de Claude, un fichier de réglages) : on le dit autrement qu'un bloc abîmé */
+      else if (i > casseJusqua && !morceau) autre = true;
       i = f;
     }
     return complet ? { bloc: complet } : morceau ? { bloc: morceau, morceau: true } : null;
   };
   /* sans accolades autour : « "heures": { … } » tel que Claude rend parfois un morceau */
   const nu = brut.replace(/```(?:json)?/gi, "").trim();
-  return lire(brut) || lire(reparerJson(brut)) || (/^"[a-z_]+"\s*:/.test(nu) && lire(`{${reparerJson(nu)}}`)) || { raison: coupe ? "coupe" : abime ? "abime" : "rien" };
+  if (/^\s*\[/.test(nu)) autre = true;
+  return lire(brut) || lire(reparerJson(brut)) || (/^"[a-z_]+"\s*:/.test(nu) && lire(`{${reparerJson(nu)}}`)) || { raison: coupe ? "coupe" : abime ? "abime" : autre ? "autre" : "rien" };
 };
 /* les messages d'aide de la boîte : la réassurance d'abord, puis le geste qui marche, jamais la cause technique */
 const AIDE_COLLAGE = {
   rien: $t("Rien de grave, il me manque juste le bloc de Claude : sous son bloc de code, le bouton Copier prend tout ce qu'il faut, et tu peux le recoller ici même avec du texte autour."),
-  coupe: $t("Rien de grave, le bloc s'arrête juste avant la fin, ce qui arrive quand la réponse est longue : écris « continue » à Claude, puis recolle sa réponse en entier."),
-  abime: $t("Rien de grave, le bloc est presque bon mais un caractère le gêne : demande à Claude de te le rendre en un seul bloc de code, puis recolle-le ici."),
-  morceau: $t("Ce morceau complète un wrap déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début.")
+  coupe: $t("Rien de grave, le bloc s'arrête avant la fin, ce qui arrive quand la réponse de Claude est longue : écris-lui « continue » ou « redonne le bloc en entier », puis recolle toute sa réponse ici."),
+  abime: $t("Rien de grave, le bloc est presque bon mais un caractère le gêne : écris à Claude « redonne le bloc en entier », puis recolle sa réponse ici."),
+  autre: $t("Rien de grave, ce bloc n'est pas celui du Wrapped, il vient sûrement d'une autre réponse : recopie celle que Claude t'a donnée juste après le prompt du Wrapped, puis recolle-la ici."),
+  morceau: $t("Ce morceau complète un Wrapped déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début."),
+  maigre: $t("Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, puis recolle sa réponse ici.")
 };
+/* un bloc valide peut être incomplet : on compte les sections qui ont de quoi s'afficher, et un bloc qui n'en a aucune ne fait pas de Wrapped */
+const plein = (x) => x != null && x !== "" && !(Array.isArray(x) && !x.length) && !(typeof x === "object" && !Array.isArray(x) && !Object.keys(x).length);
+const SECTIONS_BLOC = [
+  (d) => d.heures && (d.heures.total != null || (d.heures.estimation && d.heures.estimation.retenue != null)),
+  (d) => d.profil && d.profil.titre, (d) => d.projets && plein(d.projets.top5), (d) => d.mois && plein(d.mois.classement),
+  (d) => d.aboutis && d.aboutis.total != null, (d) => (d.skills && plein(d.skills.top)) || (d.agents && plein(d.agents.top)),
+  (d) => d.connexions && (plein(d.connexions.mcp) || plein(d.connexions.outils) || plein(d.connexions.cli)),
+  (d) => d.rythme && (d.rythme.jour_semaine || d.rythme.heure_pic), (d) => d.titre_annee && d.titre_annee.titre,
+  (d) => d.conclusion && (plein(d.conclusion.mettre_en_place) || plein(d.conclusion.recommandations)), (d) => conseilsDe(d).length
+];
+const sectionsUtiles = (d) => SECTIONS_BLOC.filter((f) => { try { return !!f(d); } catch { return false; } }).length;
 const AIDE_IMPORT = {
   illisible: $t("Rien de grave, ce fichier ne s'ouvre simplement pas comme un export claude.ai : prends le zip reçu par e-mail après « Exporter les données », ou le fichier conversations.json qu'il contient."),
   absent: $t("Rien de grave, ce zip ne contient pas tes conversations : prends celui que Claude t'a envoyé par e-mail après « Exporter les données »."),
@@ -397,7 +445,7 @@ const donneesEtude = (d, chemin) => {
   Object.keys(out).forEach((k) => out[k] === undefined && delete out[k]);
   return out;
 };
-/* l'accord de téléchargement est lié au wrap : son identité (période et heures) est gardée avec lui ; un autre wrap collé, ou l'effacement, le fait oublier */
+/* l'accord de téléchargement est lié au Wrapped : son identité (période et heures) est gardée avec lui ; un autre Wrapped collé, ou l'effacement, le fait oublier */
 const ACCORD = "wrap-accord";
 const identite = (d) => ({ periode: txt(d && d.periode && d.periode.libelle), heures: d && d.heures && d.heures.total != null ? d.heures.total : null });
 const memeWrap = (a, b) => { if (!a || !b) return false; const x = identite(a), y = identite(b); return x.periode === y.periode && (x.heures == null || y.heures == null || x.heures === y.heures); };
@@ -435,7 +483,7 @@ if (EN && I18N.tables.CONSEILS) Object.keys(CONSEILS).forEach((k) => { if (I18N.
 MANQUES.niveau = [$t("Pour passer au niveau supérieur"), $t("conseils : trois à cinq objets { sujet, pourquoi }, où sujet est pris tel quel dans cette liste ({liste}) et pourquoi dit en une phrase, en me tutoyant, pourquoi ce sujet m'aiderait d'après ce que je n'ai pas encore exploré, sans aucune adresse web", { liste: Object.keys(CONSEILS).join(", ") })];
 const sansAccent = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 /* la sortie du terminal collée à la place du bloc : la ligne « OK : …wrap.json » du script, ou les lignes de git */
-const SORTIE_TERMINAL = /OK ?: .*wrap\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
+const SORTIE_TERMINAL = /OK ?: .*Wrapped\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
 /* une adresse web glissée dans le texte de Claude s'efface : la page ne montre que les liens de sa table */
 const sansAdresse = (t) => t.replace(/\s*\([^()]*(?:https?:\/\/|www\.)[^()]*\)/gi, "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/\(\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 /* les sujets du bloc, cinq au plus et sans doublon, seulement s'ils sont des clés de la table ; le « pourquoi » de Claude reste du texte, échappé à l'affichage */
@@ -448,7 +496,7 @@ const conseilsDe = (d) => {
   }
   return vus;
 };
-/* le champ resultat de l'e-mail « ton wrap », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
+/* le champ resultat de l'e-mail « ton Wrapped », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
    la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, la planche des cartes s'ajoute à l'envoi */
 const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", connecte: "Connecté", orchestrateur: "Orchestrateur", planificateur: "Planificateur", automatise: "Automatisé", parallele: "Parallèle" };
 /* un titre de profil écrit par le prompt anglais (« Builder-Explorer ») se ramène aux mêmes familles ; le serveur ne reçoit que les noms français */
@@ -479,7 +527,7 @@ const resultatDe = (d) => {
   return { ...(profil ? { profil } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet) };
 };
 
-/* les cartes du wrap, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton wrap est prêt » pour la planche jointe à l'e-mail,
+/* les cartes du Wrapped, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton Wrapped est prêt » pour la planche jointe à l'e-mail,
    alors que la page montre encore l'exemple ; seules les cartes dont la donnée existe sont gardées */
 function cartesDe(D) {
   const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
@@ -487,7 +535,7 @@ function cartesDe(D) {
   const K = D.calendrier, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
   /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
   const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
-  const hd = () => `<header><span>${$t("Wrap Claude 2026")}</span>${MARK}</header>`;
+  const hd = () => `<header><span>${$t("Claude Wrapped 2026")}</span>${MARK}</header>`;
   const ft = (cat) => `<footer><span>${esc(txt(D.periode && D.periode.libelle))}</span><span>${esc($t(cat))}</span></footer>`;
   const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
   const calendrier = () => {
@@ -512,7 +560,7 @@ function cartesDe(D) {
   /* « 3 fois », « une fois » ; « 3 times », « once » */
   const fois = (n) => (EN ? (n === 1 ? "once" : `${fr(n)} times`) : n === 1 ? "une fois" : `${fr(n)} fois`);
   const defs = [
-    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">${EN ? "Claude<br>Wrap<br>2026" : "Wrap<br>Claude<br>2026"}</p><p class="s">${$t("On regarde ton année ?")}</p></div>${shape("ring")}` }),
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">${"Claude<br>Wrapped<br>2026"}</p><p class="s">${$t("On regarde ton année ?")}</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">${EN ? `Your earliest request on record dates back to ${esc(PP.date.split(",")[0])}.` : `Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.`}</p><div class="term" aria-label="${esc($t("Premier prompt"))}"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">${$t("Tu as passé")}</p><p class="num">${HHtxt}</p><p class="t">${$t("heures avec Claude.")}</p>${est ? `<p class="s">${$t("{n} h mesurées, le reste estimé.", { n: fr(h.total, 1) })}</p>` : ""}${dit(blague("heures", HH, { v: HHtxt }))}</div>${shape("disc")}` }),
     () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">${$t("Ton Claude de l'année :")}</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${EN ? `${MO.top[0].part}% of your exchanges${MO.top[1] && MO.top[1].nom ? `, ahead of ${esc(nomModele(MO.top[1].nom))}` : ""}.` : `${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.`}</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
@@ -542,10 +590,10 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   blague.reprendre();
   const cetteAnnee = $t("cette année"), lib = txt(D.periode && D.periode.libelle, cetteAnnee);
   const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
-  /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
+  /* vitrine : des données marquées « exemple » et aucun Wrapped collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  /* trois modes, une rangée de deux boutons chacun : perso (un wrap collé), vitrine (l'exemple qui vend l'outil), mesure (l'année d'Opaline, sans wrap collé) */
+  /* trois modes, une rangée de deux boutons chacun : perso (un Wrapped collé), vitrine (l'exemple qui vend l'outil), mesure (l'année d'Opaline, sans Wrapped collé) */
   document.body.classList.toggle("mesure", !vitrine && !stock);
   /* la ligne du hero ne dit « comptée » que si la source des heures le dit (ou si l'export claude.ai les a mesurées dans le navigateur),
      « estimée » si Claude l'a écrit, et rien de plus quand le bloc ne le précise pas */
@@ -555,11 +603,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* en anglais, « from March to December 2026 » */
   const depuis = (x) => (EN ? `from ${x}` : /^\d/.test(x) ? `du ${x}` : /^[aeiouyéèh]/i.test(x) ? `d'${x}` : `de ${x}`), jusqua = (x) => (EN ? `to ${x}` : /^\d/.test(x) ? `au ${x}` : `à ${x}`);
   const quand = du ? ` ${depuis(du)} ${jusqua(au)}` : lib !== cetteAnnee ? ` ${lib}` : "";
-  if (vitrine) { $("#h1").innerHTML = $t("Ton année<br>avec <em>Claude</em>"); $("#periode").hidden = true; $("#cartes").hidden = true; $("#story").setAttribute("href", "#exemple"); $("#story").setAttribute("aria-label", $t("Voir l'exemple")); document.title = $t("Wrap Claude 2026 : ton année avec Claude en cartes à partager"); }
+  if (vitrine) { $("#h1").innerHTML = $t("Ton année<br>avec <em>Claude</em>"); $("#periode").hidden = true; $("#cartes").hidden = true; $("#story").setAttribute("href", "#exemple"); $("#story").setAttribute("aria-label", $t("Voir l'exemple")); document.title = $t("Claude Wrapped 2026 : ton année avec Claude en cartes à partager"); }
   else $("#periode").textContent = parExport ? $t("Ton année{quand}, mesurée dans ton navigateur à partir de ton export.", { quand }) : sh === "compté" ? $t("Ton année{quand}, comptée par {qui}.", { quand, qui: /claude code/i.test(txt(D.interface)) ? $t("Claude Code sur ta machine") : "Claude" }) : sh === "estimé" ? $t("Claude a estimé ton année{quand} à partir de ce qu'il sait de toi.", { quand: quand ? "," + quand + "," : "" }) : $t("Ton année{quand}.", { quand });
-  /* hors wrap collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
+  /* hors Wrapped collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
   if (!stock) { $("#nav-cartes").textContent = $t("Les cartes"); const voir = $('.hero a.mesure-only[href="#heures"]'); if (voir && !vitrine) voir.textContent = $t("Voir l'année d'Opaline ↓"); }
-  /* « ton wrap se trompe ? » ne sert qu'à qui a collé son wrap, et il se nourrit du bloc : d'où vient le wrap, ce que Claude voyait,
+  /* « ton Wrapped se trompe ? » ne sert qu'à qui a collé son Wrapped, et il se nourrit du bloc : d'où vient le Wrapped, ce que Claude voyait,
      ce qu'il a compté, estimé ou pas trouvé (les champs source), et ce qu'il dit lui-même ne pas avoir pu mesurer (manques) */
   if (stock && $("#trompe")) {
     $("#trompe").hidden = false;
@@ -572,8 +620,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     Object.keys(NOMS).forEach((k) => { const st = statut(D[k]); if (st) par[st].push(NOMS[k]); });
     const et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} ${EN ? "and" : "et"} ${l[l.length - 1]}` : l[0]);
     const lignes = [];
-    if (parExport) lignes.push($t("Ton wrap vient de ton export claude.ai, qui donne les dates de tous tes messages."));
-    else if (D.interface) { const ou = OU[txt(D.interface).trim().toLowerCase()] || txt(D.interface); lignes.push(EN ? `Your wrap was made from ${ou}${D.voit ? `, where Claude could see ${txt(D.voit)}` : ""}.` : `Ton wrap a été fait depuis ${ou}${D.voit ? `, où Claude voyait ${txt(D.voit)}` : ""}.`); }
+    if (parExport) lignes.push($t("Ton Wrapped vient de ton export claude.ai, qui donne les dates de tous tes messages."));
+    else if (D.interface) { const ou = OU[txt(D.interface).trim().toLowerCase()] || txt(D.interface); lignes.push(EN ? `Your Wrapped was made from ${ou}${D.voit ? `, where Claude could see ${txt(D.voit)}` : ""}.` : `Ton Wrapped a été fait depuis ${ou}${D.voit ? `, où Claude voyait ${txt(D.voit)}` : ""}.`); }
     if (EN) {
       const faits = [par.compté.length && `counted ${et(par.compté)}`, par.estimé.length && `estimated ${et(par.estimé)}`].filter(Boolean);
       if (faits.length) lignes.push(`${parExport ? "The page" : "Claude"} ${faits.join(parExport ? ", and Claude " : ", and it ")}${par.absent.length ? `, while ${et(par.absent)} ${par.absent.length > 1 ? "are" : "is"} missing` : ""}.`);
@@ -665,24 +713,74 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
   });
 
-  /* « obtiens des conseils pour monter d'un niveau » : une promesse, la même pour tout le monde, puisque la section montre ce que le wrap apporte et pas un résultat.
+  /* « obtiens des conseils pour monter d'un niveau » : une promesse, la même pour tout le monde, puisque la section montre ce que le Wrapped apporte et pas un résultat.
      Cinq marches : la puce blanche et bleue part de la deuxième et rebondit jusqu'à la quatrième sur le ressort de la page, puis la cinquième s'anime et son drapeau
      se lève ; sous mouvement réduit, l'état final est posé d'emblée. Dessous, cinq niveaux génériques, du premier essai à la maîtrise, chacun avec son emblème. */
+  /* les confettis du niveau 5 (canvas-confetti, licence ISC, vendorisé dans vendor/) : chargés seulement quand ils servent, tirés une fois par Wrapped
+     (un drapeau lié à son empreinte, dans localStorage), rejoués par « Recommencer l'expérience », jamais sous mouvement réduit */
+  const CLE_CONFETTIS = "wrap-confettis", empreinte = () => JSON.stringify(identite(stock));
+  const confettisDejaTires = () => { try { return localStorage.getItem(CLE_CONFETTIS) === empreinte(); } catch { return false; } };
+  let chargeConfettis = null, relancerConfettis = null;
+  const bibliothequeConfettis = () => chargeConfettis || (chargeConfettis = new Promise((ok, non) => { if (window.confetti) return ok(window.confetti); const s = document.createElement("script"); s.src = "vendor/canvas-confetti.min.js"; s.onload = () => (window.confetti ? ok(window.confetti) : non(new Error("confetti"))); s.onerror = () => non(new Error("confetti")); document.head.appendChild(s); }));
+  /* un éclat depuis la cinquième marche vers le drapeau, en deux tirs, aux couleurs de la page, sur un canvas plein écran qui ne capte rien et part ensuite */
+  const feuDeJoie = async (depuis) => {
+    if (reduce || !stock || confettisDejaTires()) return;
+    try { localStorage.setItem(CLE_CONFETTIS, empreinte()); } catch {}
+    let lib; try { lib = await bibliothequeConfettis(); } catch { return; }
+    const cv = document.createElement("canvas"); cv.className = "confettis"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    const tirer = lib.create(cv, { resize: true, useWorker: true });
+    const r = depuis.getBoundingClientRect(), origin = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height * 0.2) / innerHeight };
+    const COULEURS = ["#FFE068", "#5469FF", "#E1E6FF", "#F7F5F2", "#151D2B"], base = { origin, colors: COULEURS, ticks: 130, gravity: 1.15, scalar: 0.9, disableForReducedMotion: true };
+    Ret.celebrer();
+    const tirs = [tirer({ ...base, particleCount: 70, angle: 100, spread: 55, startVelocity: 42 }), new Promise((ok) => setTimeout(() => ok(tirer({ ...base, particleCount: 45, angle: 80, spread: 80, startVelocity: 30, decay: 0.92 })), 220))];
+    await Promise.all(tirs).catch(() => {});
+    setTimeout(() => { try { tirer.reset(); } catch {} cv.remove(); }, 400);
+  };
   essaie("monter", () => {
-    const DEPART = 1, ARRIVEE = 3, larg = 112, hM = (i) => 46 + i * 40, X = (i) => 20 + i * larg, Y = (i) => 250 - hM(i), cx = (i) => X(i) + larg / 2, posToi = (i) => `translate(${cx(i)}px, ${Y(i) - 24}px)`;
+    /* avec un Wrapped affiché et un niveau sur 5, la même section parle à la personne (retouche d'Opaline, chantier K) : la puce part de la première marche et
+       rebondit jusqu'à la sienne, marquée « toi », les marches qui restent sont en pointillés, le titre dit son niveau et le texte la félicite avec un fait vrai
+       de son Wrapped, nomme la marche suivante et l'envoie vers ses conseils ; au niveau 5, on la célèbre et on l'invite à transmettre. Sans niveau, c'est la vitrine. */
+    const nv = stock && (p.sur || 5) === 5 && Number.isInteger(+p.niveau) && +p.niveau >= 1 && +p.niveau <= 5 ? +p.niveau : 0;
+    const DEPART = nv ? 0 : 1, ARRIVEE = nv ? nv - 1 : 3, larg = 112, hM = (i) => 46 + i * 40, X = (i) => 20 + i * larg, Y = (i) => 250 - hM(i), cx = (i) => X(i) + larg / 2, posToi = (i) => `translate(${cx(i)}px, ${Y(i) - 24}px)`;
     const vis = $("#monter-visuel"), fait = reduce ? ARRIVEE : DEPART;
-    vis.innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${NIVEAUX.map((_, i) => `<g class="marche ${i <= fait ? "faite" : i === 4 ? "suivante" : "loin"}" style="--i:${i}"><rect x="${X(i) + 4}" y="${Y(i)}" width="${larg - 8}" height="${hM(i)}" rx="14"/><text x="${cx(i)}" y="${Y(i) + 40}" text-anchor="middle">${i + 1}</text></g>`).join("")}<g class="toi" style="transform:${posToi(fait)}"><g class="toi-corps"><circle r="18"/><circle r="7" cy="-1"/></g></g><g class="drapeau" transform="translate(${cx(4)} ${Y(4) - 8})"><g class="drapeau-mat"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></g></svg>`;
-    /* le texte arrive mot à mot : chaque mot dans un masque, décalé de 40 ms */
-    $("#niveau5").innerHTML = $("#niveau5").textContent.trim().split(/\s+/).map((w, i) => `<span class="mmot" style="--i:${i}">${esc(w)}</span>`).join(" ");
-    $("#niveau5").classList.add("reveal");
-    $("#monter-familles").innerHTML = NIVEAUX.map(([id, nom], i) => `<li class="reveal" style="--i:${i}"><span class="mini-emb" aria-hidden="true">${EMBLEMES[id]}</span>${esc($t(nom))}</li>`).join("");
-    if (reduce) { vis.classList.add("fini"); return; }
+    const classeMarche = (i) => (i <= fait ? "faite" : !nv ? (i === 4 ? "suivante" : "loin") : i <= ARRIVEE ? "loin" : i === ARRIVEE + 1 ? "suivante" : "reste");
+    /* au niveau 5, la puce occupe la dernière marche : le drapeau se plante juste à côté */
+    const xDrapeau = nv === 5 ? cx(4) + 40 : cx(4);
+    vis.innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${NIVEAUX.map((_, i) => `<g class="marche ${classeMarche(i)}" style="--i:${i}"><rect x="${X(i) + 4}" y="${Y(i)}" width="${larg - 8}" height="${hM(i)}" rx="14"/><text x="${cx(i)}" y="${Y(i) + 40}" text-anchor="middle">${i + 1}</text></g>`).join("")}<g class="toi" style="transform:${posToi(fait)}">${nv ? `<g class="toi-etiquette"><rect x="-28" y="-66" width="56" height="30" rx="15"/><text y="-45" text-anchor="middle">${esc($t("toi"))}</text></g>` : ""}<g class="toi-corps"><circle r="18"/><circle r="7" cy="-1"/></g></g><g class="drapeau" transform="translate(${xDrapeau} ${Y(4) - 8})"><g class="drapeau-mat"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></g></svg>`;
+    if (nv) {
+      vis.classList.add("perso");
+      const nom = (k) => esc($t(NIVEAUX[k][1])).replace(/ /g, "&nbsp;");
+      $("#monter-titre").innerHTML = nv === 5 ? $t("Tu es <em>{nom}</em>, tout en haut", { nom: nom(4) }) : $t("Tu es <em>{nom}</em>, et ce n'est qu'un début", { nom: nom(nv - 1) });
+      /* un fait vrai du Wrapped : ses heures, sinon ses projets, sinon sa famille la plus forte */
+      const forte = (p.types || []).filter((t) => t && t.actif && t.nom).sort((a, b) => (b.appels || 0) - (a.appels || 0))[0];
+      const faitVrai = HH ? $t("{h} heures avec Claude", { h: fr(Math.round(HH)) }) : P.top5 && P.top5.length > 1 ? $t("{n} projets sur le feu", { n: P.top5.length }) : forte ? $t("une vraie force côté {famille}", { famille: String(forte.nom).toLowerCase() }) : "";
+      const conseils = conseilsDe(D).length > 0, boite = !!document.querySelector('meta[name="lead-endpoint"]') && accordValide(stock);
+      const phrasesM = nv === 5 ? [
+        faitVrai ? $t("Bravo, tu es tout en haut : {fait}, et pas une marche ne t'a résisté.", { fait: faitVrai }) : $t("Bravo, tu es tout en haut, et pas une marche ne t'a résisté."),
+        $t("À ton tour de transmettre, en partageant ton Wrapped ou en essayant le sujet le plus pointu de tes conseils.")
+      ] : [
+        faitVrai ? $t("Bravo pour ton année : {fait}, de quoi grimper jusqu'à la marche {n} sans même t'essouffler.", { fait: faitVrai, n: nv }) : $t("Bravo pour ton année, tu as grimpé jusqu'à la marche {n} sans même t'essouffler.", { n: nv }),
+        nv === 4 ? $t("Il ne te reste qu'une marche avant le sommet, et elle s'appelle {suivant}.", { suivant: $t(NIVEAUX[4][1]) }) : $t("Il te reste {k} marches avant le sommet, et la prochaine s'appelle {suivant}.", { k: 5 - nv, suivant: $t(NIVEAUX[nv][1]) }),
+        conseils ? (boite ? $t("Pour passer au niveau suivant, tes conseils sont dans ta boîte mail et plus bas sur cette page.") : $t("Pour passer au niveau suivant, tes conseils t'attendent plus bas sur cette page.")) : ""
+      ];
+      const lien = nv === 5 ? `<a class="lien lien-action" href="#telecharger" data-partager-hero>${esc($t("Partager mon Wrapped"))}</a>` : conseils ? `<a class="lien lien-action" href="#niveau">${esc($t("Voir mes conseils"))}</a>` : "";
+      $("#niveau5").innerHTML = phrasesM.filter(Boolean).map(esc).join(" ");
+      $("#niveau5").classList.add("parle", "reveal");
+      if (lien) $("#niveau5").insertAdjacentHTML("afterend", `<p class="monter-lien reveal">${lien}</p>`);
+    } else {
+      /* le texte arrive mot à mot : chaque mot dans un masque, décalé de 40 ms */
+      $("#niveau5").innerHTML = $("#niveau5").textContent.trim().split(/\s+/).map((w, i) => `<span class="mmot" style="--i:${i}">${esc(w)}</span>`).join(" ");
+      $("#niveau5").classList.add("reveal");
+    }
+    /* les cinq niveaux en pastilles : avec un Wrapped, ceux qui sont atteints, le sien en jaune, et ceux qui restent en pointillés */
+    $("#monter-familles").innerHTML = NIVEAUX.map(([id, nom], i) => `<li class="reveal${nv ? (i < nv - 1 ? " atteint" : i === nv - 1 ? " ici" : " reste") : ""}" style="--i:${i}"${nv && i === nv - 1 ? ' aria-current="step"' : ""}><span class="mini-emb" aria-hidden="true">${EMBLEMES[id]}</span>${esc($t(nom))}${nv && i === nv - 1 ? `<span class="sr-only">${esc($t(", ton niveau"))}</span>` : ""}</li>`).join("");
+    if (reduce) { vis.classList.add("fini", "pose"); return; }
     const toi = vis.querySelector(".toi"), corps = vis.querySelector(".toi-corps"), mat = vis.querySelector(".drapeau-mat"), marches = [...vis.querySelectorAll(".marche")];
     const ressortCss = getComputedStyle(document.documentElement).getPropertyValue("--ressort").trim(), ressort = ressortCss && CSS.supports("transition-timing-function", ressortCss) ? ressortCss : "cubic-bezier(.34, 1.56, .64, 1)";
     /* chaque animation pose son état final en style, puis se retire, pour que rien ne s'empile */
     const attends = (ms) => new Promise((r) => setTimeout(r, ms));
     const joue = (el, images, options, fin) => { const a = el.animate(images, options); return a.finished.then(() => { el.style.transform = fin; a.cancel(); }); };
-    mat.style.transform = "scale(1, 0)";
+    if (!nv || nv === 5) mat.style.transform = "scale(1, 0)";
     const jouer = async () => {
       await attends(1500);
       for (let i = DEPART; i < ARRIVEE; i++) {
@@ -693,11 +791,21 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         await attends(260);
       }
       await attends(200);
+      vis.classList.add("pose");
+      /* avec un Wrapped : sous le niveau 5, le drapeau reste planté au sommet, comme le but ; au niveau 5, il se lève à côté de la puce */
+      if (nv && nv < 5) { vis.classList.add("fini"); return; }
       joue(marches[4].querySelector("rect"), [{ transform: "scale(1, .86)" }, { transform: "scale(1, 1)" }], { duration: 800, easing: ressort }, "");
+      if (nv === 5) feuDeJoie(marches[4]);
       await joue(mat, [{ transform: "scale(1, 0)" }, { transform: "scale(1, 1)" }], { duration: 900, easing: ressort }, "");
       vis.classList.add("fini");
     };
-    const o = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect(); jouer().catch(() => { toi.style.transform = posToi(ARRIVEE); mat.style.transform = ""; marches.forEach((m, i) => { if (i <= ARRIVEE) m.classList.replace("loin", "faite"); }); vis.classList.add("fini"); }); }, { threshold: 0.5 });
+    /* « Recommencer l'expérience » efface le drapeau des confettis : ils repartent quand la section revient à l'écran */
+    if (nv === 5) relancerConfettis = () => {
+      try { localStorage.removeItem(CLE_CONFETTIS); } catch {}
+      const oc = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; oc.disconnect(); setTimeout(() => feuDeJoie(marches[4]), 600); }, { threshold: 0.5 });
+      oc.observe(vis);
+    };
+    const o = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect(); jouer().catch(() => { toi.style.transform = posToi(ARRIVEE); mat.style.transform = ""; marches.forEach((m, i) => { if (i <= ARRIVEE) m.classList.replace("loin", "faite"); }); vis.classList.add("fini", "pose"); }); }, { threshold: 0.5 });
     o.observe(vis);
   });
 
@@ -851,7 +959,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   $("#note-ccl").innerHTML = phrases(C.source, C.limite);
   });
 
-  /* pour passer au niveau supérieur : seulement avec un wrap, chaque sujet choisi par Claude avec son « pourquoi » en entier, puis le geste et le lien
+  /* pour passer au niveau supérieur : seulement avec un Wrapped, chaque sujet choisi par Claude avec son « pourquoi » en entier, puis le geste et le lien
      officiel de la table de la page ; une adresse écrite dans le bloc n'est jamais affichée */
   essaie("niveau", () => {
     if (vitrine) return;
@@ -876,7 +984,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* la barre du slider : un trait continu qui suit la progression, des points cliquables et le numéro de la carte */
   const majBarre = (p) => { if (barrePlein) barrePlein.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`; };
   /* les flèches s'effacent au bout du rail : au départ, la flèche de gauche ne recouvre plus la première carte */
-  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; $("#prev").classList.toggle("au-bout", idx === 0); $("#next").classList.toggle("au-bout", idx === items.length - 1); if (typeIn && typeIn.closest(".card") === items[idx]) typer(); };
+  /* l'aperçu du bloc de partage (posé plus bas, une fois le bloc prêt) suit la carte courante */
+  let majApercu = null;
+  const paint = () => { if (majApercu) majApercu(); items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; $("#prev").classList.toggle("au-bout", idx === 0); $("#next").classList.toggle("au-bout", idx === items.length - 1); if (typeIn && typeIn.closest(".card") === items[idx]) typer(); };
   if (typeIn) { const carteTerm = typeIn.closest(".card"), oT = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { oT.disconnect(); typer(); } }, { threshold: 0.6 }); oT.observe(carteTerm); }
   /* positions mesurées à l'écran, si bien que le zoom des cartes (défilement vertical) ne fausse rien */
   const leftOf = (i) => items[i].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
@@ -994,7 +1104,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* Export PNG : la carte est dessinée dans un SVG (foreignObject) avec les polices embarquées, puis rendue sur un canvas 1080 × 1920 */
   const W = 360, H = 640, SCALE = 3, XH = "http://www.w3.org/1999/xhtml";
   let exportCss = null;
-  const etat = (m) => { $("#copie-etat").textContent = m; };
+  /* sous l'export, seules les erreurs à corriger restent en ligne (avec l'erreur douce) ; la progression et la réussite passent par un toast */
+  const etat = (m) => { $("#copie-etat").textContent = m; if (m) Ret.son("erreur"); };
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
@@ -1028,7 +1139,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), type, qualite));
   }
   const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  const nomCarte = (i) => `wrap-claude-2026-${String(i + 1).padStart(2, "0")}.png`;
+  const nomCarte = (i) => `claude-wrapped-2026-${String(i + 1).padStart(2, "0")}.png`;
   /* parcours : jamais de cause technique à l'écran, seulement le geste qui marche à la place */
   const echec = (e) => { console.warn("export :", e && e.message); etat($t("L'image n'a pas pu se fabriquer dans ce navigateur, alors ouvre la page dans Chrome ou dans Safari à jour, et relance.")); return false; };
   /* chaque carte fabriquée reste en mémoire le temps de la visite : le partage qui suit un téléchargement part aussitôt, sans refaire l'image,
@@ -1038,33 +1149,36 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     if (!enFabrication.has(i)) enFabrication.set(i, carteEnPng(items[i]).then((b) => { pretes.set(i, b); return b; }, (e) => { enFabrication.delete(i); throw e; }));
     return enFabrication.get(i);
   };
-  /* pendant la fabrication, le chargeur tourne à côté du texte d'état */
-  const etatCharge = (m) => enCours($("#copie-etat"), m);
+  /* pendant la fabrication, un seul toast d'attente avec le chargeur, mis à jour pas à pas, qui devient la réussite à la fin (ou disparaît sur une erreur) */
+  const enAttente = (m, id) => Ret.toast({ texte: m, etat: "attente", ico: CHARGEUR }, id);
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* fin : le texte de réussite à la place du texte par défaut (l'e-mail qui vient de partir, par exemple) */
   const EXPORTS = {
-    "png-all": async () => {
+    "png-all": async (fin) => {
+      let id = 0; etat("");
       try {
-        for (let i = 0; i < items.length; i++) { etatCharge($t("Carte {i} sur {n}…", { i: i + 1, n: items.length })); telecharger(await rendre(i), nomCarte(i)); await pause(350); }
-        etat($t("Tes {n} cartes sont dans tes téléchargements, et s'il en manque, autorise les téléchargements multiples puis relance.", { n: items.length }));
+        for (let i = 0; i < items.length; i++) { id = enAttente($t("Carte {i} sur {n}…", { i: i + 1, n: items.length }), id); telecharger(await rendre(i), nomCarte(i)); await pause(350); }
+        Ret.toast({ texte: fin || $t("Tes {n} cartes sont dans tes téléchargements, et s'il en manque, autorise les téléchargements multiples puis relance.", { n: items.length }), etat: "succes", son: "telechargement" }, id);
         return true;
-      } catch (e) { return echec(e); }
+      } catch (e) { Ret.fermer(id); return echec(e); }
     },
     /* un vrai fichier PDF fabriqué dans la page, sans la boîte d'impression : une page par carte, au format exact de la carte, sans marge */
-    pdf: async () => {
+    pdf: async (fin) => {
+      let id = 0; etat("");
       try {
         const pages = [];
-        for (let i = 0; i < items.length; i++) { etatCharge($t("Page {i} sur {n}…", { i: i + 1, n: items.length })); pages.push(new Uint8Array(await (await carteEnPng(items[i], SCALE, "image/jpeg", 0.9)).arrayBuffer())); }
-        etatCharge($t("Assemblage du PDF…"));
-        telecharger(pdfDe(pages, Math.round(W * SCALE), Math.round(H * SCALE), W * 0.75 * SCALE, H * 0.75 * SCALE), "wrap-claude-2026.pdf");
-        etat($t("Ton PDF de {n} pages est dans tes téléchargements.", { n: items.length }));
+        for (let i = 0; i < items.length; i++) { id = enAttente($t("Page {i} sur {n}…", { i: i + 1, n: items.length }), id); pages.push(new Uint8Array(await (await carteEnPng(items[i], SCALE, "image/jpeg", 0.9)).arrayBuffer())); }
+        id = enAttente($t("Assemblage du PDF…"), id);
+        telecharger(pdfDe(pages, Math.round(W * SCALE), Math.round(H * SCALE), W * 0.75 * SCALE, H * 0.75 * SCALE), "claude-wrapped-2026.pdf");
+        Ret.toast({ texte: fin || $t("Ton PDF de {n} pages est dans tes téléchargements.", { n: items.length }), etat: "succes", son: "telechargement" }, id);
         return true;
-      } catch (e) { return echec(e); }
+      } catch (e) { Ret.fermer(id); return echec(e); }
     },
     copier: async () => {
       const hTxt = `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}`;
-      const resume = (EN ? [`Claude Wrap 2026 (${lib})`, HH ? `${hTxt}h with Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)}B tokens` : ""}` : "", p.titre ? `${p.titre}, level ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Project no. 1: ${top.nom}${M[0] ? ` · month no. 1: ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projects published out of ${A.total}` : "", T ? `“${T.titre}”` : ""]
-        : [`Wrap Claude 2026 (${lib})`, HH ? `${hTxt} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""]).filter(Boolean).join("\n");
-      try { await navigator.clipboard.writeText(resume); etat($t("Résumé copié, il n'attend plus que d'être collé.")); }
+      const resume = (EN ? [`Claude Wrapped 2026 (${lib})`, HH ? `${hTxt}h with Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)}B tokens` : ""}` : "", p.titre ? `${p.titre}, level ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Project no. 1: ${top.nom}${M[0] ? ` · month no. 1: ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projects published out of ${A.total}` : "", T ? `“${T.titre}”` : ""]
+        : [`Claude Wrapped 2026 (${lib})`, HH ? `${hTxt} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""]).filter(Boolean).join("\n");
+      try { await navigator.clipboard.writeText(resume); etat(""); Ret.toast({ texte: $t("Résumé copié, il n'attend plus que d'être collé."), son: "copie" }); }
       catch { etat($t("Copie impossible dans ce navigateur, alors télécharge plutôt tes cartes en PNG.")); }
       return false;
     }
@@ -1085,43 +1199,59 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const lienPartage = () => `${location.origin}${location.pathname}?utm_source=partage&utm_medium=wrap${EN ? "&lang=en" : ""}`;
   /* rend true quand la carte ou le lien est parti, null quand la personne a refermé la feuille, false sinon ; sans repli, un échec de la feuille ne copie pas le lien */
   const partager = async (i, depuis, sortie, repli = true) => {
-    const dire = (m) => { if (sortie) sortie.textContent = m; };
+    /* la sortie en ligne ne garde que l'erreur qui demande un geste ; l'attente et la réussite passent par un toast */
+    const dire = (m) => { if (sortie) sortie.textContent = m; if (m) Ret.son("erreur"); };
     const url = lienPartage();
+    let id = 0; dire("");
     if (partageImage) {
       try {
         let b = pretes.get(i);
-        if (!b) { if (sortie) enCours(sortie, $t("Ta carte se prépare…")); b = await rendre(i); }
-        await navigator.share({ files: [new File([b], nomCarte(i), { type: "image/png" })], title: $t("Mon Wrap Claude 2026"), text: $t("Mon année avec Claude, en cartes. Fais la tienne ici : {url}", { url }) });
-        dire($t("Ta carte est partie, et si on te répond avec la sienne, comparez vos titres."));
+        if (!b) { id = Ret.toast({ texte: $t("Ta carte se prépare…"), etat: "attente", ico: CHARGEUR }); b = await rendre(i); }
+        await navigator.share({ files: [new File([b], nomCarte(i), { type: "image/png" })], title: $t("Mon Claude Wrapped 2026"), text: $t("Mon année avec Claude, en cartes. Fais la tienne ici : {url}", { url }) });
+        Ret.toast({ texte: $t("Ta carte est partie, et si on te répond avec la sienne, comparez vos titres."), etat: "succes", son: "partage" }, id);
         compter("wrap-partage", { depuis, geste: "image" });
         return true;
-      } catch (e) { if (e && e.name === "AbortError") { dire(""); return null; } dire(""); if (!repli) return false; }
+      } catch (e) { Ret.fermer(id); id = 0; if (e && e.name === "AbortError") return null; if (!repli) return false; }
     }
     try {
       await navigator.clipboard.writeText(url);
-      dire($t("Lien copié : ton ami verra un exemple pour créer le sien, alors envoie-lui aussi ta carte."));
+      Ret.toast({ texte: $t("Lien copié : ton ami verra un exemple pour créer le sien, alors envoie-lui aussi ta carte."), son: "partage" });
       compter("wrap-partage", { depuis, geste: "lien" });
       return true;
     } catch { dire($t("Ton navigateur a bloqué la copie, alors copie cette adresse : {url}", { url })); return false; }
   };
   /* juste après un téléchargement réussi : le bloc « partage tes cartes » s'ouvre avec le seul bouton plein, le bouton d'export passe en contour */
-  const blocPartage = $("#partage"), partagerApres = $("#partager-apres");
+  const blocPartage = $("#partage"), partagerApres = $("#partager-apres"), apercuPartage = $("#partage-apercu");
   const carteAPartager = () => idx;
+  /* l'aperçu du bloc : un clone propre et inerte de la carte qui partira (celle du lecteur), redessiné quand la carte courante change */
+  let apercuDe = -1;
+  majApercu = () => {
+    if (!apercuPartage || blocPartage.hidden || !items[carteAPartager()] || apercuDe === carteAPartager()) return;
+    apercuDe = carteAPartager();
+    const k = items[apercuDe].cloneNode(true);
+    ["id", "style", "role", "aria-roledescription", "aria-label", "aria-current", "tabindex"].forEach((a) => k.removeAttribute(a));
+    k.classList.remove("tilt", "on"); k.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+    k.querySelectorAll(".type-in").forEach((t) => { t.textContent = t.dataset.text || t.textContent; });
+    k.inert = true;
+    apercuPartage.replaceChildren(k);
+  };
   const apresTelechargement = () => {
     const premier = blocPartage.hidden;
     blocPartage.hidden = false; $("#partager").hidden = true; exporter.classList.add("outline");
-    if (!partageImage) { $("#partage-texte").textContent = $t("Envoie tes cartes à quelqu'un qui utilise Claude : le lien lui montre un exemple pour créer son wrap, alors joins-y ce que tu viens de télécharger."); partagerApres.textContent = $t("Copier le lien"); }
+    /* sans partage de fichier (ordinateur), le bouton copie le lien, et son libellé le dit */
+    if (!partageImage) partagerApres.querySelector("span").textContent = $t("Copier le lien");
+    majApercu();
     if (premier) partagerApres.focus();
     if (dernierEmail && qForm && !qForm.dataset.fait) qForm.hidden = false;
     if (partageImage) rendre(carteAPartager()).catch(() => {});
   };
   partagerApres.addEventListener("click", () => { const go = () => partager(carteAPartager(), "apres-telechargement", $("#partage-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
-  const lancerExport = async () => { compter("wrap-export", { format: fmt }); const ok = await EXPORTS[fmt](); if (ok) apresTelechargement(); return ok; };
-  /* l'e-mail se donne avant d'afficher le wrap ; le bouton ne le redemande que si ce wrap n'en a pas reçu (serveur en panne, wrap gardé d'avant) */
+  const lancerExport = async (fin) => { compter("wrap-export", { format: fmt }); const ok = await EXPORTS[fmt](typeof fin === "string" ? fin : null); if (ok) apresTelechargement(); return ok; };
+  /* l'e-mail se donne avant d'afficher le Wrapped ; le bouton ne le redemande que si ce Wrapped n'en a pas reçu (serveur en panne, Wrapped gardé d'avant) */
   exporter.addEventListener("click", () => (porteOuverte() ? lancerExport() : ouvrirEcranEmail("telechargement")));
 
-  /* parcours : l'e-mail est demandé une fois par wrap, sur l'écran « ton wrap est prêt » de la boîte, avant l'affichage ; l'accord (wrap-accord) porte l'identité du wrap,
-     un nouveau wrap le fait oublier. Sans point d'entrée (copie du dépôt, local), rien n'est demandé et tout est libre. */
+  /* parcours : l'e-mail est demandé une fois par Wrapped, sur l'écran « ton Wrapped est prêt » de la boîte, avant l'affichage ; l'accord (wrap-accord) porte l'identité du Wrapped,
+     un nouveau Wrapped le fait oublier. Sans point d'entrée (copie du dépôt, local), rien n'est demandé et tout est libre. */
   const leadUrl = (document.querySelector('meta[name="lead-endpoint"]') || {}).content, qForm = $("#questions");
   let dernierEmail = ""; try { dernierEmail = sessionStorage.getItem("wrap-email-session") || ""; } catch {}
   document.querySelectorAll(leadUrl ? ".sans-lead" : ".si-lead").forEach((e) => e.remove());
@@ -1139,7 +1269,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const f = new FormData(qForm), reponses = {}, etatQ = $("#questions-etat"), b = qForm.querySelector("button[type=submit]");
     if (b.getAttribute("aria-disabled") === "true") return;
     for (const k of ["usage", "objectif", "frein", "preference", "libre"]) { const v = String(f.get(k) || "").trim(); if (v) reponses[k] = v.slice(0, 600); }
-    if (!Object.keys(reponses).length) { etatQ.textContent = $t("Choisis au moins une réponse, même une seule."); return; }
+    if (!Object.keys(reponses).length) { etatQ.textContent = $t("Choisis au moins une réponse, même une seule."); Ret.son("erreur"); return; }
     const libelle = b.textContent; attendre(b, $t("Envoi…")); etatQ.textContent = "";
     let r = null, d = {};
     try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, consentement: true, site: "", source: origine(), objet: "questions", reponses, langue: I18N.LANG }) }); d = await r.json().catch(() => ({})); } catch {}
@@ -1147,7 +1277,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     if (r && r.ok && d.ok) {
       const merci = document.createElement("p"); merci.className = "h3"; merci.tabIndex = -1; merci.textContent = $t("Merci, tes réponses m'aident à choisir la prochaine ressource.");
       qForm.dataset.fait = "1"; qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
-    } else etatQ.textContent = messageServeur(r && r.status < 500 ? d : null, $t("L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant."));
+    } else { etatQ.textContent = messageServeur(r && r.status < 500 ? d : null, $t("L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant.")); Ret.son("erreur"); }
   });
   /* le partage qui joint l'image d'une carte passe par l'accord e-mail, comme un téléchargement ; le lien seul reste libre */
   $("#partager").addEventListener("click", () => { const i = idx, go = () => partager(i, "cartes", $("#copie-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
@@ -1214,10 +1344,10 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   }
   /* le pied ne redit pas le hero : il ne parle que pour l'exemple d'Opaline, d'où viennent ses chiffres */
   $("#pied").textContent = !stock && !vitrine ? $t("Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus sur sa machine.") : "";
-  /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
+  /* boîte « Créer mon Wrapped » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
-  /* parcours : la boîte a deux modes. Création (vitrine) : trois onglets, le prompt, l'export ou Claude Code. Mise à jour (un wrap est affiché, bouton data-completer) :
-     une seule zone où recoller un bloc complet ou une section, que la page range dans le wrap sans l'effacer. Dans les deux, l'aide pas à pas se déplie en bas. */
+  /* parcours : la boîte a deux modes. Création (vitrine) : trois onglets, le prompt, l'export ou Claude Code. Mise à jour (un Wrapped est affiché, bouton data-completer) :
+     une seule zone où recoller un bloc complet ou une section, que la page range dans le Wrapped sans l'effacer. Dans les deux, l'aide pas à pas se déplie en bas. */
   const onglets = [...dlg.querySelectorAll('[role="tab"]')], aide = $("#aide"), message = $("#erreur-json"), cta = dlg.querySelector(".wd-cta");
   const choisirOnglet = (o) => { onglets.forEach((x) => { const on = x === o; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; }); dire(""); };
   /* le message d'aide : jamais une cause technique, toujours ce qu'on fait maintenant, avec le lien vers le pas à pas quand ça coince */
@@ -1225,6 +1355,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     message.replaceChildren();
     dlg.querySelectorAll("textarea[aria-invalid]").forEach((t) => t.removeAttribute("aria-invalid"));
     if (!texte) return;
+    Ret.son("erreur");
     const p = document.createElement("p"); p.textContent = texte; message.appendChild(p);
     if (avecAide) { const b = document.createElement("button"); b.type = "button"; b.className = "lien"; b.textContent = $t("Voir l'aide pas à pas"); b.addEventListener("click", () => ouvrirAide("message")); message.appendChild(b); }
     if (champ) { if (champ.tagName === "TEXTAREA") champ.setAttribute("aria-invalid", "true"); champ.focus(); }
@@ -1234,8 +1365,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   aide.addEventListener("toggle", () => { if (aide.open) { compter("wrap-aide", { depuis: depuisAide }); depuisAide = "boite"; } });
   const ouvrirBoite = (maj) => {
     dlg.classList.toggle("maj", maj);
-    $("#creer-titre").textContent = maj ? $t("Complète ton wrap") : $t("Crée ton wrap");
-    cta.removeAttribute("aria-disabled"); cta.textContent = maj ? $t("Mettre à jour mon wrap") : $t("Afficher mon wrap");
+    $("#creer-titre").textContent = maj ? $t("Complète ton Wrapped") : $t("Crée ton Wrapped");
+    cta.removeAttribute("aria-disabled"); cta.textContent = maj ? $t("Mettre à jour mon Wrapped") : $t("Afficher mon Wrapped");
     dlg.querySelector(".wd-onglets").hidden = maj; $("#panneau-maj").hidden = !maj;
     if (maj) onglets.forEach((x) => { $("#" + x.getAttribute("aria-controls")).hidden = true; });
     else choisirOnglet(onglets.find((x) => x.getAttribute("aria-selected") === "true") || onglets[0]);
@@ -1253,8 +1384,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   onglets.forEach((o, i) => { o.addEventListener("click", () => choisirOnglet(o)); o.addEventListener("keydown", (e) => { const n = e.key === "ArrowRight" ? onglets[(i + 1) % onglets.length] : e.key === "ArrowLeft" ? onglets[(i - 1 + onglets.length) % onglets.length] : e.key === "Home" ? onglets[0] : e.key === "End" ? onglets[onglets.length - 1] : null; if (!n) return; e.preventDefault(); choisirOnglet(n); n.focus(); }); });
   /* copier un texte affiché en clair (commandes, plan B) : la page garde le texte sous les yeux, et si le navigateur refuse, elle le sélectionne pour un copier à la main */
   const copierTexte = async (source, etatEl, bravo) => {
-    try { await navigator.clipboard.writeText(source.textContent); etatEl.textContent = bravo; return true; }
-    catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(source); s.removeAllRanges(); s.addRange(r); etatEl.textContent = $t("Ton navigateur a bloqué la copie, alors le texte est sélectionné : copie-le avec ton clavier."); return false; }
+    try { await navigator.clipboard.writeText(source.textContent); etatEl.textContent = ""; Ret.toast({ texte: bravo, son: "copie" }); return true; }
+    catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(source); s.removeAllRanges(); s.addRange(r); etatEl.textContent = $t("Ton navigateur a bloqué la copie, alors le texte est sélectionné : copie-le avec ton clavier."); Ret.son("erreur"); return false; }
   };
   $("#copier-commandes").addEventListener("click", async () => { if (await copierTexte($("#commandes"), $("#etat-commandes"), $t("Copié, et la dernière commande copiera ton bloc à son tour."))) compter("wrap-debut", { chemin: "claude-code" }); });
   $("#copier-planb").addEventListener("click", async () => { if (await copierTexte($("#planb"), $("#etat-planb"), $t("Copié : colle-le dans une nouvelle conversation, puis recolle ici le bloc que Claude te rend."))) compter("wrap-planb"); });
@@ -1264,7 +1395,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   ["dragleave", "drop"].forEach((t) => depot.addEventListener(t, () => depot.classList.remove("survol")));
   depot.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; const dt = new DataTransfer(); dt.items.add(f); const inp = $("#fichier-export"); inp.files = dt.files; inp.dispatchEvent(new Event("change")); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  /* effacer son wrap : une action destructrice demande confirmation (« On rebat les cartes ? »), le focus revient au bouton d'origine si on garde */
+  /* effacer son Wrapped : une action destructrice demande confirmation (« On rebat les cartes ? »), le focus revient au bouton d'origine si on garde */
   const confirme = $("#confirme");
   const demanderSuppression = () => { confirme.returnValue = "non"; confirme.showModal(); confirme.querySelector(".btn.outline").focus(); };
   confirme.addEventListener("close", () => { if (confirme.returnValue === "oui") { localStorage.removeItem(CLE); oublierAccord(); location.hash = "#debut"; location.reload(); } });
@@ -1279,9 +1410,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const b = $("#copier-interview"), e = $("#etat-interview");
     let texte = promptTexte;
     if (!texte) { enCours(e, $t("Le prompt arrive…")); try { texte = await chargerPrompt(); } catch { e.textContent = ""; dire($t("Le prompt ne s'est pas chargé, sûrement une connexion qui a calé : réessaie dans un instant, ou prends le prompt du plan B dans l'aide, qui fait le même travail."), null, true); return; } }
-    try { await navigator.clipboard.writeText(texte); e.textContent = $t("Le prompt est copié et n'attend plus que Claude."); b.classList.add("fait"); }
+    try { await navigator.clipboard.writeText(texte); e.textContent = ""; Ret.toast({ texte: $t("Le prompt est copié et n'attend plus que Claude."), son: "copie" }); b.classList.add("fait"); }
     catch {
-      e.textContent = $t("Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier.");
+      e.textContent = $t("Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier."); Ret.son("erreur");
       let t = $("#prompt-a-copier");
       if (!t) { t = document.createElement("textarea"); t.id = "prompt-a-copier"; t.className = "wd-zone"; t.readOnly = true; t.rows = 6; t.setAttribute("aria-label", $t("Le prompt, à copier")); e.insertAdjacentElement("afterend", t); }
       t.value = texte; t.focus(); t.select();
@@ -1362,9 +1493,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         let conv; try { conv = JSON.parse(texte); } catch { throw new Error("illisible"); }
         if (!Array.isArray(conv)) throw new Error("illisible");
         const d = mesurerExport(conv); Object.keys(d).forEach((k) => d[k] === undefined && delete d[k]);
-        /* un export importé est un nouveau wrap : l'accord du précédent s'efface */
+        /* un export importé est un nouveau Wrapped : l'accord du précédent s'efface */
         oublierAccord(); localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "import");
-        enCours(etatExport, $t("Bien lu, ton année arrive…"));
+        enCours(etatExport, $t("Bien lu, ton année arrive…")); Ret.son("collage");
         setTimeout(() => { location.hash = "#debut"; location.reload(); }, reduce ? 0 : 450);
       } catch (x) {
         /* parcours : aucune cause technique à l'écran ; une raison inconnue est traitée comme un fichier qui ne se lit pas */
@@ -1388,31 +1519,45 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     /* le compteur (api/partages, Upstash Redis sur opaline.design) : GET au chargement, POST à chaque clic, et le segment ne s'affiche qu'à partir de dix */
     const majCompte = (d) => { if (d && typeof d.total === "number" && isFinite(d.total) && d.total >= 10) { partages = Math.round(d.total); montrerCompte(); } };
     if (leadUrl && compteEl) fetch("/api/partages").then((r) => (r.ok ? r.json() : null)).then(majCompte).catch(() => {});
+    /* sur ordinateur, le clic copie le lien et le bouton le montre : son libellé se fond en « Lien copié ! » avec une coche pendant deux secondes, puis revient ;
+       au téléphone (doigt, sans survol), c'est la feuille de partage native qui s'ouvre */
+    const auDoigt = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const contenuSite = partageSite.innerHTML;
+    let retourSite = 0;
+    const changeSite = async (html) => { if (!reduce) { partageSite.classList.add("fondu"); await pause(180); } partageSite.innerHTML = html; partageSite.classList.remove("fondu"); };
+    const lienCopie = async () => {
+      clearTimeout(retourSite);
+      if (!partageSite.classList.contains("copie-ok")) partageSite.style.minWidth = `${partageSite.offsetWidth}px`;
+      partageSite.classList.remove("copie-ok"); void partageSite.offsetWidth; partageSite.classList.add("copie-ok");
+      await changeSite(`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>${esc($t("Lien copié !"))}`);
+      retourSite = setTimeout(async () => { await changeSite(contenuSite); partageSite.classList.remove("copie-ok"); partageSite.style.minWidth = ""; }, 2000);
+    };
     partageSite.addEventListener("click", async () => {
       compter("partage-site", { geste: "bouton" });
       if (leadUrl) fetch("/api/partages", { method: "POST" }).then((r) => (r.ok ? r.json() : null)).then(majCompte).catch(() => {});
-      if (navigator.share) {
-        try { await navigator.share({ title: $t("Wrap Claude 2026"), text: $t("Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur."), url: lienSite }); etatSite.textContent = $t("Merci, ton entourage va adorer !"); return; }
+      etatSite.textContent = "";
+      if (auDoigt && navigator.share) {
+        try { await navigator.share({ title: $t("Claude Wrapped 2026"), text: $t("J'ai fait le récap de mon année avec Claude, en cartes, et j'ai reçu des conseils pour passer au niveau supérieur. Fais le tien, c'est gratuit :"), url: lienSite }); Ret.toast({ texte: $t("Merci, ton entourage va adorer !"), son: "partage" }); return; }
         catch (e) { if (e && e.name === "AbortError") return; }
       }
-      try { await navigator.clipboard.writeText(lienSite); etatSite.textContent = $t("Lien copié, il n'attend plus que tes amis !"); }
-      catch { etatSite.textContent = $t("Ton navigateur a bloqué la copie, alors voici le lien : {url}", { url: lienSite }); }
+      try { await navigator.clipboard.writeText(lienSite); Ret.toast({ texte: $t("Lien copié, il n'attend plus que tes amis !"), son: "partage" }); lienCopie(); }
+      catch { etatSite.textContent = $t("Ton navigateur a bloqué la copie, alors voici le lien : {url}", { url: lienSite }); Ret.son("erreur"); }
     });
     document.querySelectorAll("[data-partage-reseau]").forEach((a) => a.addEventListener("click", () => compter("partage-site", { geste: a.dataset.partageReseau })));
   }
-  /* parcours : le collage. La page extrait seule le bloc de ce qui est collé ; en mise à jour, une section seule se range dans le wrap gardé,
-     un bloc complet du même wrap le complète, et un autre wrap le remplace et fait oublier l'accord de téléchargement */
+  /* parcours : le collage. La page extrait seule le bloc de ce qui est collé ; en mise à jour, une section seule se range dans le Wrapped gardé,
+     un bloc complet du même Wrapped le complète, et un autre Wrapped le remplace et fait oublier l'accord de téléchargement */
   $("#coller").addEventListener("submit", (e) => {
     e.preventDefault();
     if (cta.getAttribute("aria-disabled") === "true") return;
     const maj = dlg.classList.contains("maj");
     const panneau = maj ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
-    if (!panneau || panneau.id === "panneau-export") { dire($t("Choisis ton fichier, et ton wrap s'affiche tout seul."), $("#btn-export")); return; }
+    if (!panneau || panneau.id === "panneau-export") { dire($t("Choisis ton fichier, et ton Wrapped s'affiche tout seul."), $("#btn-export")); return; }
     const zone = panneau.querySelector("textarea"), r = extraireBloc(zone.value);
     if (!r.bloc) {
       if (r.raison !== "vide" && SORTIE_TERMINAL.test(zone.value)) { compter("wrap-refus", { chemin: "collage", raison: "terminal" }); direTerminal(zone); return; }
       if (r.raison !== "vide") compter("wrap-refus", { chemin: "collage", raison: r.raison });
-      dire(r.raison === "vide" ? (maj ? $t("Colle d'abord ce que Claude t'a rendu juste au-dessus, et ton wrap se met à jour aussitôt.") : $t("Colle d'abord la réponse de Claude juste au-dessus, et ton wrap s'affiche aussitôt.")) : AIDE_COLLAGE[r.raison], zone, r.raison !== "vide");
+      dire(r.raison === "vide" ? (maj ? $t("Colle d'abord ce que Claude t'a rendu juste au-dessus, et ton Wrapped se met à jour aussitôt.") : $t("Colle d'abord la réponse de Claude juste au-dessus, et ton Wrapped s'affiche aussitôt.")) : AIDE_COLLAGE[r.raison], zone, r.raison !== "vide");
       return;
     }
     let d = r.bloc, meme = false;
@@ -1420,10 +1565,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       if (!stock) { compter("wrap-refus", { chemin: "collage", raison: "morceau" }); dire(AIDE_COLLAGE.morceau, zone, true); return; }
       d = Object.assign({}, stock, d); meme = true;
     } else if (maj && memeWrap(stock, d)) { d = Object.assign({}, stock, d); meme = true; }
+    if (!sectionsUtiles(d)) { compter("wrap-refus", { chemin: "collage", raison: "maigre" }); dire(AIDE_COLLAGE.maigre, zone, true); return; }
     const chemin = maj ? "mise-a-jour" : panneau.id === "panneau-code" ? "claude-code" : "collage";
     if (maj) compter("wrap-maj", { morceau: r.morceau ? "oui" : "non" });
-    dire(""); cta.setAttribute("aria-disabled", "true"); enCours(cta, maj ? $t("Bien reçu, ton wrap se met à jour…") : $t("Bien reçu, ton année arrive…"));
-    /* le même wrap complété garde son accord ; un nouveau wrap passe d'abord par l'écran de l'e-mail sur opaline.design, le loader patientant entre les deux */
+    dire(""); Ret.son("collage"); cta.setAttribute("aria-disabled", "true"); enCours(cta, maj ? $t("Bien reçu, ton Wrapped se met à jour…") : $t("Bien reçu, ton année arrive…"));
+    /* le même Wrapped complété garde son accord ; un nouveau Wrapped passe d'abord par l'écran de l'e-mail sur opaline.design, le loader patientant entre les deux */
     if (!leadUrl || (maj && meme)) { setTimeout(() => afficherWrap(d, chemin, maj && meme && accordValide(stock)), reduce ? 0 : 450); return; }
     attente = { d, chemin };
     setTimeout(() => ouvrirEcranEmail("wrap"), reduce ? 0 : 450);
@@ -1453,23 +1599,24 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   fichierWrap.addEventListener("change", () => { const f = fichierWrap.files && fichierWrap.files[0]; fichierWrap.value = ""; if (f) importerWrap(f); });
   $("#btn-wrap").addEventListener("click", () => fichierWrap.click());
   dlg.querySelectorAll("textarea").forEach((t) => { t.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); }); t.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); importerWrap(f); }); });
-  const afficherWrap = (d, chemin, garde) => {
+  /* ancre : « debut » (le hero) par défaut, « resultat » après l'écran de l'e-mail, pour arriver directement au début du résultat */
+  const afficherWrap = (d, chemin, garde, ancre = "debut") => {
     if (garde) garderAccord(d); else oublierAccord();
     localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", chemin);
-    location.hash = "#debut"; location.reload();
+    location.hash = "#" + ancre; location.reload();
   };
-  /* parcours : l'écran « ton wrap est prêt ». L'e-mail est obligatoire, les trois cases sont facultatives et décochées, la ligne des 15 ans et le lien de confidentialité
-     sont dessous. En mode téléchargement, le même écran débloque les cartes d'un wrap qui n'a pas encore reçu d'e-mail. Le serveur en panne deux fois de suite ne bloque personne. */
-  let attente = null, porte = "wrap", echecs = 0;
+  /* parcours : l'écran « ton Wrapped est prêt ». L'e-mail est obligatoire, les trois cases sont facultatives et décochées, la ligne des 15 ans et le lien de confidentialité
+     sont dessous. En mode téléchargement, le même écran débloque les cartes d'un Wrapped qui n'a pas encore reçu d'e-mail. Un serveur en panne ne bloque personne. */
+  let attente = null, porte = "wrap";
   const ecran = $("#ecran-email"), formColler = $("#coller");
   /* suite : ce que l'e-mail débloque (l'export du format choisi par défaut, ou le partage de l'image d'une carte), lancé une fois l'e-mail validé */
   let suiteEmail = null;
   const ouvrirEcranEmail = (mode, suite = null) => {
     if (!ecran) { if (mode === "telechargement") (suite || lancerExport)(); return; }
-    porte = mode; echecs = 0; suiteEmail = suite;
+    porte = mode; suiteEmail = suite;
     const d = mode === "wrap" ? attente.d : stock, h = d.heures && ((d.heures.estimation && d.heures.estimation.retenue) || d.heures.total);
-    ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid");
-    $("#email-titre").textContent = mode === "wrap" ? $t("Ton wrap est prêt !") : $t("Tes cartes sont prêtes !");
+    ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid"); delete ecran.elements.email.dataset.touche; delete ecran.elements.email.dataset.insiste;
+    $("#email-titre").textContent = mode === "wrap" ? $t("Ton Wrapped est prêt !") : $t("Tes cartes sont prêtes !");
     /* une seule phrase au-dessus du champ : ce que l'e-mail apporte, les cartes et des conseils sur mesure */
     $("#email-bravo").textContent = h && mode === "wrap" ? $t("Tes {h} heures avec Claude t'attendent, alors laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.", { h: fr(h) })
       : $t("Laisse ton e-mail : tes cartes se téléchargent, et tu les reçois aussi par e-mail avec les conseils de Claude sur les habitudes à prendre.");
@@ -1479,9 +1626,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     $("#email-titre").focus();
     compter("wrap-email-ecran", { mode });
   };
-  /* la planche des cartes pour l'e-mail « ton wrap » : chaque carte passe par l'export PNG (à l'échelle 1,5), la grille est dessinée dans un canvas,
+  /* la planche des cartes pour l'e-mail « ton Wrapped » : chaque carte passe par l'export PNG (à l'échelle 1,5), la grille est dessinée dans un canvas,
      puis encodée en JPEG de plus en plus compressé, et réduite s'il le faut, jusqu'à passer sous 2,5 Mo avec chaque côté entre 600 et 4 000 px, les bornes
-     de api/_email-wrap.js. Pour un nouveau wrap, la page montre encore l'exemple : ses cartes sont tirées du bloc par cartesDe. Rien après 25 s, ou un échec, rend null. */
+     de api/_email-wrap.js. Pour un nouveau Wrapped, la page montre encore l'exemple : ses cartes sont tirées du bloc par cartesDe. Rien après 25 s, ou un échec, rend null. */
   const PLANCHE_MAX = 2.5e6, COTE_MIN = 600, COTE_MAX = 4000, ESPACE = 36;
   const enJpeg = (c, q) => new Promise((res) => c.toBlob((b) => res(b), "image/jpeg", q));
   const fabriquerPlanche = async (cartesEl) => {
@@ -1514,16 +1661,58 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   };
   /* crochets de test, seulement dans la copie sans serveur (sans la meta lead-endpoint), où tout est déjà libre : ailleurs, rien ne contourne l'accord e-mail */
   if (!leadUrl) { window.__carteEnPng = carteEnPng; window.__plancheDe = plancheDe; }
-  dlg.addEventListener("close", () => { suiteEmail = null; if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? $t("Mettre à jour mon wrap") : $t("Afficher mon wrap")); attente = null; });
+  /* les erreurs de l'e-mail, en mots simples : vide, des espaces, l'arobase ou la fin qui manquent, ou une coquille courante dans le domaine */
+  const COQUILLES = { "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gmail.con": "gmail.com", "gmail.fr": "gmail.com",
+    "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmail.co": "hotmail.com", "hotmial.fr": "hotmail.fr", "hotmal.fr": "hotmail.fr",
+    "outlok.com": "outlook.com", "outllok.com": "outlook.com", "outloo.com": "outlook.com", "outlook.co": "outlook.com", "outlok.fr": "outlook.fr",
+    "yahooo.fr": "yahoo.fr", "yaho.fr": "yahoo.fr", "yahooo.com": "yahoo.com", "yaho.com": "yahoo.com", "iclod.com": "icloud.com", "icoud.com": "icloud.com", "icloud.co": "icloud.com",
+    "orage.fr": "orange.fr", "ornage.fr": "orange.fr", "wanadoo.com": "wanadoo.fr", "lapost.net": "laposte.net" };
+  const problemeEmail = (v) => {
+    if (!v) return { m: $t("Il me faut ton e-mail pour t'envoyer ton résultat.") };
+    if (/\s/.test(v)) return { m: $t("Ton e-mail contient un espace : retire-le, et c'est bon.") };
+    const at = v.indexOf("@");
+    if (at < 0) return { m: $t("Il manque l'arobase (@) entre ton nom et ta boîte mail, comme dans prenom@gmail.com.") };
+    if (!at) return { m: $t("Il manque ton nom avant l'arobase (@), comme dans prenom@gmail.com.") };
+    if (v.indexOf("@", at + 1) >= 0) return { m: $t("Ton e-mail a deux arobases (@) : garde seulement celle qui sépare ton nom de ta boîte mail.") };
+    const dom = v.slice(at + 1).toLowerCase();
+    if (!/^[^.]+(\.[^.]+)*\.[a-z]{2,24}$/i.test(dom)) return { m: $t("Il manque la fin de ton adresse après l'arobase, comme gmail.com ou orange.fr.") };
+    if (COQUILLES[dom]) { const propose = v.slice(0, at + 1) + COQUILLES[dom]; return { m: $t("Tu voulais dire {mail} ?", { mail: propose }), propose }; }
+    if (!RE_MAIL.test(v)) return { m: $t("Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point.") };
+    return null;
+  };
+  /* le message s'écrit sous le champ (role alert, relié par aria-describedby) ; à l'envoi, le focus revient au champ, et rien de ce qui est saisi ne s'efface */
+  const direEmail = (pb, envoi = false) => {
+    if (!ecran) return;
+    const champ = ecran.elements.email, msg = $("#email-erreur");
+    msg.replaceChildren();
+    if (!pb) { champ.removeAttribute("aria-invalid"); return; }
+    const p = document.createElement("p"); p.textContent = pb.m; msg.appendChild(p);
+    if (pb.propose) {
+      const corr = document.createElement("button"); corr.type = "button"; corr.className = "lien wd-corriger"; corr.textContent = $t("Oui, corriger");
+      corr.addEventListener("click", () => { champ.value = pb.propose; delete champ.dataset.insiste; direEmail(null); champ.focus(); });
+      p.append(" ", corr);
+    }
+    /* une panne du serveur n'est pas la faute de l'adresse : le champ ne passe pas en erreur */
+    if (pb.serveur) champ.removeAttribute("aria-invalid"); else champ.setAttribute("aria-invalid", "true");
+    if (envoi) { Ret.son("erreur"); champ.focus(); }
+  };
+  if (ecran) {
+    const champE = ecran.elements.email;
+    /* à la sortie du champ : seulement s'il a été rempli une fois, pour ne pas gronder quelqu'un qui passe au clavier */
+    champE.addEventListener("input", () => { champE.dataset.touche = "1"; if (champE.hasAttribute("aria-invalid") && !problemeEmail(champE.value.trim())) direEmail(null); });
+    champE.addEventListener("blur", (e) => { if (!champE.dataset.touche || (e.relatedTarget && e.relatedTarget.classList.contains("wd-corriger"))) return; direEmail(problemeEmail(champE.value.trim())); });
+  }
+  dlg.addEventListener("close", () => { suiteEmail = null; if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? $t("Mettre à jour mon Wrapped") : $t("Afficher mon Wrapped")); attente = null; });
   if (ecran) {
     ecran.querySelector("[data-fermer-creer]").addEventListener("click", () => dlg.close());
     ecran.addEventListener("submit", async (e) => {
       e.preventDefault();
       const b = $("#email-envoyer"); if (b.getAttribute("aria-disabled") === "true") return;
-      const champ = ecran.elements.email, email = champ.value.trim(), msg = $("#email-erreur");
-      const direE = (t, fautif) => { msg.replaceChildren(); if (t) { const p = document.createElement("p"); p.textContent = t; msg.appendChild(p); } if (fautif) { fautif.setAttribute("aria-invalid", "true"); fautif.focus(); } else champ.removeAttribute("aria-invalid"); };
-      if (!RE_MAIL.test(email)) { direE(email ? $t("Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point.") : $t("Il me manque juste ton e-mail, et ton wrap s'affiche aussitôt."), champ); return; }
-      direE("");
+      const champ = ecran.elements.email, email = champ.value.trim();
+      /* l'erreur dit le problème sous le champ et y renvoie le focus ; une coquille de domaine propose la correction, et un second envoi de la même adresse passe */
+      const pb = problemeEmail(email);
+      if (pb && !(pb.propose && champ.dataset.insiste === email)) { if (pb.propose) champ.dataset.insiste = email; direEmail(pb, true); return; }
+      direEmail(null);
       const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
       /* deux cases (retouche du 2026-12-04) : l'étude, puis les ressources d'Opaline, dont les résultats de l'étude ; la seconde vaut aussi pour « resultats »,
          si bien que le serveur garde la même forme de corps */
@@ -1531,22 +1720,25 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       const libelle = b.textContent; attendre(b, $t("Je prépare tes cartes…"));
       /* la planche part avec l'e-mail ; si elle échoue ou reste trop lourde, l'envoi part sans elle */
       const resultat = resultatDe(d), jpeg = await plancheDe(d);
-      if (jpeg) { try { resultat.cartes = { contenu: await asData(jpeg) }; } catch {} }
+      /* le nom de la pièce jointe suit le nom du projet, « Claude Wrapped 2026 », dans la langue de la page */
+      if (jpeg) { try { resultat.cartes = { nom: EN ? "my-claude-wrapped-2026-cards.jpg" : "mes-cartes-claude-wrapped-2026.jpg", contenu: await asData(jpeg) }; } catch {} }
       attendre(b, $t("Un instant…"));
       let r = null, rep = {};
       try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.2", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
       const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
-      if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direE(messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")), champ); return; }
-      if (!recu && ++echecs < 2) { rendreMain(b, libelle); direE($t("Rien de grave, l'envoi n'a pas abouti : réessaie dans un instant, ton wrap t'attend.")); return; }
+      if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direEmail({ m: messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")) }, true); return; }
+      /* le serveur ne répond pas : la personne le lit sous le champ, son Wrapped s'affiche quand même, et l'e-mail lui sera redemandé au téléchargement */
+      if (!recu && porte === "wrap") { direEmail({ m: $t("La boîte aux lettres ne répond pas, ton Wrapped s'affiche quand même et on réessaiera au téléchargement."), serveur: true }); enCours(b, $t("Ton Wrapped s'affiche quand même…")); setTimeout(() => afficherWrap(d, chemin, false, "resultat"), 2600); return; }
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
-      /* le serveur a envoyé l'e-mail de double confirmation : une ligne joyeuse le dit, le temps de la lire */
+      /* l'e-mail parti (et celui de double confirmation) : une ligne joyeuse le dit dans un toast, sur le Wrapped qui s'affiche ou avec les cartes téléchargées */
       const confirme = rep.confirmation ? $t(", et un autre e-mail t'attend pour confirmer ton adresse.") : ".";
-      const joie = !recu ? "" : envoye ? $t("Tes cartes et tes conseils arrivent dans ta boîte{fin}", { fin: confirme }) : $t("Bien reçu, et ton wrap s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci{fin}", { fin: confirme });
-      if (porte === "wrap") { enCours(b, recu ? $t("Ton année arrive…") : $t("Ton wrap s'affiche quand même…")); if (joie) direE(joie); setTimeout(() => afficherWrap(d, chemin, recu), joie ? 2200 : 0); return; }
-      rendreMain(b, libelle); if (recu) garderAccord(stock); else libreSession = true;
+      const joie = !recu ? "" : envoye ? $t("Tes cartes et tes conseils arrivent dans ta boîte{fin}", { fin: confirme }) : $t("Bien reçu, et ton Wrapped s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci{fin}", { fin: confirme });
+      if (porte === "wrap") { enCours(b, $t("Ton année arrive…")); if (joie) { try { sessionStorage.setItem("wrap-toast", joie); } catch {} } setTimeout(() => afficherWrap(d, chemin, recu, "resultat"), reduce ? 0 : 450); return; }
+      rendreMain(b, libelle); if (recu) garderAccord(stock); else { libreSession = true; Ret.toast({ texte: $t("La boîte aux lettres ne répond pas, tes cartes se téléchargent quand même et on réessaiera au prochain téléchargement."), etat: "erreur" }); }
       const suite = suiteEmail || lancerExport; suiteEmail = null;
-      dlg.close(); exporter.focus(); const ok = await suite();
-      if (joie && suite === lancerExport && ok) etat(envoye ? $t("Tes cartes et tes conseils arrivent dans ta boîte, et tes cartes sont déjà dans tes téléchargements.") : $t("Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page."));
+      dlg.close(); exporter.focus();
+      if (suite === lancerExport) await lancerExport(joie ? (envoye ? $t("Tes cartes et tes conseils arrivent dans ta boîte, et tes cartes sont déjà dans tes téléchargements.") : $t("Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page.")) : null);
+      else await suite();
     });
   }
   /* le panneau confidentialité, ouvert depuis l'écran de l'e-mail ou la FAQ ; il se referme sur l'élément d'où on vient */
@@ -1564,7 +1756,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], $t("Copier le prompt"), "sm")}</li>`).join("");
     /* après un import d'export claude.ai : un seul prompt, qui emporte le bloc mesuré et demande à Claude de compléter le reste, pour recoller un bloc entier */
     if (D.source === "export claude.ai") {
-      const tout = $t("Voici mon « Wrap Claude 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : {cles}).", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}`;
+      const tout = $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : {cles}).", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}`;
       $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(tout, $t("Tout compléter"), $t("Copier mon bloc mesuré avec la demande de complément"))}</div>`);
       $("#manques .note").textContent = $t("Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis recolle le bloc complet qu'il te rend avec le bouton « Recoller ma réponse », juste en dessous, ou fais-le section par section avec les prompts de la liste.");
     }
@@ -1575,7 +1767,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", monter: "nuit", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "bleu", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "bleu", apropos: "papier", faq: "ciel" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", monter: "nuit", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "bleu", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "bleu", apropos: "papier", faq: "ciel", resolutions: "jaune" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
@@ -1606,18 +1798,36 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
   /* liens internes (logo, « Revoir depuis le début », « Voir un exemple », la story) : une section collante déjà collée en haut de l'écran passe pour visible,
      si bien que le navigateur ne défile pas ; on lit sa vraie place en coupant l'empilement le temps d'une mesure, puis on y va et on y pose le focus */
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const id = decodeURIComponent(a.getAttribute("href").slice(1)), cible = id && document.getElementById(id); if (!cible) return;
-    e.preventDefault();
+  const allerA = (id, doux = true, pousser = true) => {
+    const cible = id && document.getElementById(id); if (!cible || !cible.getClientRects().length) return false;
     const main = document.querySelector("main"); main.classList.add("sans-pile");
     const y = id === "debut" ? 0 : Math.max(0, cible.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(cible).scrollMarginTop) || 0));
     main.classList.remove("sans-pile");
-    scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
-    history.pushState(null, "", "#" + id);
+    scrollTo({ top: y, behavior: doux && !reduce ? "smooth" : "auto" });
+    if (pousser) history.pushState(null, "", "#" + id);
     if (!cible.hasAttribute("tabindex")) cible.setAttribute("tabindex", "-1");
     cible.focus({ preventScroll: true });
+    return true;
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const id = decodeURIComponent(a.getAttribute("href").slice(1)); if (!id || !document.getElementById(id)) return;
+    e.preventDefault(); allerA(id);
   });
+  /* « Ton résultat » : avec un Wrapped affiché, son titre ouvre le résultat ; si la section des heures est masquée, il monte dans la première section visible.
+     La page rechargée sur #resultat (après l'e-mail, ou par la personne) y retourne d'un coup, une fois la mise en page posée, et y met le focus */
+  const tete = $("#resultat");
+  if (tete && stock) {
+    const hote = [...document.querySelectorAll("main > section:not(.hero)")].find((s) => s.getClientRects().length && s.querySelector(":scope > .wrap"));
+    if (hote && !hote.contains(tete)) hote.querySelector(":scope > .wrap").prepend(tete);
+    if (location.hash === "#resultat") {
+      /* la mise en page bouge encore (polices, images, empilement) : on se recale jusqu'à ce que la personne défile elle-même */
+      let libre = false; ["wheel", "touchmove", "keydown", "pointerdown"].forEach((t) => addEventListener(t, () => { libre = true; }, { once: true, passive: true }));
+      const revenir = () => { if (!libre) allerA("resultat", false, false); };
+      requestAnimationFrame(revenir); if (document.fonts) document.fonts.ready.then(revenir);
+      addEventListener("load", revenir, { once: true }); setTimeout(revenir, 1300);
+    }
+  }
   /* une section qui grandit après coup (formulaire de téléchargement, cinq questions, carte qui s'ouvre) doit recaler son top, sinon son bas reste caché sous la suivante */
   if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
   if (!reduce) {
@@ -1673,8 +1883,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const lueur = () => { if (!heroS || !h1Hero) return; const a = heroS.getBoundingClientRect(), b = h1Hero.getBoundingClientRect(); heroS.style.setProperty("--h1-y", `${Math.round(b.top - a.top + b.height * 0.45)}px`); heroS.style.setProperty("--h1-h", `${Math.round(b.height)}px`); teinte(); };
   lueur(); addEventListener("resize", lueur); document.fonts && document.fonts.ready.then(lueur);
   /* « Recommencer l'expérience » (le bouton du hero en mode perso et le raccourci en bas à droite) : tout ce qui s'est révélé au défilement repart de zéro
-     (titres, pastilles, chiffres qui comptent, mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le wrap gardé reste là */
+     (titres, pastilles, chiffres qui comptent, mots du manifeste), la page revient en haut d'un coup et le titre du hero rejoue son entrée ; rien n'est effacé, le Wrapped gardé reste là */
   const rejouer = () => {
+    if (relancerConfettis) relancerConfettis();
     document.querySelectorAll(".reveal.in").forEach((el) => el.classList.remove("in"));
     document.querySelectorAll(".remplit .wf.on").forEach((w) => w.classList.remove("on"));
     const h1 = $("#h1"); if (h1 && !reduce) h1.classList.remove("in");
@@ -1701,19 +1912,33 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const placeCoin = () => { rafK = 0; const on = scrollY > heroS.offsetHeight - nav.offsetHeight; coin.classList.toggle("on", on); coin.classList.toggle("retrait", on && !coin.contains(document.activeElement) && dessous()); };
     addEventListener("scroll", () => { if (!rafK) rafK = requestAnimationFrame(placeCoin); }, { passive: true }); addEventListener("resize", placeCoin); placeCoin();
   }
-  /* gestes : la section « comment créer ton Wrap ? » et l'éventail du manifeste, une fois les cartes du lecteur rendues (fonction en fin de fichier) */
+  /* gestes : la section « comment créer ton Wrapped ? » et l'éventail du manifeste, une fois les cartes du lecteur rendues (fonction en fin de fichier) */
   try { gestes(); } catch (e) { console.warn("gestes :", e.message); }
-  observe(); parallax(); paint();
+  /* la section de fin (vitrine) : la note de résolutions se coche quand elle arrive à l'écran, et elle est cochée d'emblée sous mouvement réduit */
+  const noteRes = $("#resolutions-note");
+  if (vitrine && noteRes) {
+    if (reduce) noteRes.classList.add("coche");
+    else { const oRes = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { oRes.disconnect(); noteRes.classList.add("coche"); } }, { threshold: 0.5 }); oRes.observe(noteRes); }
+  }
+  observe(); parallax(); paint(); marquerExternes();
+  /* le Wrapped qui vient d'apparaître : la petite célébration, avec le toast de l'e-mail parti s'il y en a un (retours.js ne joue que si la personne a déjà fait un geste) */
+  if (genere) {
+    let joie = ""; try { joie = sessionStorage.getItem("wrap-toast") || ""; sessionStorage.removeItem("wrap-toast"); } catch {}
+    /* un Wrapped incomplet s'affiche quand même : un toast dit combien de sections sont prêtes, et « ce qui manque », plus bas, donne les prompts pour le reste */
+    const total = Object.keys(MANQUES).length, absentes = manques.filter((id) => MANQUES[id]).length, pretes = total - absentes;
+    const bilan = !absentes || stock !== D ? "" : absentes === 1 ? $t("Ton Wrapped est prêt avec {n} sections sur {total}, et la dernière, tu pourras l'ajouter ensuite.", { n: pretes, total }) : $t("Ton Wrapped est prêt avec {n} sections sur {total}, et les {m} autres, tu pourras les ajouter ensuite.", { n: pretes, total, m: absentes });
+    setTimeout(() => { if (joie) Ret.toast({ texte: joie, son: "aucun" }); if (bilan) Ret.toast({ texte: bilan, son: "aucun" }); Ret.celebrer(); }, reduce ? 0 : 500);
+  }
   /* parcours : juste après un collage ou un import, le focus part du titre du hero, si bien que le clavier et le lecteur d'écran reprennent en haut de l'année */
-  if (genere && $("#h1")) { $("#h1").setAttribute("tabindex", "-1"); $("#h1").focus({ preventScroll: true }); }
+  if (genere && $("#h1") && location.hash !== "#resultat") { $("#h1").setAttribute("tabindex", "-1"); $("#h1").focus({ preventScroll: true }); }
 }).catch((err) => {
   console.error(err);
   /* parcours : jamais la cause technique à l'écran, seulement ce qui rassure et ce qu'on fait */
-  const manque = location.protocol === "file:" ? $t("Cette page a besoin d'un petit serveur pour s'afficher : lance-la avec le serveur local décrit dans le dépôt, et ton année apparaît.") : $t("Ton année n'a pas pu s'afficher cette fois-ci, alors recharge la page dans un instant : si tu avais collé ton wrap, il est toujours gardé dans ce navigateur.");
+  const manque = location.protocol === "file:" ? $t("Cette page a besoin d'un petit serveur pour s'afficher : lance-la avec le serveur local décrit dans le dépôt, et ton année apparaît.") : $t("Ton année n'a pas pu s'afficher cette fois-ci, alors recharge la page dans un instant : si tu avais collé ton Wrapped, il est toujours gardé dans ce navigateur.");
   $("main").insertAdjacentHTML("afterbegin", `<p class="wrap note" style="padding-top:8rem">${esc(manque)}</p>`);
 });
 
-/* ---------- gestes (chantier C) : la section « comment créer ton Wrap ? » et l'éventail du manifeste ----------
+/* ---------- gestes (chantier C) : la section « comment créer ton Wrapped ? » et l'éventail du manifeste ----------
    Quatre cartes dont le haut est une trame de points dessinée en canvas : la vague est calculée dans les coordonnées de la liste,
    donc sa phase continue d'une carte à l'autre, et un courant de lumière passe d'une étape à la suivante ; quand les cartes
    s'empilent (mobile), la vague descend de carte en carte. La trame s'arrête dès qu'elle est hors écran, recouverte par la section
@@ -1740,7 +1965,7 @@ function gestes() {
     const poses = choix.map((c, i) => { const p = document.createElement("div"); p.className = "eventail-pose"; p.style.setProperty("--rang", String(Math.round(Math.abs(i - m) * 2))); p.appendChild(cloner(c)); ev.appendChild(p); return p; });
     cadre.replaceChildren(ev);
     const noms = choix.map(nomDe);
-    if (noms.join("|") !== ALT.join("|")) cadre.setAttribute("aria-label", EN ? `${["", "One card", "Two cards", "Three cards", "Four cards", "Five cards"][choix.length]} from the Claude Wrap 2026, fanned out: ${noms.join(", ")}.` : `${["", "Une carte", "Deux cartes", "Trois cartes", "Quatre cartes", "Cinq cartes"][choix.length]} du Wrap Claude 2026 en éventail : ${noms.join(", ")}.`);
+    if (noms.join("|") !== ALT.join("|")) cadre.setAttribute("aria-label", EN ? `${["", "One card", "Two cards", "Three cards", "Four cards", "Five cards"][choix.length]} from the Claude Wrapped 2026, fanned out: ${noms.join(", ")}.` : `${["", "Une carte", "Deux cartes", "Trois cartes", "Quatre cartes", "Cinq cartes"][choix.length]} du Claude Wrapped 2026 en éventail : ${noms.join(", ")}.`);
     const G = { c: 0, h: 0, pas: 0 };
     const place = () => {
       const w = cadre.clientWidth, base = poses[0].offsetWidth || 352, k = Math.min(.82, Math.max(.26, w / 1300));
@@ -1835,8 +2060,9 @@ void main(){
       const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       ["r", "t", "pile", "c0", "c1", "c2", "c3", "c4"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
       const v3 = (hx) => hx.match(/[\da-f]{2}/gi).map((x) => parseInt(x, 16) / 255);
-      /* jaune, ciel, bleu #5469FF, jaune bas, et un bleu profond qui donne du relief */
-      [["c0", "FFE068"], ["c1", "C9D2FF"], ["c2", "5469FF"], ["c3", "F5C94A"], ["c4", "3442D6"]].forEach(([n, hx]) => gl.uniform3fv(U[n], v3(hx)));
+      /* des teintes adoucies (retouche d'Opaline, chantier K) : jaune clair, ciel, bleu lavande, sable doré et un bleu pâle pour le relief,
+         pour que le champ s'accorde aux cartes claires et au ciel de la section */
+      [["c0", "FFE79A"], ["c1", "D6DDFF"], ["c2", "93A2FF"], ["c3", "F6D98A"], ["c4", "B4BEFF"]].forEach(([n, hx]) => gl.uniform3fv(U[n], v3(hx)));
     }
   }
   if (!prog) liste.classList.add("sans-gl");
@@ -1888,7 +2114,7 @@ void main(){
   addEventListener("resize", regarde); document.addEventListener("visibilitychange", regarde);
   regarde();
 }
-/* le mot doux (bloc du chantier D, dans « derrière le wrap ») : un message de 1 500 caractères au plus et un e-mail facultatif, envoyés à la fonction
+/* le mot doux (bloc du chantier D, dans « derrière le Wrapped ») : un message de 1 500 caractères au plus et un e-mail facultatif, envoyés à la fonction
    de la meta lead-endpoint (objet "mot"), qui les fait suivre à bonjour@opaline.design par Brevo ; sans point d'entrée, le bloc disparaît, comme tout ce qui porte si-lead */
 (() => {
   const bloc = document.getElementById("mot");
