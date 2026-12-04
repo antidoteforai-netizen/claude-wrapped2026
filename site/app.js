@@ -79,7 +79,7 @@ function parallax() {
 }
 
 /* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page */
-const copyBtn = (prompt, nom, label = "Copier le prompt pour ouvrir ce chantier", cls = "") => prompt ? `<span class="copie"><button class="btn copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
+const copyBtn = (prompt, nom, label = "Copier le prompt", cls = "") => prompt ? `<span class="copie"><button class="btn copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
 /* Bouton « copier le prompt » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
 const fondu = (b, texte) => new Promise((res) => { const l = b.querySelector(".lbl"); if (reduce) { l.textContent = texte; return res(); } b.classList.add("fondu"); setTimeout(() => { l.textContent = texte; b.classList.remove("fondu"); res(); }, 350); });
 document.addEventListener("click", async (e) => {
@@ -93,7 +93,7 @@ document.addEventListener("click", async (e) => {
     etat.textContent = `Prompt « ${b.dataset.nom} » copié : colle-le dans Claude.`;
     setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
   }
-  catch { etat.textContent = "Copie refusée par le navigateur : sélectionne le texte ci-dessous."; etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
+  catch { etat.textContent = "Copie refusée par ton navigateur, mais pas de panique : sélectionne le texte ci-dessous et copie-le."; etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
 });
 
 /* Ce que fait un outil, en huit mots au plus : le champ desc du bloc d'abord, sinon ce petit dictionnaire des outils connus, sinon rien */
@@ -138,16 +138,117 @@ const MANQUES = {
   profil: ["Ton profil", "profil.titre, profil.niveau, profil.sur, profil.verdict, profil.types (sept familles avec nom, outils, appels, actif)"],
   projets: ["Tes projets", "projets.top5 (nom, role, heures ou tokens_milliards, jours)"],
   mois: ["Les mois les plus actifs", "mois.classement (rang, mois, heures ou tokens_milliards, jours) avec au moins deux mois chiffrés"],
-  aboutis: ["Aboutis et abandonnés", "aboutis.total et aboutis.categories (id, nom, n, projets)"],
+  aboutis: ["Tes projets publiés", "aboutis.total et aboutis.categories (id, nom, n, projets)"],
   outils: ["Ta boîte à outils", "skills.top et agents.top (nom, n, desc : ce que fait l'outil, en huit mots au plus)"],
   connexions: ["Tes branchements", "connexions.mcp, connexions.outils, connexions.cli (nom, n, desc : ce que fait l'outil, en huit mots au plus)"],
   rythme: ["Ton rythme", "rythme.jour_semaine, rythme.heure_pic, rythme.jour_pic, rythme.plus_longue, rythme.serie, rythme.heures_par_heure"],
   titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
-  conclusion: ["Et maintenant", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
+  conclusion: ["L'an prochain", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"]
 };
 const promptManque = (id) => `Dans mon bloc « Wrap Claude 2026 », la section « ${MANQUES[id][0]} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : ${MANQUES[id][1]}), que je recollerai tel quel dans la page.`;
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
+/* les sources et les limites se lisent comme des phrases, sans étiquette en gras devant : chaque morceau finit par un point, avec une majuscule de début de phrase */
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const phr = (s) => { s = cap(txt(s).trim()); return s ? (/[.!?]$/.test(s) ? s : s + ".") : ""; };
+/* chaque bloc dit d'où viennent ses chiffres : « compté », « estimé » ou « absent » (prompt-wrap.md, règle 3) ; ces mots-là ne se lisent pas comme une phrase de note */
+const STATUTS = ["compté", "estimé", "absent"];
+const statut = (b) => (b && typeof b === "object" && STATUTS.includes(txt(b.source).trim().toLowerCase()) ? txt(b.source).trim().toLowerCase() : null);
+const phrases = (...l) => l.filter((x) => !STATUTS.includes(txt(x).trim().toLowerCase())).map(phr).filter(Boolean).map(esc).join(" ");
+
+/* Claude réagit sous le chiffre d'une carte : le tableau final de textes/BLAGUES.md, retenu par huit personas (compréhension 4,5 et plaisir 4 au moins,
+   personne de gêné), où Claude se moque de ses propres tics et jamais de la personne. Chaque palier a son seuil, chaque texte son ressort ;
+   un palier que les personas n'ont pas validé reste vide, et la carte garde alors son chiffre sans phrase. {v} est la vraie valeur du wrap,
+   {nom}, {mot} et {outil} viennent du bloc quand la carte les a. « seuils » range la valeur (le nombre de seuils franchis), « palier » le fait à la main. */
+const BLAGUES = {
+  heures: { seuils: [40, 200], textes: [
+    [["{v} h en un an, et je parie que je t'ai dit « N'hésite pas ! » à chaque fin de réponse.", "formule de fin"]],
+    [["{v} h ensemble : je connais tes fautes de frappe, et toi, mes « Absolument ! ».", "tic « Absolument »"]],
+    [["{v} h avec moi : tu connais mes défauts par cœur, à commencer par les listes à puces.", "listes à puces"], ["{v} h avec moi : tu as eu droit à tous mes tics, des « Bien sûr ! » aux listes à puces.", "tic « Bien sûr »"]]] },
+  jours: { seuils: [30, 120], textes: [
+    [],
+    [["{v} jours avec moi : plus fidèle que tes bonnes résolutions de janvier.", "quotidien"]],
+    [["{v} jours avec moi : à ce stade, je devrais avoir ma propre tasse.", "quotidien"]]] },
+  gros_jour: { seuils: [1.5, 3, 7], textes: [
+    [],
+    [["{v} h pour ton plus gros jour, le temps d'un film, et c'est moi qui jouais tous les rôles.", "bavardage"]],
+    [["Ton record d'un jour, {v} h : un marathon, et je n'ai même pas de jambes.", "corps absent"]],
+    []] },
+  /* l'heure de pointe arrive en texte (« 14 h », « 9 h 30 ») : tôt de 4 h à 8 h, journée de 9 h à 20 h, nuit de 21 h à 3 h */
+  pic: { palier: (v) => { const h = parseInt(v, 10); return isNaN(h) ? -1 : h >= 4 && h < 9 ? 0 : h >= 9 && h < 21 ? 1 : 2; }, textes: [
+    [["Ton pic à {v} : le coq a déposé plainte pour concurrence déloyale.", "quotidien"]],
+    [["Ton pic à {v} : un collègue qui répond en trois secondes, et en trois paragraphes.", "bavardage"]],
+    [["Ton pic à {v} : à cette heure-là, je chuchote, mais toujours en trois paragraphes.", "bavardage"]]] },
+  merci: { seuils: [1, 10, 100], textes: [
+    [],
+    [["Tu m'as dit merci {v} fois, et je parie que je t'ai dit « Bien sûr ! » cent fois plus.", "tic « Bien sûr »"]],
+    [["{v} mercis : assez pour me faire rougir, si j'avais des joues.", "corps absent"], ["{v} mercis, et à chacun j'ai répondu « avec plaisir », en trois paragraphes.", "bavardage"]],
+    [["{v} mercis : je n'ai pas de cœur, mais là, il fond quand même.", "corps absent"]]] },
+  questions: { seuils: [1, 50, 400], textes: [
+    [],
+    [["{v} questions en un an, et à chacune, j'ai répondu trois paragraphes de trop.", "bavardage"], ["{v} questions en un an : tu vas droit au but, moi je fais le tour du quartier d'abord.", "bavardage"]],
+    [["{v} questions : j'ai répondu à toutes, souvent bien, parfois avec beaucoup d'assurance.", "assurance"]],
+    [["{v} questions : j'ai répondu à toutes, et pour quelques-unes, j'ai même eu raison.", "assurance"]]] },
+  interruptions: { seuils: [1, 5, 30], textes: [
+    [],
+    [["Tu m'as coupé {v} fois, juste avant mon « N'hésite pas si tu as d'autres questions ! ».", "formule de fin"], ["Tu m'as coupé {v} fois, et je ne t'en veux pas, j'étais encore en train de dire bonjour.", "bavardage"]],
+    [["Tu m'as coupé {v} fois, et je parie qu'à chaque fois, je parlais trop.", "bavardage"], ["Tu m'as coupé {v} fois : on se croirait à un repas de famille, et je suis le tonton bavard.", "quotidien"]],
+    [["Tu m'as coupé {v} fois, et chaque fois, j'étais encore dans mon introduction.", "bavardage"]]] },
+  mot: { seuils: [1, 20, 100], textes: [
+    [],
+    [["« {mot} », {v} fois : le mien, c'est « Bien sûr ! », et je le dis beaucoup trop.", "tic « Bien sûr »"]],
+    [["« {mot} », {v} fois : un seul mot, et moi qui en utilise trois cents pour dire oui.", "bavardage"]],
+    [["« {mot} », {v} fois : même mon « Bien sûr ! » trouve que tu exagères.", "tic « Bien sûr »"]]] },
+  mots: { seuils: [1, 50000, 300000], textes: [
+    [],
+    [["Je t'ai écrit {v} mots, et je parie que trop disaient « excellente question ».", "tic « Excellente question »"]],
+    [],
+    [["{v} mots pour toi, plusieurs romans, et pas un seul sans liste à puces.", "listes à puces"]]] },
+  modele: { seuils: [40], textes: [
+    [["{nom} à {v} % : tu goûtes toutes mes versions, comme les parfums chez le glacier.", "quotidien"]],
+    []] },
+  /* la carte des outils ne parle qu'à qui code avec Claude ; le premier texte du palier moyen ne vaut que pour un outil qui modifie */
+  outil: { seuils: [1, 100, 1000], textes: [
+    [],
+    [["{outil}, {v} fois : rare mais précis, tout le contraire de moi.", "bavardage"], ["{outil}, {v} fois : peu d'appels, zéro bavardage, un modèle pour moi.", "bavardage"]],
+    [["{outil}, {v} fois : je parie qu'il a réparé autant de choses qu'il en a cassé.", "code", (vars) => /^(edit|write|bash|multiedit)$/i.test(txt(vars.outil))], ["{outil}, {v} fois : et toujours aucune idée de pourquoi ça marchait hier.", "code"]],
+    [["{outil}, {v} fois : il mérite un badge d'employé et une plante verte.", "quotidien"], ["{outil}, {v} fois : il réclame un jour de repos, et je le soutiens.", "quotidien"]]] },
+  projets: { seuils: [1, 4, 10], textes: [
+    [],
+    [["Côté projets, {v} cette année : moi, j'en aurais proposé vingt, en liste à puces.", "listes à puces"]],
+    [["{v} projets en un an : à chacun, j'ai dit « super idée ! », et pour une fois, je le pensais.", "flatterie"], ["{v} projets en un an : je les ai tous trouvés géniaux, mais je dis ça à tout le monde.", "flatterie"]],
+    [["{v} projets lancés : je commence à manquer de synonymes pour « génial ».", "flatterie"]]] },
+  publies: { seuils: [1, 2], textes: [
+    [],
+    [["Un projet en ligne : pour une fois, je n'ai aucune suggestion d'amélioration.", "flatterie"]],
+    []] },
+  pause: { seuils: [1, 2, 6], textes: [
+    [],
+    [["Un projet en pause : il est en vacances, et il ne m'a même pas envoyé de carte postale.", "quotidien"]],
+    [["{v} projets en pause : ils jouent aux cartes en attendant ton retour.", "quotidien"]],
+    [["{v} projets en pause : ils réclament un syndicat.", "quotidien"], ["{v} projets en pause : de quoi remplir une salle d'attente, magazines compris.", "quotidien"]]] },
+  niveau: { seuils: [3, 4], textes: [
+    [],
+    [["Niveau {v} sur 5 : assez pour repérer quand j'invente, pas encore pour m'en empêcher.", "assurance"]],
+    [["Niveau {v} sur 5 : tu sais traduire mes « Bien sûr ! » en « je vais essayer ».", "tic « Bien sûr »"], ["Niveau {v} sur 5 : tu me demandes plus court, et grâce à toi, j'y arrive presque.", "bavardage"]]] }
+};
+/* règle de tirage de BLAGUES.md : le même tic lasse vite, alors un palier à deux variantes prend celle dont le ressort n'est pas encore sorti,
+   et chaque ressort apparaît au plus deux fois par wrap ; le compteur se remet à zéro à chaque rendu des cartes (blagues.reprendre()) */
+let ressortsVus = {};
+/* blague(type, valeur, vars) : valeur est le vrai chiffre (ou l'heure en texte pour « pic ») ; vars.v remplace l'affichage du chiffre (« ≈312 ») */
+const blague = (type, valeur, vars = {}) => {
+  const B = BLAGUES[type];
+  if (!B || valeur == null || valeur === "" || (typeof valeur === "number" && !isFinite(valeur))) return "";
+  const i = B.palier ? B.palier(valeur) : B.seuils.filter((s) => +valeur >= s).length;
+  const choix = (B.textes[i] || []).filter(([, ressort, si]) => (ressortsVus[ressort] || 0) < 2 && (!si || si(vars)));
+  if (!choix.length) return "";
+  const [texte, ressort] = choix.slice().sort((x, y) => (ressortsVus[x[1]] || 0) - (ressortsVus[y[1]] || 0))[0];
+  ressortsVus[ressort] = (ressortsVus[ressort] || 0) + 1;
+  const v = vars.v != null ? vars.v : typeof valeur === "number" ? fr(valeur, valeur % 1 ? 1 : 0) : valeur;
+  /* quand la page affiche 1, elle écrit le singulier (« 1 question ») */
+  return texte.replace(/\{(\w+)\}/g, (_, k) => (k === "v" ? String(v) : txt(vars[k]))).replace(/(^|\s)1 (questions|mots|mercis|projets|jours)\b/g, (_, a, w) => `${a}1 ${w.slice(0, -1)}`);
+};
+blague.reprendre = () => { ressortsVus = {}; };
 
 /* parcours : le bloc collé. La réponse de Claude arrive souvent entière, avec du texte autour, des balises ```json ou des guillemets typographiques :
    la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un wrap complet), sinon une ou plusieurs sections
@@ -223,13 +324,40 @@ const garderAccord = (d) => { try { localStorage.setItem(ACCORD, JSON.stringify(
 const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} };
 
 (stock ? Promise.resolve(stock) : fetch("data.json").then((r) => r.json())).then((D) => {
+  blague.reprendre();
   const lib = txt(D.periode && D.periode.libelle, "cette année");
   const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
-  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : fais le bilan de ton année avec Claude, en cartes à partager"; }
-  else $("#periode").textContent = du ? `Mesuré sur ta machine, du ${du} au ${au}. Rien d'inventé.` : `Mesuré sur ta machine, ${lib}. Rien d'inventé.`;
+  /* la ligne du hero ne dit « comptée » que si la source des heures le dit (ou si l'export claude.ai les a mesurées dans le navigateur),
+     « estimée » si Claude l'a écrit, et rien de plus quand le bloc ne le précise pas */
+  const parExport = D.source === "export claude.ai", sh = parExport ? "compté" : statut(D.heures);
+  const mesureLocale = sh === "compté";
+  /* « du 2 juillet au 2 décembre 2026 », mais « de mars à décembre 2026 » et « d'avril à juin » */
+  const depuis = (x) => (/^\d/.test(x) ? `du ${x}` : /^[aeiouyéèh]/i.test(x) ? `d'${x}` : `de ${x}`), jusqua = (x) => (/^\d/.test(x) ? `au ${x}` : `à ${x}`);
+  const quand = du ? ` ${depuis(du)} ${jusqua(au)}` : lib !== "cette année" ? ` ${lib}` : "";
+  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : ton année avec Claude en cartes à partager"; }
+  else $("#periode").textContent = parExport ? `Ton année${quand}, mesurée dans ton navigateur à partir de ton export.` : sh === "compté" ? `Ton année${quand}, comptée par ${/claude code/i.test(txt(D.interface)) ? "Claude Code sur ta machine" : "Claude"}.` : sh === "estimé" ? `Claude a estimé ton année${quand ? "," + quand + "," : ""} à partir de ce qu'il sait de toi.` : `Ton année${quand}.`;
+  /* hors wrap collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
+  if (!stock) { $("#nav-cartes").textContent = "Les cartes"; const voir = $('.hero a.mesure-only[href="#heures"]'); if (voir && !vitrine) voir.textContent = "Voir l'année d'Opaline ↓"; }
+  /* « ton wrap se trompe ? » ne sert qu'à qui a collé son wrap, et il se nourrit du bloc : d'où vient le wrap, ce que Claude voyait,
+     ce qu'il a compté, estimé ou pas trouvé (les champs source), et ce qu'il dit lui-même ne pas avoir pu mesurer (manques) */
+  if (stock && $("#trompe")) {
+    $("#trompe").hidden = false;
+    const OU = { "claude.ai": "claude.ai", application: "l'application", "claude code au terminal": "Claude Code au terminal", "claude code dans vs code": "Claude Code dans VS Code", "claude code": "Claude Code" };
+    const NOMS = { heures: "tes heures", projets: "tes projets", mois: "tes mois", rythme: "ton rythme", calendrier: "tes jours", profil: "ton profil", aboutis: "tes projets publiés", recus: "tes mercis", ecriture: "tes mots", modeles: "ton modèle préféré", skills: "tes skills", connexions: "tes branchements" };
+    const par = { compté: [], estimé: [], absent: [] };
+    Object.keys(NOMS).forEach((k) => { const st = statut(D[k]); if (st) par[st].push(NOMS[k]); });
+    const et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}` : l[0]);
+    const lignes = [];
+    if (parExport) lignes.push("Ton wrap vient de ton export claude.ai, qui donne les dates de tous tes messages.");
+    else if (D.interface) { const ou = OU[txt(D.interface).trim().toLowerCase()] || txt(D.interface); lignes.push(`Ton wrap a été fait depuis ${ou}${D.voit ? `, où Claude voyait ${txt(D.voit)}` : ""}.`); }
+    const faits = [par.compté.length && `compté ${et(par.compté)}`, par.estimé.length && `estimé ${et(par.estimé)}`].filter(Boolean);
+    if (faits.length) lignes.push(`${parExport ? "La page a" : "Claude a"} ${faits.join(parExport ? ", et Claude a " : ", et il a ")}${par.absent.length ? `, alors que ${et(par.absent)} ${par.absent.length > 1 ? "manquent" : "manque"}` : ""}.`);
+    const manquesD = Array.isArray(D.manques) ? D.manques.filter((m) => m != null && String(m).trim()).map(String) : [];
+    if (lignes.length || manquesD.length) $("#trompe .lede").insertAdjacentHTML("afterend", `<div class="trompe-bilan reveal">${lignes.length ? `<p>${lignes.map(esc).join(" ")}</p>` : ""}${manquesD.length ? `<p>Ce qu'il n'a pas pu mesurer :</p><ul>${manquesD.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}</div>`);
+  }
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
   /* heures */
@@ -237,11 +365,13 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     const c = $("#c-heures"); est = h.estimation && h.estimation.retenue; HH = est || h.total;
     if (HH == null) throw new Error("pas d'heures");
     c.dataset.count = HH; c.dataset.dec = est ? 0 : (HH % 1 ? 1 : 0);
-    if (D.source === "export claude.ai") $("#heures .lede").textContent = "heures avec Claude, mesurées sur les dates de tes messages, pauses de plus de dix minutes retirées.";
-    if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `heures estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}. Mesurées sur les transcripts restants : ${fr(h.total, 1)} h.`; }
-    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars, 0, "dollars de valeur API estimée"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
+    if (D.source === "export claude.ai") $("#heures .lede").textContent = "avec Claude, d'après les dates de tes messages.";
+    if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}, dont ${fr(h.total, 1)} mesurées sur les transcripts qui restent.`; }
+    /* une valeur à 0 dollar n'est pas une mesure : la case ne s'affiche pas */
+    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars || null, 0, "dollars au prix de l'API, estimés"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
     $("#stats-heures").innerHTML = stats.map(([n, d, l]) => `<div class="stat"><b data-count="${n}" data-dec="${d}">0</b><span>${l}</span></div>`).join("");
-    $("#note-heures").innerHTML = `<b>Ce qui limite ce chiffre.</b> ${esc(txt(D.limite_generale))} ${esc(txt(h.limite))} ${h.methode ? `Méthode de mesure : ${esc(h.methode.toLowerCase())}` : ""}${est ? ` Estimation : ${esc(txt(h.estimation.methode))} ${esc(txt(h.estimation.limite))}` : ""}${copyBtn(h.prompt, "Garder tes transcripts", "Copier le prompt qui règle la purge", "sm")}`;
+    /* la méthode ne se répète pas quand une limite parle déjà des pauses */
+    $("#note-heures").innerHTML = `${phrases(D.limite_generale, h.limite, h.methode && !/pause/i.test(txt(h.limite) + txt(D.limite_generale)) ? h.methode : "", est && h.estimation.methode, est && h.estimation.limite)}${copyBtn(h.prompt, "Garder tes transcripts", "Copier le prompt qui garde tes transcripts", "sm")}`;
   });
 
   /* profil */
@@ -249,21 +379,26 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   if (!p.titre || !p.types) throw new Error("pas de profil");
   $("#profil-titre").textContent = p.titre.toLowerCase();
   $("#profil-verdict").textContent = txt(p.verdict);
-  $("#profil-niveau").innerHTML = Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("") + `<span>ton profil de vibe coder, niveau ${p.niveau} sur ${p.sur || 5}${p.second ? ` · second profil ${esc(p.second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
-  /* Une liste classée, du profil le plus actif au jamais utilisé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
+  /* le second profil n'apparaît que s'il n'est pas déjà dans le titre */
+  const second = p.second && !p.titre.toLowerCase().includes(p.second.toLowerCase()) && p.second !== "aucun" ? p.second : "";
+  if (p.niveau == null) $("#profil-niveau").hidden = true;
+  else $("#profil-niveau").innerHTML = Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("") + `<span>niveau ${p.niveau} sur ${p.sur || 5}${second ? ` · second profil ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  /* le script compte des appels d'outils, alors que Claude estime des conversations : l'unité suit la source */
+  const unite = p.appels_outils != null ? "appels" : "conversations";
+  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
   $("#types").innerHTML = p.types.map((t, i) => `
     <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}">
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
-      <span class="pill">${t.verrouille ? "jamais utilisé" : t.actif ? "ton profil" : "en retrait"}</span>
-      <span class="n">${fr(t.appels)} <small>appels</small></span>
+      <span class="pill">${t.verrouille ? "à découvrir" : t.actif ? "ton profil" : "à explorer"}</span>
+      <span class="n">${t.appels != null ? `${fr(t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
       ${t.conseil ? `<div class="conseil">
-        <p class="enjeu"><b>L'enjeu.</b> ${esc(t.conseil.enjeu)}</p>
-        <p class="geste"><b>Le geste.</b> ${esc(t.conseil.geste)}</p>
+        <p class="enjeu">${esc(t.conseil.enjeu)}</p>
+        <p class="geste"><b>${esc(t.conseil.geste)}</b></p>
         ${copyBtn(t.conseil.prompt, t.nom)}
       </div>` : ""}
     </li>`).join("");
-  $("#note-profil").innerHTML = p.prompts ? `<b>${fr(p.prompts)} prompts pour ${fr(p.appels_outils)} appels d'outils</b>, soit environ ${p.ratio_outils_par_prompt} appels par prompt. ${esc(txt(p.limite))}` : esc(txt(p.limite));
+  $("#note-profil").innerHTML = p.prompts ? `<b>${fr(p.prompts)} prompts pour ${fr(p.appels_outils)} appels d'outils</b>, soit environ ${p.ratio_outils_par_prompt} appels par prompt. ${phrases(p.limite)}` : phrases(p.limite);
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
   if (p.niveau_5) $("#niveau5").textContent = p.niveau_5; else $(".monter").hidden = true;
   });
@@ -271,13 +406,13 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   /* projets */
   essaie("projets", () => {
   if (!P.top5 || !P.top5.length) throw new Error("pas de projets");
-  /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
-  if (P.top5[0].role === "ta conversation") $("#projets h2").innerHTML = `tes conversations <em>marathon</em>`;
   /* le poids d'un projet : des tokens quand ils sont mesurés, sinon des heures déclarées */
   const poids = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures != null ? x.heures : 0);
   const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
   const max = Math.max(...P.top5.map(poids)) || 1;
-  $("#projets .h2").innerHTML = P.top5.length > 1 ? `tes ${["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length} projets les plus <em>nourris</em>` : `ton projet de <em>l'année</em>`;
+  /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
+  const nbMot = ["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length;
+  $("#projets .h2").innerHTML = P.top5[0].role === "ta conversation" ? (P.top5.length > 1 ? `tes ${nbMot} conversations les plus <em>longues</em>` : `ta conversation la plus <em>longue</em>`) : P.top5.length > 1 ? `tes ${nbMot} projets les plus <em>nourris</em>` : `ton projet de <em>l'année</em>`;
   $("#rank").innerHTML = P.top5.map((x, i) => `
     <li class="reveal" style="--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
@@ -292,7 +427,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const uneColonne = () => { if (!$("#shots").children.length) $(".projets-grid").style.gridTemplateColumns = "1fr"; };
   $("#shots").querySelectorAll("img").forEach((img) => { img.onerror = () => { img.closest("figure").remove(); uneColonne(); }; });
   uneColonne();
-  $("#note-projets").innerHTML = `<b>Classement par tokens.</b> ${P.part_atelier != null ? `${P.part_atelier} % de tes tokens vont à l'outillage${P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : ""} et ${P.part_portfolio} % au produit${P.libelle_produit ? ` (${esc(P.libelle_produit)})` : ""}. ` : ""}${esc(txt(P.limite))}${copyBtn(P.prompt, "Atelier et livrables", "Copier le prompt qui relie l'atelier aux livrables", "sm")}`;
+  $("#note-projets").innerHTML = `${P.part_atelier != null ? `${P.part_atelier} % de tes tokens vont à l'outillage${P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : ""} et ${P.part_portfolio} % au produit${P.libelle_produit ? ` (${esc(P.libelle_produit)})` : ""}. ` : ""}${phrases(P.limite)}${copyBtn(P.prompt, "Atelier et livrables", "Copier le prompt qui trie l'atelier", "sm")}`;
   });
 
   /* mois */
@@ -303,31 +438,35 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     <div class="step reveal"><h3>${esc(m.mois.toLowerCase())}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">Md tokens</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
     <span class="r">${m.jours != null ? `${m.jours} jours actifs` : ""}${m.dollars ? ` · ${fr(m.dollars)} $ estimés` : ""}</span></div>`).join("");
-  $("#mois h2").innerHTML = `<em>${esc(M[0].mois.split(" ")[0].toLowerCase())}</em>, ton mois record, ${esc(M[1].mois.split(" ")[0].toLowerCase())} juste derrière`;
-  $("#note-mois").innerHTML = `<b>Classement par tokens.</b> ${esc(txt(D.mois.limite))}`;
+  const m1 = M[0].mois.split(" ")[0].toLowerCase(), m2 = M[1].mois.split(" ")[0].toLowerCase();
+  $("#mois h2").innerHTML = `<em>${esc(m1)}</em> décroche l'or, et ${esc(m2)} l'argent`;
+  $("#note-mois").innerHTML = phrases(D.mois.limite);
   });
 
   /* aboutis : publiés, en cours, archivés, en pause, idées, non classé, six tons du plus franc au plus effacé, chacun avec l'encre ou le blanc qui y tient 4,5:1 */
   const tint = ["#4A5EF2", "#7995FF", "#131720", "#D4DBFF", "#F7F5F2", "#FFF6D6"], tintTexte = ["#FFFFFF", "#151D2B", "#FFFFFF", "#151D2B", "#151D2B", "#151D2B"];
   essaie("aboutis", () => {
   A = D.aboutis;
+  if (A && A.categories) A = { ...A, categories: A.categories.filter((c) => c && c.n != null) };
   if (!A || !A.categories || !A.categories.length) { A = null; throw new Error("pas de statuts"); }
-  $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} projets <em>publiés</em>, sur ${esc(A.total)} ouverts`;
+  if (A.total == null) A.total = A.categories.reduce((t, c) => t + c.n, 0);
+  $("#aboutis-titre").innerHTML = `${esc(A.categories[0].n)} projet${A.categories[0].n > 1 ? "s" : ""} <em>publié${A.categories[0].n > 1 ? "s" : ""}</em> sur ${esc(A.total)} ouverts`;
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
       ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]};color:${tintTexte[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
-    <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><h3>${c.n}<span><i class="sw" style="background:${tint[i % tint.length]}"></i>${esc(c.nom.toLowerCase())}</span></h3><p>${esc(txt(c.projets))}</p>${c.id === "pause" ? copyBtn(A.prompt_pause, "Projets en pause", "Copier le prompt qui trie les projets en pause", "sm") : ""}</div>`).join("")}</div>`;
-  $("#note-aboutis").innerHTML = `<b>Critère.</b> Les statuts viennent du registre de projets. ${esc(txt(A.limite))}`;
+    <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><h3>${c.n}<span><i class="sw" style="background:${tint[i % tint.length]}"></i>${esc(c.nom.toLowerCase())}</span></h3><p>${esc(txt(c.projets))}</p></div>`).join("")}</div>`;
+  $("#note-aboutis").innerHTML = phrases(A.limite);
   });
 
   /* skills, agents et compteurs */
   essaie("outils", () => {
   const S = D.skills || {}, G = D.agents || {}, Cp = D.compteurs;
-  const lignes = Cp ? (Cp.lignes || [["skills installés", Cp.skills], ["cas de garde-fous", Cp.cas_garde_fous], ["actions refusées", Cp.actions_refusees], ["décisions écrites", Cp.decisions], ["nuits de l'agent", Cp.nuits_agent], ["idées au parking", Cp.idees_parking]]).filter((l) => l[1] != null) : [];
-  const blocs = [S.top && S.top.length ? list("Skills", "skill", S.top) : "", G.top && G.top.length ? list("Agents", "agent", G.top) : "", lignes.length ? `<div class="list"><h3>${esc(Cp.titre || "Ce que ton registre compte")}</h3><ol>${lignes.map(([l, n]) => `<li><span>${esc(l)}</span><b>${fr(n)}</b></li>`).join("")}</ol></div>` : ""].filter(Boolean);
+  const lignes = Cp ? (Cp.lignes || [["skills installés", Cp.skills], ["cas de garde-fous", Cp.cas_garde_fous], ["actions refusées", Cp.actions_refusees], ["décisions écrites", Cp.decisions], ["nuits de l'agent de nuit", Cp.nuits_agent], ["idées mises de côté", Cp.idees_parking]]).filter((l) => l[1] != null) : [];
+  const blocs = [S.top && S.top.length ? list("Skills", "skill", S.top) : "", G.top && G.top.length ? list("Agents", "agent", G.top) : "", lignes.length ? `<div class="list"><h3>${esc(Cp.titre || "Tes compteurs")}</h3><ol>${lignes.map(([l, n]) => `<li><span>${esc(l)}</span><b>${fr(n)}</b></li>`).join("")}</ol></div>` : ""].filter(Boolean);
   if (!blocs.length) throw new Error("pas d'outils");
   $("#cols").innerHTML = blocs.join("");
-  $("#note-outils").innerHTML = `<b>D'où ça vient.</b> ${[S.source, G.source, Cp && Cp.source].filter(Boolean).map((s) => esc(s)).join(", et ")}.`;
+  /* une source qui redit la précédente ne s'affiche pas deux fois */
+  $("#note-outils").innerHTML = phrases(...[S.source, S.limite, G.source, G.limite, Cp && Cp.source, Cp && Cp.limite].filter((s, i, l) => s && l.indexOf(s) === i));
   });
 
   /* connexions */
@@ -337,18 +476,24 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const blocs = [X.mcp && X.mcp.length ? list("Serveurs MCP", "mcp", X.mcp, true) : "", X.outils && X.outils.length ? list("Outils intégrés", "outil", X.outils) : "", X.cli && X.cli.length ? list("Ligne de commande", "terminal", X.cli) : ""].filter(Boolean);
   if (!blocs.length) throw new Error("connexions vides");
   $("#cols-cx").innerHTML = blocs.join("");
-  $("#note-cx").innerHTML = `${X.total_mcp != null ? `<b>${fr(X.total_mcp)} appels MCP au total.</b> ` : ""}${esc(txt(X.source))}. ${esc(txt(X.limite))}`;
+  /* Claude réagit à l'outil intégré qu'il a le plus appelé : ce chiffre n'existe que pour qui code avec lui, mesuré par le script */
+  const o1 = statut(X) === "compté" && X.outils && X.outils[0], rire = o1 ? blague("outil", o1.n, { outil: o1.nom }) : "";
+  if (rire) $("#cols-cx").insertAdjacentHTML("afterend", `<p class="blague blague-page reveal"><b>Claude</b> ${esc(rire)}</p>`);
+  $("#note-cx").innerHTML = `${X.total_mcp != null ? `<b>${fr(X.total_mcp)} appels MCP au total.</b> ` : ""}${phrases(X.source, X.limite)}`;
   });
 
   /* rythme */
   essaie("rythme", () => {
   if (!R.jour_semaine) throw new Error("pas de rythme");
+  /* le moment de la journée se dit en clair (« plutôt le matin ») ; les anciens libellés des blocs déjà collés sont traduits au passage */
+  const HORAIRE = { "oiseau de nuit": "plutôt la nuit", "lève-tôt": "plutôt tôt le matin", "du matin": "plutôt le matin", "de l'après-midi": "plutôt l'après-midi", "du soir": "plutôt le soir" };
+  if (R.heure_pic && R.heure_pic.heure == null) R.heure_pic = null;
   if (R.heure_pic && !R.horaire) { const hh = parseInt(R.heure_pic.heure, 10); R.horaire = hh < 5 || hh >= 23 ? "oiseau de nuit" : hh < 9 ? "lève-tôt" : hh < 12 ? "du matin" : hh < 18 ? "de l'après-midi" : "du soir"; }
-  if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}profil ${R.horaire}`;
-  $("#rythme h2").innerHTML = `ton créneau : le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
-  const cartes = [R.jour_pic && ["jour", R.jour_pic.date, `jour de pic${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, 1)} h de travail` : ""}`, 1], R.heure_pic && ["heure", R.heure_pic.heure, `heure de pic${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && ["longue", R.plus_longue.duree, `plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && ["serie", `${R.serie.jours} jours`, `série la plus longue${R.serie.sur_jours_actifs ? `, sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
+  if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}${HORAIRE[R.horaire] || R.horaire}`;
+  $("#rythme h2").innerHTML = `tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
+  const cartes = [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `ton plus gros jour${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h de travail` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `ton heure la plus chargée${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `ta plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && R.serie.jours != null && ["serie", `${R.serie.jours} jours`, `d'affilée, ta plus longue série${R.serie.sur_jours_actifs ? ` sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
-  $("#note-rythme").innerHTML = `<b>Limite.</b> ${esc(txt(R.limite))}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
+  $("#note-rythme").innerHTML = `${phrases(R.limite)}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
   });
 
   /* titre de l'année */
@@ -356,9 +501,10 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   T = D.titre_annee;
   if (!T || !T.titre) { T = null; throw new Error("pas de titre"); }
   $("#titre-annee").innerHTML = `« <em>${esc(T.titre)}</em> »`;
-  $("#titre-legende").textContent = `Si ton année était un titre de projet, ce serait celui-là. ${txt(T.legende)}`;
-  $("#fiche").innerHTML = (T.fiche || []).map((f) => `<div><dt>${esc(f.champ)}</dt><dd>${esc(f.valeur)}</dd></div>`).join("");
-  $("#note-titre").innerHTML = `<b>D'où ça vient.</b> ${esc(txt(T.source))}.`;
+  $("#titre-legende").textContent = txt(T.legende);
+  /* une case de fiche sans vraie valeur (« à écrire par toi », « non mesurable ») reste masquée */
+  $("#fiche").innerHTML = (T.fiche || []).filter((f) => f.valeur && !/^(à écrire|non mesurable|…)/i.test(f.valeur)).map((f) => `<div><dt>${esc(f.champ)}</dt><dd>${esc(f.valeur)}</dd></div>`).join("");
+  $("#note-titre").innerHTML = phrases(T.source, T.limite);
   });
 
   /* conclusion : chaque colonne n'apparaît que si elle a du contenu */
@@ -373,7 +519,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     col("ccl-reco", C.recommandations && C.recommandations.length) && ($("#ccl-reco").innerHTML = C.recommandations.map((x) => `<li><div><h4>${esc(x.titre)}</h4><p class="g">${md(txt(x.texte))}</p>${copyBtn(x.prompt, x.titre, "Copier le prompt", "sm")}</div></li>`).join(""))
   ].filter(Boolean).length;
   if (!n) throw new Error("conclusion vide");
-  $("#note-ccl").innerHTML = `<b>Sources.</b> ${esc(txt(C.source))}.`;
+  $("#note-ccl").innerHTML = phrases(C.source, C.limite);
   });
 
   /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe */
@@ -388,27 +534,37 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     const set = new Set(K.jours_actifs), mois = [[7, "juil"], [8, "août"], [9, "sept"], [10, "oct"], [11, "nov"], [12, "déc"]];
     return `<div class="cal" role="img" aria-label="${K.n} jours actifs de juillet à décembre">${mois.map(([m, l]) => { const nb = new Date(2026, m, 0).getDate(); return `<div class="cal-m"><span>${l}</span><div class="cal-g">${Array.from({ length: nb }, (_, i) => `<i class="${set.has(`2026-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`) ? "on" : ""}"></i>`).join("")}</div></div>`; }).join("")}</div>`;
   };
-  const hph = R.heures_par_heure ? Object.entries(R.heures_par_heure).map(([h, v]) => [+h % 6 === 0 ? `${h} h` : "", v, +h === 14]) : null;
+  const hph = R.heures_par_heure ? Object.entries(R.heures_par_heure).map(([h, v]) => [+h % 6 === 0 ? `${h} h` : "", v, R.heure_pic && +h === parseInt(R.heure_pic.heure, 10)]) : null;
+  /* sous le chiffre d'une carte, Claude réagit : une bulle qui ne s'affiche que si le palier a une phrase */
+  const dit = (t) => (t ? `<p class="blague"><b>Claude</b> ${esc(t)}</p>` : "");
+  /* une date en toutes lettres (« 19 novembre ») prend « le », une période (« fin avril », « mi-mars ») se lit telle quelle */
+  const leJour = (d) => (/^\d/.test(d) ? `le ${d}` : /^mi-/.test(d) ? `à la ${d}` : d);
+  const pub = A && A.categories[0] && A.categories[0].id === "publie" ? A.categories[0].n : null;
   /* le plus gros succès : le projet publié désigné dans data.json, avec ses chiffres pris dans le top 5 */
   const SU = D.succes || null, suP = SU && (P.top5 || []).find((x) => x.nom === SU.projet) || {};
   const lettres = (p.types || []).filter((t) => t.actif).map((t) => `<div class="tile"><b>${t.nom[0]}</b><span>${esc(t.nom)}</span></div>`).join("");
   const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
   const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
   const defs = [
-    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">prêt·e à voir ton année ?</p></div>${shape("ring")}` }),
-    () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "où ça a commencé", cls: "dark", body: `<div class="body"><p class="t">Tout a commencé le ${esc(PP.date.split(",")[0])}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
+    () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
-    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}</div>${shape("disc")}` }),
-    () => (besoin(MO && MO.top && MO.top.length, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p><p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p></div>${shape("ring")}` }),
-    () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">Toi, ${fr(EC.mots_toi || 0)}.${EC.mots_claude >= 80000 ? ` De quoi remplir ${fr(Math.round(EC.mots_claude / 80000))} roman${Math.round(EC.mots_claude / 80000) > 1 ? "s" : ""} de 80 000 mots.` : ""}${EC.lignes ? ` Et ${fr(EC.lignes)} lignes de code.` : ""}</p></div>${shape("disc")}` }),
-    () => (besoin(RC && RC.questions != null, "reçus"), { cat: "tes reçus", cls: "dark", body: `<div class="body"><p class="t">${RC.merci ? `Tu as dit merci <b>${fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p><p class="s">${[RC.questions ? `${fr(RC.questions)} questions posées` : "", RC.stp ? `${fr(RC.stp)} « s'il te plaît »` : "", RC.raison ? `${fr(RC.raison)} fois, Claude t'a donné raison` : "", RC.interruptions ? `${fr(RC.interruptions)} fois, tu l'as coupé` : ""].filter(Boolean).join(". ")}.</p></div>${shape("disc")}` }),
-    () => (besoin(K && K.jours_actifs && K.n, "calendrier"), { cat: "présence", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${calendrier()}${K.serie_max ? `<p class="s">${K.serie_max} d'affilée, record.</p>` : ""}</div>` }),
-    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div></div>${shape("ring")}` }),
-    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}</div>${shape("disc")}` }),
-    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} a tout pris.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${bars(P.top5.map((x, i) => [x.nom.split("-")[0].slice(0, 8), x.tokens_milliards != null ? x.tokens_milliards : (x.heures || 0), i === 0]), "five")}</div>` }),
-    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">${esc(R.jour_pic.date)}, tout donné.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, 1)} h</b><span>mesurées</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}${R.jour_record_tokens ? `<div class="box light"><b>${esc(R.jour_record_tokens.date)}</b><span>record tokens</span></div>${R.jour_record_tokens.dollars ? `<div class="box dark"><b>${fr(R.jour_record_tokens.dollars)} $</b><span>ce jour-là</span></div>` : ""}` : ""}</div></div>` }),
-    () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} à ${esc(R.heure_pic.heure.replace(" ", ""))}, personne ne t'arrête.</p>${bars(hph, "hours")}</div>` }),
-    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || "projets en pause.")}</p><p class="s">${esc(F.conseil || "Archive ou date, mais choisis.")}</p></div>${shape("ring")}` }),
+    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}${dit(blague("heures", HH, { v: `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}` }))}</div>${shape("disc")}` }),
+    () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">Ton Claude de l'année :</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${MO.top[0].part != null ? `<p class="s">${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.</p>` : ""}${dit(blague("modele", MO.top[0].part, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
+    /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
+    () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">Claude t'a écrit</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">mots.</p><p class="s">${((r) => (r >= 1 ? `De quoi remplir ${fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0)} roman${r >= 2 ? "s" : ""} de 80 000 mots${EC.mots_toi ? `, et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : "."}` : EC.mots_toi ? `Et toi, tu lui en as écrit ${fr(EC.mots_toi)}.` : ""))(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
+    /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments */
+    () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.` : "Pas un seul merci cette année."}</p>`}<p class="s">${((g) => { const fois = (n) => (n === 1 ? "une fois" : `${fr(n)} fois`); const l = [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const debut = l.length ? `Tu as ${l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0]}` : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
+    /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
+    () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t"><b>${K.n} jours</b> ensemble.</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">Ton record, c'est ${K.serie_max} jours d'affilée.</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">Tu es ${esc(p.titre.toLowerCase())}.</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p><div class="tiles">${lettres}</div>${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
+    () => (besoin(SU && SU.quoi, "succès"), { cat: "le plus gros succès", cls: "jaune", body: `<div class="body"><p class="t">${esc(SU.titre || "Ton plus gros succès")}</p><p class="num mot">${esc(SU.quoi)}</p><p class="s">${esc(txt(SU.texte))}</p>${suP.jours || suP.tokens_milliards ? `<div class="mini">${suP.jours ? `<div><b>${suP.jours}</b><span>jours actifs</span></div>` : ""}${suP.tokens_milliards ? `<div><b>${fr(suP.tokens_milliards, 2)} Md</b><span>tokens</span></div>` : ""}</div>` : ""}${dit(blague("publies", pub))}</div>${shape("disc")}` }),
+    /* les cinq projets en liste classée, chaque nom entier sur sa ligne au-dessus d'un trait proportionnel : un nom long passe à la ligne au lieu d'être coupé */
+    () => (besoin(top.nom && (top.tokens_milliards != null || top.heures != null), "projet"), { cat: "le projet n° 1", cls: "", body: `<div class="body"><p class="t">${esc(top.nom)} arrive en tête.</p><p class="num" style="font-size:4.2rem">${top.tokens_milliards != null ? `${fr(top.tokens_milliards, 2)}<small>Md</small>` : `${fr(top.heures, top.heures % 1 ? 1 : 0)}<small>h</small>`}</p>${((l) => { const pd = (x) => (x.tokens_milliards != null ? x.tokens_milliards : x.heures || 0), mx = Math.max(...l.map(pd)) || 1; return `<ol class="rangs">${l.map((x, i) => `<li class="${i === 0 ? "hl" : ""}"><span>${esc(x.nom)}</span><i aria-hidden="true" style="--w:${Math.max(0.02, pd(x) / mx).toFixed(3)}"></i></li>`).join("")}</ol>`; })(P.top5)}${dit(blague("projets", A ? A.total : null))}</div>` }),
+    /* un seul jour par carte : le record de tokens d'un autre jour reste dans la note du rythme */
+    () => (besoin(R.jour_pic && R.jour_pic.date, "jour de pic"), { cat: "ton plus gros jour", cls: "clay", body: `<div class="body"><p class="t">Ton plus gros jour, c'était ${esc(leJour(R.jour_pic.date))}.</p><div class="mini">${R.jour_pic.heures != null ? `<div class="box dark"><b>${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h</b><span>${parExport || statut(R) === "compté" ? "mesurées" : "ce jour-là"}</span></div>` : ""}${R.plus_longue ? `<div class="box light"><b>${esc(R.plus_longue.duree)}</b><span>d'une traite</span></div>` : ""}</div>${dit(blague("gros_jour", R.jour_pic.heures))}</div>` }),
+    () => (besoin(R.jour_semaine && R.heure_pic && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} vers ${esc(R.heure_pic.heure)}, c'est ton créneau.</p>${bars(hph, "hours")}${dit(blague("pic", R.heure_pic.heure))}</div>` }),
+    () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || (F.n > 1 ? "projets en pause." : "projet en pause."))}</p><p class="s">${esc(F.conseil || (F.n > 1 ? "Archive-les ou donne-leur une date." : "Archive-le ou donne-lui une date."))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
     () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
     () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
@@ -705,7 +861,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
       if (reduce) barres.forEach((b) => { b.classList.add("vu"); b.classList.remove("on"); });
       else { suite(); story.addEventListener("mouseenter", () => { clearTimeout(t); story.classList.add("pause"); }); story.addEventListener("mouseleave", () => { story.classList.remove("pause"); montre(n); suite(); }); }
       /* garde : la story se retire dès qu'elle toucherait le titre, les boutons ou la ligne du hero, quelle que soit la taille de l'écran */
-      const garde = () => { story.classList.remove("gene"); if (getComputedStyle(story).display === "none") return; const r = story.getBoundingClientRect(); const touche = [...document.querySelectorAll(".hero h1, .hero .row, .hero .mode")].some((e) => { if (!e.getClientRects().length) return false; const q = e.getBoundingClientRect(); return !(q.right + 24 < r.left || q.left - 24 > r.right || q.bottom + 24 < r.top || q.top - 24 > r.bottom); }); story.classList.toggle("gene", touche); };
+      const garde = () => { story.classList.remove("gene"); if (getComputedStyle(story).display === "none") return; const r = story.getBoundingClientRect(); const touche = [...document.querySelectorAll(".hero h1, .hero .definition, .hero .row, .hero .mode")].some((e) => { if (!e.getClientRects().length) return false; const q = e.getBoundingClientRect(); return !(q.right + 24 < r.left || q.left - 24 > r.right || q.bottom + 24 < r.top || q.top - 24 > r.bottom); }); story.classList.toggle("gene", touche); };
       garde(); addEventListener("resize", garde); document.fonts && document.fonts.ready.then(garde);
     }
   }
@@ -721,7 +877,8 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     slider.addEventListener("pointermove", (e) => { const c = e.target.closest(".card"); if (!c || drag) return; const r = c.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; c.classList.add("tilt"); c.style.setProperty("--ry", `${(px * 8).toFixed(2)}deg`); c.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`); });
     slider.addEventListener("pointerout", (e) => { const c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove("tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); });
   }
-  $("#pied").textContent = stock ? "Ton wrap est gardé dans ce navigateur seulement (stockage local) et n'est envoyé nulle part." : vitrine ? "Les chiffres affichés ici sont un exemple fictif. Ton wrap, lui, reste dans ton navigateur et n'est envoyé nulle part." : "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus en local. Rien n'est envoyé ni collecté.";
+  /* le pied ne redit pas le hero : il ne parle que pour l'exemple d'Opaline, d'où viennent ses chiffres */
+  $("#pied").textContent = !stock && !vitrine ? "Les chiffres de cet exemple viennent des transcripts Claude Code et du registre de projets d'Opaline, lus sur sa machine." : "";
   /* boîte « Créer mon wrap » : prompt d'interview à copier, collage du JSON, mémoire locale uniquement */
   const dlg = $("#creer");
   /* parcours : la boîte a deux modes. Création (vitrine) : trois onglets, le prompt, l'export ou Claude Code. Mise à jour (un wrap est affiché, bouton data-completer) :
@@ -772,7 +929,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   ["dragleave", "drop"].forEach((t) => depot.addEventListener(t, () => depot.classList.remove("survol")));
   depot.addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; const dt = new DataTransfer(); dt.items.add(f); const inp = $("#fichier-export"); inp.files = dt.files; inp.dispatchEvent(new Event("change")); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-  /* recommencer : une action destructrice demande confirmation (« Supprimer les données ? »), le focus revient au bouton d'origine si on garde */
+  /* effacer son wrap : une action destructrice demande confirmation (« On rebat les cartes ? »), le focus revient au bouton d'origine si on garde */
   const confirme = $("#confirme");
   const demanderSuppression = () => { confirme.returnValue = "non"; confirme.showModal(); confirme.querySelector(".btn.outline").focus(); };
   confirme.addEventListener("close", () => { if (confirme.returnValue === "oui") { localStorage.removeItem(CLE); oublierAccord(); location.hash = "#debut"; location.reload(); } });
@@ -845,14 +1002,15 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     return {
       source: "export claude.ai",
       periode: { du: jours[0], au: jours[jours.length - 1], libelle: `${fmt(jours[0])} → ${fmt(jours[jours.length - 1])} ${annee}` },
-      limite_generale: "Mesuré dans ton navigateur sur ton export claude.ai : les dates de tes messages, rien d'autre. Les heures comptent le temps entre deux messages d'une même séance, les pauses de plus de dix minutes retirées, donc elles ne voient pas ce que tu lis sans écrire.",
-      heures: { total: r1(total), jours_actifs: jours.length, conversations: conv.length, messages: M.filter((m) => m.humain).length, methode: "Temps entre tes messages, séances coupées par les pauses de plus de dix minutes, toutes conversations confondues.", limite: "Une séance d'un seul message compte cinq minutes." },
-      projets: { top5: top, limite: "Classement par conversation, d'après le nombre de messages ; les heures sont réparties au prorata." },
-      mois: { classement: Object.entries(parMois).sort((x, y) => y[1] - x[1]).map(([m, v], i) => ({ rang: i + 1, mois: `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, heures: r1(v), jours: joursMois[m] })), limite: "Heures mesurées par mois d'après les dates des messages." },
-      rythme: { jour_semaine: JOURS[dow], heure_pic: { heure: `${heurePic} h`, note: `avec ${fr(parHeure[heurePic], 1)} h cumulées` }, jour_pic: { date: fmt(jourPic), heures: r1(parJour[jourPic]) }, plus_longue: { duree: duree >= 1 ? `${r1(duree)} h` : `${Math.round(duree * 60)} min`, quand: `le ${fmt(cle(longue[0]))}` }, serie: { jours: best, sur_jours_actifs: jours.length }, limite: "Heures locales de ton appareil." },
-      calendrier: { n: jours.length, serie_max: best, jours_actifs: jours },
+      limite_generale: "Mesuré dans ton navigateur à partir des seules dates de tes messages, si bien que le temps passé à lire sans écrire ne compte pas.",
+      interface: "ton export claude.ai", voit: "les dates de tous tes messages",
+      heures: { source: "compté", total: r1(total), jours_actifs: jours.length, conversations: conv.length, messages: M.filter((m) => m.humain).length, limite: "Une séance d'un seul message compte cinq minutes." },
+      projets: { source: "compté", top5: top, limite: "Conversations classées par nombre de messages, et heures réparties au prorata." },
+      mois: { source: "compté", classement: Object.entries(parMois).sort((x, y) => y[1] - x[1]).map(([m, v], i) => ({ rang: i + 1, mois: `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, heures: r1(v), jours: joursMois[m] })), limite: "Heures mesurées par mois d'après les dates des messages." },
+      rythme: { source: "compté", jour_semaine: JOURS[dow], heure_pic: { heure: `${heurePic} h`, note: `avec ${fr(parHeure[heurePic], 1)} h cumulées` }, jour_pic: { date: fmt(jourPic), heures: r1(parJour[jourPic]) }, plus_longue: { duree: duree >= 1 ? `${r1(duree)} h` : `${Math.round(duree * 60)} min`, quand: `le ${fmt(cle(longue[0]))}` }, serie: { jours: best, sur_jours_actifs: jours.length }, limite: "Heures locales de ton appareil." },
+      calendrier: { source: "compté", n: jours.length, serie_max: best, jours_actifs: jours },
       premier_prompt: premier ? { date: `${fmt(cle(premier.t))} ${annee}`, texte: premier.texte.trim().split("\n")[0].slice(0, 160) } : undefined,
-      quiz: { choix: [Math.round(h / 2), h, h * 2], bonne: h, bravo: "Dans le mille.", rate: `Raté : ${h} h.` }
+      quiz: { choix: [Math.round(h / 2), h, h * 2], bonne: h, bravo: "Dans le mille.", rate: `Raté, c'était ${h} h.` }
     };
   };
   const fichier = $("#fichier-export"), etatExport = $("#etat-export");
@@ -994,7 +1152,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
   const ids = manques.filter((id) => MANQUES[id]);
   if (ids.length && !vitrine) {
-    $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], "Copier le prompt qui complète", "sm")}</li>`).join("");
+    $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], "Copier le prompt", "sm")}</li>`).join("");
     /* après un import d'export claude.ai : un seul prompt, qui emporte le bloc mesuré et demande à Claude de compléter le reste, pour recoller un bloc entier */
     if (D.source === "export claude.ai") {
       const tout = `Voici mon « Wrap Claude 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections ${ids.map((id) => `« ${MANQUES[id][0]} »`).join(", ")} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : ${ids.map((id) => MANQUES[id][1]).join(" ; ")}).\n\n${JSON.stringify(D, null, 1)}`;
@@ -1098,7 +1256,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const carres = [...document.querySelectorAll(".hero .pixels i")];
   const degage = () => {
     if (scrollY > 40) return;
-    const zones = [...document.querySelectorAll(".hero h1, .hero .row > :not([hidden]), .hero .mode, .story")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+    const zones = [...document.querySelectorAll(".hero h1, .hero .definition, .hero .row > :not([hidden]), .hero .mode, .story")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
     carres.forEach((c) => { c.style.visibility = ""; const r = c.getBoundingClientRect(); if (zones.some((z) => r.right > z.left - 10 && r.left < z.right + 10 && r.bottom > z.top - 10 && r.top < z.bottom + 10)) c.style.visibility = "hidden"; });
   };
   if (carres.length) { degage(); addEventListener("resize", degage); document.fonts && document.fonts.ready.then(degage); }

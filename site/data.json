@@ -2,21 +2,21 @@
   "periode": {
     "libelle": "mars → décembre 2026"
   },
-  "limite_generale": "Chiffres déclarés de mémoire et estimés avec Claude, pas mesurés sur des fichiers.",
+  "limite_generale": "Chiffres déclarés de mémoire et estimés avec Claude.",
   "heures": {
     "total": 312,
     "jours_actifs": 164,
-    "methode": "estimation : une heure par jour de travail depuis mars, plus les soirées de bouclage",
-    "limite": "Une estimation validée avec toi, pas une mesure."
+    "methode": "Compté à une heure par jour de travail depuis mars, plus les soirées de bouclage.",
+    "limite": "Une estimation que tu as validée."
   },
   "profil": {
     "titre": "Bâtisseur-Explorateur",
-    "niveau": 3,
+    "niveau": 4,
     "sur": 5,
-    "second": "Explorateur",
-    "verdict": "Tu écris presque tout avec Claude, et tu vérifies le sens des choses avant de les envoyer.",
-    "limite": "Profil déclaré avec Claude, pas compté dans des fichiers.",
-    "niveau_5": "Le niveau suivant se gagne en mettant au travail les familles en retrait ci-dessus.",
+    "second": "Planificateur",
+    "verdict": "Tu écris presque tout avec Claude, et tu relis chaque texte avant de l'envoyer.",
+    "limite": "Profil déclaré avec Claude.",
+    "niveau_5": "Pour le niveau 5, il te faut une quatrième famille active, et la famille Connecté est la plus proche.",
     "types": [
       {
         "id": "batisseur",
@@ -43,25 +43,12 @@
         "id": "connecte",
         "nom": "Connecté",
         "outils": "PDF joints deux ou trois fois",
-        "appels": 8,
+        "appels": 6,
         "actif": false,
         "conseil": {
-          "enjeu": "Tu recopies souvent des morceaux de dossier dans la conversation. Donner le fichier entier t'éviterait les oublis et les retapages.",
-          "geste": "La prochaine relecture de dossier, joins le PDF au lieu d'en coller des extraits.",
+          "enjeu": "Tu recopies souvent des morceaux de dossier dans la conversation, alors que joindre le fichier entier t'éviterait les oublis et les retapages.",
+          "geste": "Pour ta prochaine relecture de dossier, joins le PDF entier.",
           "prompt": "Voici le dossier de subvention en pièce jointe. Relis-le en entier, repère les passages où le lien entre notre action et les critères du financeur n'est pas clair, et propose-moi une reformulation pour chacun."
-        }
-      },
-      {
-        "id": "parallele",
-        "nom": "Parallèle",
-        "outils": "plusieurs chantiers à la fois",
-        "appels": 5,
-        "actif": false,
-        "verrouille": true,
-        "conseil": {
-          "enjeu": "Tu avances un sujet à la fois, ce qui te va bien. Mais en période de bouclage, la newsletter et un dossier se croisent et tu perds le fil entre deux conversations.",
-          "geste": "Ouvre une conversation par chantier et donne-lui un titre, pour y revenir sans tout réexpliquer.",
-          "prompt": "Je mène deux chantiers ce mois-ci : la newsletter de novembre et le dossier de subvention de la région. Aide-moi à faire un point d'étape pour chacun, avec ce qui est fait, ce qui reste et la prochaine chose à faire."
         }
       },
       {
@@ -71,9 +58,22 @@
         "appels": 3,
         "actif": false,
         "conseil": {
-          "enjeu": "Tu demandes un paragraphe à la fois. Confier un ensemble complet, de la trame au texte final, te ferait gagner les allers-retours.",
+          "enjeu": "Tu demandes un paragraphe à la fois, alors que confier le numéro entier, de la trame au texte final, t'éviterait des allers-retours.",
           "geste": "Pour la prochaine newsletter, donne tes notes brutes et demande le numéro complet d'un coup.",
           "prompt": "Voici mes notes en vrac pour la newsletter du mois. Prépare le numéro complet : édito, trois actualités, l'agenda et un appel à bénévoles, dans le ton des numéros précédents que je te joins. Pose-moi tes questions avant de commencer si quelque chose manque."
+        }
+      },
+      {
+        "id": "parallele",
+        "nom": "Parallèle",
+        "outils": "plusieurs chantiers à la fois",
+        "appels": 0,
+        "actif": false,
+        "verrouille": true,
+        "conseil": {
+          "enjeu": "Tu avances un sujet à la fois, ce qui te va bien, sauf en période de bouclage, quand la newsletter et un dossier se croisent et que tu perds le fil entre deux conversations.",
+          "geste": "Ouvre une conversation par chantier et donne-lui un titre, pour y revenir sans tout réexpliquer.",
+          "prompt": "Je mène deux chantiers ce mois-ci : la newsletter de novembre et le dossier de subvention de la région. Aide-moi à faire un point d'étape pour chacun, avec ce qui est fait, ce qui reste et la prochaine chose à faire."
         }
       },
       {
@@ -83,10 +83,11 @@
         "appels": 0,
         "actif": false,
         "conseil": {
-          "enjeu": "Rien ne tourne sans toi, et chaque mois tu repars d'une page blanche pour la même newsletter. Une trame qui t'attend ferait le premier pas à ta place.",
+          "enjeu": "Chaque mois, tu repars d'une page blanche pour la même newsletter, alors qu'une trame prête ferait le premier pas à ta place.",
           "geste": "Rédige une fois ta trame de newsletter et garde-la sous la main pour la relancer chaque début de mois.",
           "prompt": "Voici la trame de ma newsletter mensuelle. À partir d'aujourd'hui, quand je te donne mes notes du mois, applique cette trame sans que je la redécrive, et signale-moi les rubriques pour lesquelles je ne t'ai rien donné."
-        }
+        },
+        "verrouille": true
       }
     ]
   },
@@ -99,7 +100,7 @@
         "jours": 36
       },
       {
-        "nom": "Rapport d’activité 2025",
+        "nom": "Rapport d'activité 2025",
         "role": "ton rapport",
         "heures": 78,
         "jours": 20
@@ -117,7 +118,7 @@
         "jours": 24
       },
       {
-        "nom": "Posts Facebook de l’asso",
+        "nom": "Posts Facebook de l'asso",
         "role": "tes réseaux",
         "heures": 30,
         "jours": 12
@@ -190,14 +191,14 @@
     },
     "plus_longue": {
       "duree": "4 h 30",
-      "quand": "fin avril, au bouclage du rapport d’activité"
+      "quand": "fin avril, au bouclage du rapport d'activité"
     },
     "serie": {
       "jours": 12,
       "sur_jours_actifs": 164
     },
     "limite": "De mémoire, dates approximatives.",
-    "horaire": "du soir"
+    "horaire": "du matin"
   },
   "calendrier": {
     "n": 164,
@@ -216,7 +217,7 @@
     ],
     "bonne": 312,
     "bravo": "Dans le mille.",
-    "rate": "Raté : environ 312 h, estimées avec Claude."
+    "rate": "Raté, c'est environ 312 h, estimées avec Claude."
   },
   "succes": {
     "titre": "Ton plus gros succès",
@@ -227,7 +228,7 @@
   "flop": {
     "n": 1,
     "court": "la refonte du site, planifiée en juin, jamais lancée.",
-    "conseil": "Donne-lui une date de reprise ou archive-la, mais choisis."
+    "conseil": "Donne-lui une date de reprise ou archive-la."
   },
   "titre_annee": {
     "titre": "écrire sans y laisser mes soirées",
@@ -247,30 +248,20 @@
   "conclusion": {
     "mettre_en_place": [
       {
-        "titre": "Une trame fixe pour la newsletter",
-        "texte": "Chaque mois tu redécris la newsletter. Une trame écrite une fois te fait gagner la première demi-heure.",
-        "prompt": "Voici les trois derniers numéros de ma newsletter. Dégage la trame commune (rubriques, longueur, ton) et écris-la sous forme de gabarit que je te redonnerai chaque mois avec mes notes."
-      },
-      {
         "titre": "Un calendrier des subventions",
-        "texte": "Les dossiers arrivent tous à l'automne et tu les découvres au dernier moment. Un calendrier posé en janvier étale le travail.",
+        "texte": "Les dossiers arrivent tous à l'automne et tu les découvres au dernier moment, alors qu'un calendrier posé en janvier étalerait le travail.",
         "prompt": "Voici la liste de nos financeurs et les dates de dépôt de l'an dernier. Construis-moi un calendrier 2027 des dossiers de subvention, avec pour chacun la date de dépôt, la date où il faut commencer et les pièces à réunir."
       },
       {
         "titre": "Le plan de communication 2027",
-        "texte": "Il est en cours mais sans squelette. Un plan en une page, validé par le bureau, cadre tout le reste de l'année.",
+        "texte": "Il avance sans squelette, et un plan d'une page validé par le bureau cadrerait le reste de l'année.",
         "prompt": "Aide-moi à écrire le plan de communication 2027 de l'association en une page : trois objectifs, les publics, les canaux (newsletter, Facebook, site) et un calendrier par trimestre. Pose-moi d'abord les questions dont tu as besoin."
-      },
-      {
-        "titre": "Te donner les fichiers entiers",
-        "texte": "Tu copies des extraits à la main. Joindre le document complet évite les oublis et te fait relire plus vite.",
-        "prompt": "Je te joins le dossier complet. Relis-le du début à la fin, liste les passages à clarifier et les incohérences entre les pages, puis propose une correction pour chacun."
       }
     ],
     "source": "tes réponses"
   },
   "exemple": true,
-  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n’a collé son propre wrap. Remplace-le par le tien avec le bouton « Créer mon wrap » ou avec scripts/analyse.py.",
+  "_lisezmoi": "Exemple à chiffres fictifs (une chargée de communication imaginaire) : il sert de démonstration tant que personne n'a collé son propre wrap. Remplace-le par le tien avec le bouton « Je crée mon wrap » ou avec scripts/analyse.py.",
   "modeles": {
     "top": [
       {
