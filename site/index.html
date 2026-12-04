@@ -29,7 +29,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 <!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
 <script type="application/ld+json">
 {
@@ -97,7 +97,7 @@
      "name": "Où vont mes données ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations. Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés. Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, et le type et le secteur de tes projets, sans leur nom, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau confidentialité."
+      "text": "Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations. Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés. Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse, ton prénom si tu le donnes et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres et tes réponses à ses questions sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, le type et le secteur de tes projets, et ton métier, ta formule, ton ancienneté, ton usage, ton objectif, ton frein et ta préférence, sans le nom de tes projets, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau confidentialité."
      }
     },
     {
@@ -526,29 +526,29 @@
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
           <h3 class="h3" id="questions-titre" tabindex="-1">Cinq questions pour la suite, si tu veux</h3>
           <fieldset><legend>Tu utilises surtout Claude pour</legend><div class="choix">
-            <label><input type="radio" name="usage" value="mon travail"><span>mon travail</span></label>
-            <label><input type="radio" name="usage" value="mes études"><span>mes études</span></label>
-            <label><input type="radio" name="usage" value="un projet perso"><span>un projet perso</span></label>
-            <label><input type="radio" name="usage" value="de la création"><span>de la création</span></label>
+            <label><input type="radio" name="usage" value="travail"><span>mon travail</span></label>
+            <label><input type="radio" name="usage" value="etudes"><span>mes études</span></label>
+            <label><input type="radio" name="usage" value="projet-perso"><span>un projet perso</span></label>
+            <label><input type="radio" name="usage" value="creation"><span>de la création</span></label>
             <label><input type="radio" name="usage" value="autre"><span>autre chose</span></label>
           </div></fieldset>
           <fieldset><legend>D'ici trois mois, tu voudrais mieux</legend><div class="choix">
-            <label><input type="radio" name="objectif" value="écrire mes demandes"><span>écrire mes demandes</span></label>
-            <label><input type="radio" name="objectif" value="automatiser des tâches"><span>automatiser des tâches</span></label>
-            <label><input type="radio" name="objectif" value="construire un outil ou un site"><span>construire un outil ou un site</span></label>
-            <label><input type="radio" name="objectif" value="organiser mon travail"><span>organiser mon travail</span></label>
+            <label><input type="radio" name="objectif" value="ecrire-demandes"><span>écrire mes demandes</span></label>
+            <label><input type="radio" name="objectif" value="automatiser"><span>automatiser des tâches</span></label>
+            <label><input type="radio" name="objectif" value="construire-outil"><span>construire un outil ou un site</span></label>
+            <label><input type="radio" name="objectif" value="organiser-travail"><span>organiser mon travail</span></label>
           </div></fieldset>
           <fieldset><legend>Ce qui te freine le plus</legend><div class="choix">
-            <label><input type="radio" name="frein" value="le temps"><span>le temps</span></label>
-            <label><input type="radio" name="frein" value="savoir par où commencer"><span>savoir par où commencer</span></label>
-            <label><input type="radio" name="frein" value="des réponses inégales"><span>des réponses inégales</span></label>
-            <label><input type="radio" name="frein" value="la confidentialité"><span>la confidentialité</span></label>
+            <label><input type="radio" name="frein" value="temps"><span>le temps</span></label>
+            <label><input type="radio" name="frein" value="par-ou-commencer"><span>savoir par où commencer</span></label>
+            <label><input type="radio" name="frein" value="reponses-inegales"><span>des réponses inégales</span></label>
+            <label><input type="radio" name="frein" value="confidentialite"><span>la confidentialité</span></label>
           </div></fieldset>
           <fieldset><legend>Pour la suite, tu préférerais</legend><div class="choix">
-            <label><input type="radio" name="preference" value="un guide"><span>un guide</span></label>
-            <label><input type="radio" name="preference" value="des modèles de prompts"><span>des modèles de prompts</span></label>
-            <label><input type="radio" name="preference" value="un atelier"><span>un atelier</span></label>
-            <label><input type="radio" name="preference" value="quelqu'un qui le fait avec moi"><span>quelqu'un qui le fait avec moi</span></label>
+            <label><input type="radio" name="preference" value="guide"><span>un guide</span></label>
+            <label><input type="radio" name="preference" value="modeles-prompts"><span>des modèles de prompts</span></label>
+            <label><input type="radio" name="preference" value="atelier"><span>un atelier</span></label>
+            <label><input type="radio" name="preference" value="accompagnement"><span>quelqu'un qui le fait avec moi</span></label>
           </div></fieldset>
           <label for="q-libre">Autre chose à me dire ?</label>
           <textarea id="q-libre" name="libre" rows="3" maxlength="600"></textarea>
@@ -726,7 +726,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <h2 class="h2 reveal">Vos questions, des <em>réponses</em></h2>
       <div class="faq-liste reveal">
         <details><summary>C'est quoi, le Claude Wrapped 2026 ?</summary><p>Le Claude Wrapped 2026 est un outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager : tes heures, tes projets, tes outils, ton rythme et ton profil. Tu colles un prompt dans Claude, tu déposes ton export claude.ai ou tu lances un script pour Claude Code, puis tu reçois des conseils pour passer au niveau supérieur. Opaline Mustière, product designer, l'a créé en code ouvert sous licence MIT, sans aucun lien avec Anthropic.</p></details>
-        <details><summary>Où vont mes données ?</summary><p>Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class="si-lead"> Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, et le type et le secteur de tes projets, sans leur nom, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class="si-lead"> Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse, ton prénom si tu le donnes et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres et tes réponses à ses questions sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, le type et le secteur de tes projets, et ton métier, ta formule, ton ancienneté, ton usage, ton objectif, ton frein et ta préférence, sans le nom de tes projets, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon Wrapped », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon Wrapped ».</p></details>
         <details><summary>Mon Wrapped se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
@@ -908,10 +908,27 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <label class="wd-label" for="wrap-email">Ton e-mail, pour recevoir ton résultat</label>
       <input class="wd-champ" id="wrap-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-erreur email-age">
       <div class="wd-message" id="email-erreur" role="alert"></div>
+      <!-- le prénom, facultatif (PRENOM dans Brevo) : rangé avec l'e-mail, affiché nulle part ; lettres, espaces et tirets, 40 caractères au plus, revérifiés par le serveur -->
+      <label class="wd-label" for="wrap-prenom">Ton prénom, facultatif</label>
+      <input class="wd-champ" id="wrap-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="40" spellcheck="false" aria-describedby="prenom-erreur">
+      <div class="wd-message" id="prenom-erreur" role="alert"></div>
       <fieldset class="wd-choix">
         <legend>Et si tu veux</legend>
-        <label class="kit-consent"><input type="checkbox" name="etude" aria-describedby="etude-aide"><span>J'accepte de partager mes chiffres pour une étude UX et AX sur nos usages de Claude.</span></label>
+        <label class="kit-consent"><input type="checkbox" name="etude" aria-describedby="etude-aide" aria-controls="etude-questions"><span>J'accepte de partager mes chiffres pour une étude UX et AX sur nos usages de Claude.</span></label>
         <p class="wd-case-aide" id="etude-aide">Tes résultats sont étudiés de façon anonyme : aucune donnée personnelle ni aucune conversation n'est extraite, et ils ne servent qu'à cette étude, sans jamais être vendus.</p>
+        <!-- les questions de l'étude (demande d'Opaline du 2026-12-04) : dépliées seulement quand sa case est cochée, une touche par réponse, toutes facultatives ;
+             elles ne partent qu'avec la case cochée, sous les attributs METIER, ANCIENNETE, FORMULE, USAGE, OBJECTIF, FREIN et PREFERENCE, et les cinq questions
+             d'après le téléchargement ne reposent ensuite que celles qui restent -->
+        <div class="wd-etude" id="etude-questions" hidden>
+          <p class="wd-etude-intro">Sept questions facultatives, une touche par réponse.</p>
+          <fieldset><legend>Ton métier</legend><div class="choix"><label><input type="radio" name="metier" value="design-produit"><span>design ou produit</span></label><label><input type="radio" name="metier" value="developpement-tech"><span>développement ou tech</span></label><label><input type="radio" name="metier" value="marketing-communication"><span>marketing ou communication</span></label><label><input type="radio" name="metier" value="contenu-redaction"><span>contenu ou rédaction</span></label><label><input type="radio" name="metier" value="enseignement"><span>enseignement</span></label><label><input type="radio" name="metier" value="recherche-etudes"><span>recherche ou études</span></label><label><input type="radio" name="metier" value="conseil-independant"><span>conseil ou indépendant</span></label><label><input type="radio" name="metier" value="sante-social"><span>santé ou social</span></label><label><input type="radio" name="metier" value="administration-gestion"><span>administration ou gestion</span></label><label><input type="radio" name="metier" value="autre"><span>autre</span></label></div></fieldset>
+          <fieldset><legend>Tu utilises Claude depuis</legend><div class="choix"><label><input type="radio" name="anciennete" value="moins-3-mois"><span>moins de 3 mois</span></label><label><input type="radio" name="anciennete" value="3-12-mois"><span>3 à 12 mois</span></label><label><input type="radio" name="anciennete" value="1-2-ans"><span>1 à 2 ans</span></label><label><input type="radio" name="anciennete" value="plus-2-ans"><span>plus de 2 ans</span></label></div></fieldset>
+          <fieldset><legend>Ta formule Claude</legend><div class="choix"><label><input type="radio" name="formule" value="free"><span>Free</span></label><label><input type="radio" name="formule" value="pro"><span>Pro</span></label><label><input type="radio" name="formule" value="max"><span>Max</span></label><label><input type="radio" name="formule" value="team"><span>Team</span></label><label><input type="radio" name="formule" value="enterprise"><span>Enterprise</span></label><label><input type="radio" name="formule" value="ne-sait-pas"><span>je ne sais pas</span></label></div></fieldset>
+          <fieldset><legend>Tu utilises surtout Claude pour</legend><div class="choix"><label><input type="radio" name="usage" value="travail"><span>mon travail</span></label><label><input type="radio" name="usage" value="etudes"><span>mes études</span></label><label><input type="radio" name="usage" value="projet-perso"><span>un projet perso</span></label><label><input type="radio" name="usage" value="creation"><span>de la création</span></label><label><input type="radio" name="usage" value="autre"><span>autre chose</span></label></div></fieldset>
+          <fieldset><legend>D'ici trois mois, tu voudrais mieux</legend><div class="choix"><label><input type="radio" name="objectif" value="ecrire-demandes"><span>écrire mes demandes</span></label><label><input type="radio" name="objectif" value="automatiser"><span>automatiser des tâches</span></label><label><input type="radio" name="objectif" value="construire-outil"><span>construire un outil ou un site</span></label><label><input type="radio" name="objectif" value="organiser-travail"><span>organiser mon travail</span></label></div></fieldset>
+          <fieldset><legend>Ce qui te freine le plus</legend><div class="choix"><label><input type="radio" name="frein" value="temps"><span>le temps</span></label><label><input type="radio" name="frein" value="par-ou-commencer"><span>savoir par où commencer</span></label><label><input type="radio" name="frein" value="reponses-inegales"><span>des réponses inégales</span></label><label><input type="radio" name="frein" value="confidentialite"><span>la confidentialité</span></label></div></fieldset>
+          <fieldset><legend>Pour la suite, tu préférerais</legend><div class="choix"><label><input type="radio" name="preference" value="guide"><span>un guide</span></label><label><input type="radio" name="preference" value="modeles-prompts"><span>des modèles de prompts</span></label><label><input type="radio" name="preference" value="atelier"><span>un atelier</span></label><label><input type="radio" name="preference" value="accompagnement"><span>quelqu'un qui le fait avec moi</span></label></div></fieldset>
+        </div>
         <label class="kit-consent"><input type="checkbox" name="ressources"><span>Je veux recevoir les prochaines ressources d'Opaline, dont les résultats de l'étude. Désinscription en un clic.</span></label>
       </fieldset>
       <p class="wd-age" id="email-age">Plus de détails dans les <a href="https://opaline.design/mentions-legales#wrap" target="_blank" rel="noopener">mentions légales</a> sur les principes de confidentialité.</p>
@@ -931,8 +948,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     </header>
     <div class="wd-corps conf-corps">
       <p><b>Qui :</b> moi, Opaline Mustière, à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</p>
-      <p><b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une étude UX et AX sur nos usages de Claude, ou mes prochaines ressources, dont les résultats de l'étude.</p>
-      <p><b>Pour l'étude :</b> tes chiffres, ton rythme, ton profil, les outils connus que tu utilises et le type et le secteur de tes projets sont rangés avec ton e-mail et étudiés de façon anonyme, sans aucune donnée personnelle ni aucune conversation extraite de ton Wrapped, et ils ne sont jamais vendus.</p>
+      <p><b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une étude UX et AX sur nos usages de Claude, ou mes prochaines ressources, dont les résultats de l'étude. Ton prénom, si tu le donnes, est rangé avec ton e-mail et ne s'affiche nulle part.</p>
+      <p><b>Pour l'étude :</b> tes chiffres, ton rythme, ton profil, les outils connus que tu utilises, le type et le secteur de tes projets et tes réponses aux questions de l'étude (métier, formule, ancienneté, usage, objectif, frein et préférence) sont rangés avec ton e-mail et étudiés de façon anonyme, sans aucune donnée personnelle ni aucune conversation extraite de ton Wrapped, et ils ne sont jamais vendus.</p>
       <p class="conf-envoi">Ton résultat et tes cartes partent par e-mail, seulement à l'adresse qui les demande.</p>
       <p><b>Où :</b> chez Brevo, dans l'Union européenne.</p>
       <p><b>Combien de temps :</b> le temps de l'étude, 24 mois au plus.</p>
@@ -985,8 +1002,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=46"></script>
+<script src="i18n.js?v=47"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>

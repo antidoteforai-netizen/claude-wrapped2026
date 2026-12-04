@@ -265,7 +265,7 @@ const MANQUES = {
 if (EN && I18N.tables.MANQUES) Object.assign(MANQUES, I18N.tables.MANQUES);
 /* les sections manquantes, une ou plusieurs : un seul prompt qui liste chaque section avec ses clés et demande UN SEUL bloc JSON qui les porte toutes,
    parce que la page ne lit que le premier bloc recollé (extraireBloc) ; il interdit les questions, sinon Claude interviewe avant de rendre le bloc */
-const promptManques = (ids) => $t("Dans mon bloc « Claude Wrapped 2026 », ces sections manquent ou n'ont pas de chiffres :{liste}\n\nComplète-les tout de suite, sans me poser de question et sans rien modifier sur mon ordinateur. Pars de ce que tu sais de moi, c'est-à-dire ta mémoire, nos conversations passées et mes projets, et, si tu tournes dans Claude Code, des transcripts et réglages de cette machine. Chaque chiffre est compté ou estimé, et une estimation se signale dans le champ « limite » de sa section ; ce que tu ne peux ni compter ni estimer honnêtement, omets-le, comme toute section qui resterait vide.\n\nRéponds uniquement par un seul bloc de code JSON, sans tableau, sans explication et sans aucun texte avant ou après. Ses clés de premier niveau sont celles de la liste, et aucune autre, et je le recollerai tel quel dans la page.", { liste: ids.map((id) => `\n- ${MANQUES[id][0]}${EN ? ":" : " :"} ${MANQUES[id][1]}`).join("") });
+const promptManques = (ids) => $t("Dans mon bloc « Claude Wrapped 2026 », ces sections manquent ou n'ont pas de chiffres :{liste}\n\nComplète-les tout de suite, sans me poser de question et sans rien modifier sur mon ordinateur. Pars de ce que tu sais de moi, c'est-à-dire ta mémoire, nos conversations passées et mes projets, et, si tu tournes dans Claude Code, des transcripts et réglages de cette machine. Remplis tous les champs que tu peux : chaque chiffre est compté ou, dès que tu as la moindre base, estimé plutôt qu'omis, et une estimation se signale dans le champ « limite » de sa section, si bien que tu n'omets que ce sur quoi tu n'as aucune base, comme toute section qui resterait vide.\n\nRéponds uniquement par un seul bloc de code JSON, sans tableau, sans explication et sans aucun texte avant ou après. Ses clés de premier niveau sont celles de la liste, et aucune autre, et je le recollerai tel quel dans la page.", { liste: ids.map((id) => `\n- ${MANQUES[id][0]}${EN ? ":" : " :"} ${MANQUES[id][1]}`).join("") });
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
 /* les sources et les limites se lisent comme des phrases, sans étiquette en gras devant : chaque morceau finit par un point, avec une majuscule de début de phrase */
@@ -1600,7 +1600,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     if (!partageImage) partagerApres.querySelector("span").textContent = $t("Copier le lien");
     majApercu();
     if (premier) partagerApres.focus();
-    if (dernierEmail && qForm && !qForm.dataset.fait) qForm.hidden = false;
+    if (dernierEmail && qForm && !qForm.dataset.fait) { filtrerQuestions(); qForm.hidden = false; }
     if (partageImage) rendre(carteAPartager()).catch(() => {});
   };
   partagerApres.addEventListener("click", () => { const go = () => partager(carteAPartager(), "apres-telechargement", $("#partage-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
@@ -1638,6 +1638,20 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       qForm.dataset.fait = "1"; qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
     } else { etatQ.textContent = messageServeur(r && r.status < 500 ? d : null, $t("L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant.")); Ret.son("erreur"); }
   });
+  /* les questions déjà répondues sur l'écran de l'e-mail (case de l'étude cochée) ne se reposent pas : le formulaire d'après le téléchargement ne garde que
+     les autres, et son titre dit combien il en reste, le mot libre compris ; la liste vit le temps de l'onglet, comme l'e-mail de la session */
+  const QUESTIONS_FAITES = "wrap-etude-reponses";
+  const questionsFaites = () => { try { const l = JSON.parse(sessionStorage.getItem(QUESTIONS_FAITES) || "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+  const noterQuestions = (cles) => { try { sessionStorage.setItem(QUESTIONS_FAITES, JSON.stringify([...new Set([...questionsFaites(), ...cles])])); } catch {} };
+  const TITRES_QUESTIONS = ["", "Une dernière question, si tu veux", "Deux questions pour la suite, si tu veux", "Trois questions pour la suite, si tu veux", "Quatre questions pour la suite, si tu veux", "Cinq questions pour la suite, si tu veux"];
+  const filtrerQuestions = () => {
+    if (!qForm || qForm.dataset.fait) return;
+    const faites = questionsFaites();
+    let reste = 1;
+    qForm.querySelectorAll("fieldset").forEach((f) => { const i = f.querySelector("input[name]"), fait = !!i && faites.includes(i.name); f.hidden = fait; if (fait) f.querySelectorAll("input").forEach((x) => { x.checked = false; }); else reste++; });
+    const titre = $("#questions-titre");
+    if (titre) titre.textContent = $t(TITRES_QUESTIONS[Math.min(reste, 5)]);
+  };
   /* le partage qui joint l'image d'une carte passe par l'accord e-mail, comme un téléchargement ; le lien seul reste libre */
   $("#partager").addEventListener("click", () => { const i = idx, go = () => partager(i, "cartes", $("#copie-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
   /* le raccourci du hero, en mode perso : la feuille de partage avec la carte résumé quand le téléphone sait partager une image, sinon le bloc d'export.
@@ -1775,7 +1789,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   ["#effacer", "#recommencer"].forEach((s) => { const b = $(s); if (b) b.addEventListener("click", demanderSuppression); });
   let promptTexte = null;
   /* le prompt de la langue de la page : prompt-wrap-en.md en anglais */
-  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md" : "prompt-wrap.md"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
+  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md?v=47" : "prompt-wrap.md?v=47"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
   /* le prompt ne se charge pas (réseau) : le plan B de l'aide fait le même travail ; la copie est refusée : le prompt s'affiche, sélectionné, pour un copier à la main */
   $("#copier-interview").addEventListener("click", async () => {
     compter("wrap-debut", { chemin: "prompt" });
@@ -2004,7 +2018,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     if (!ecran) { if (mode === "telechargement") (suite || lancerExport)(); return; }
     porte = mode; suiteEmail = suite;
     const d = mode === "wrap" ? attente.d : stock, h = d.heures && ((d.heures.estimation && d.heures.estimation.retenue) || d.heures.total);
-    ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid"); delete ecran.elements.email.dataset.touche; delete ecran.elements.email.dataset.insiste;
+    ecran.reset(); $("#email-erreur").replaceChildren(); if (etudeQ) etudeQ.hidden = true; direPrenom(null); ecran.elements.email.removeAttribute("aria-invalid"); delete ecran.elements.email.dataset.touche; delete ecran.elements.email.dataset.insiste;
     $("#email-titre").textContent = mode === "wrap" ? $t("Ton Wrapped est prêt !") : $t("Tes cartes sont prêtes !");
     /* une seule phrase au-dessus du champ : ce que l'e-mail apporte, les cartes et des conseils sur mesure */
     $("#email-bravo").textContent = h && mode === "wrap" ? $t("Tes {h} heures avec Claude t'attendent, alors laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.", { h: fr(h) })
@@ -2084,6 +2098,36 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     champE.addEventListener("input", () => { champE.dataset.touche = "1"; if (champE.hasAttribute("aria-invalid") && !problemeEmail(champE.value.trim())) direEmail(null); });
     champE.addEventListener("blur", (e) => { if (!champE.dataset.touche || (e.relatedTarget && e.relatedTarget.classList.contains("wd-corriger"))) return; direEmail(problemeEmail(champE.value.trim())); });
   }
+  /* le prénom, facultatif : lettres, espaces et tirets, 40 caractères au plus, la même règle que le serveur (lirePrenom dans api/lead.js), et son message
+     s'écrit sous son champ comme celui de l'e-mail */
+  const lirePrenom = () => (ecran ? String(ecran.elements.prenom.value || "") : "").normalize("NFC").trim().replace(/\s+/g, " ");
+  const prenomValide = (v) => v.length <= 40 && /^\p{L}(?:[\p{L}\p{M} -]*[\p{L}\p{M}])?$/u.test(v);
+  const direPrenom = (m, envoi = false) => {
+    if (!ecran) return;
+    const champ = ecran.elements.prenom, msg = $("#prenom-erreur");
+    msg.replaceChildren();
+    if (!m) { champ.removeAttribute("aria-invalid"); return; }
+    const p = document.createElement("p"); p.textContent = m; msg.appendChild(p);
+    champ.setAttribute("aria-invalid", "true");
+    if (envoi) { Ret.son("erreur"); champ.focus(); }
+  };
+  /* les sept questions de l'étude (demande d'Opaline du 2026-12-04) : elles se déplient sous sa case quand elle est cochée et ne partent qu'avec elle ; toutes
+     sont facultatives, si bien qu'une puce déjà choisie se décoche d'une seconde touche, et la boîte défile juste assez pour montrer qu'elles sont apparues */
+  const CLES_ETUDE = ["metier", "anciennete", "formule", "usage", "objectif", "frein", "preference"];
+  const etudeQ = $("#etude-questions");
+  const reponsesEtude = () => { const o = {}; CLES_ETUDE.forEach((k) => { const v = ecran.elements[k] && ecran.elements[k].value; if (v) o[k] = v; }); return Object.keys(o).length ? o : undefined; };
+  if (ecran && etudeQ) {
+    const caseEtude = ecran.elements.etude, corpsE = ecran.querySelector(".wd-corps");
+    caseEtude.addEventListener("change", () => {
+      etudeQ.hidden = !caseEtude.checked;
+      if (!caseEtude.checked) return;
+      const intro = etudeQ.firstElementChild.getBoundingClientRect(), vue = corpsE.getBoundingClientRect();
+      if (intro.bottom > vue.bottom - 56) corpsE.scrollBy({ top: intro.top - vue.top - 24, behavior: reduce ? "auto" : "smooth" });
+    });
+    etudeQ.addEventListener("pointerdown", (e) => { if (e.target.matches("input[type=radio]")) e.target.dataset.avant = e.target.checked ? "1" : ""; });
+    etudeQ.addEventListener("click", (e) => { const i = e.target; if (!i.matches("input[type=radio]")) return; if (i.dataset.avant === "1") i.checked = false; delete i.dataset.avant; });
+    ecran.elements.prenom.addEventListener("input", () => { if (ecran.elements.prenom.hasAttribute("aria-invalid") && prenomValide(lirePrenom())) direPrenom(null); });
+  }
   dlg.addEventListener("close", () => { suiteEmail = null; if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? $t("Mettre à jour mon Wrapped") : $t("Afficher mon Wrapped")); attente = null; });
   if (ecran) {
     ecran.querySelector("[data-fermer-creer]").addEventListener("click", () => dlg.close());
@@ -2095,20 +2139,26 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       const pb = problemeEmail(email);
       if (pb && !(pb.propose && champ.dataset.insiste === email)) { if (pb.propose) champ.dataset.insiste = email; direEmail(pb, true); return; }
       direEmail(null);
+      const prenom = lirePrenom();
+      if (prenom && !prenomValide(prenom)) { direPrenom($t("Ton prénom ne peut contenir que des lettres, des espaces et des tirets."), true); return; }
+      direPrenom(null);
       const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
       /* deux cases (retouche du 2026-12-04) : l'étude, puis les ressources d'Opaline, dont les résultats de l'étude ; la seconde vaut aussi pour « resultats »,
          si bien que le serveur garde la même forme de corps ; consent_version passe à 2026-12-04.3 avec le libellé « J'accepte de partager mes chiffres
-         pour une étude UX et AX sur nos usages de Claude » et sa phrase d'aide, pour que chaque accord rangé dans Brevo dise quel texte la personne a lu */
+         pour une étude UX et AX sur nos usages de Claude » et sa phrase d'aide, pour que chaque accord rangé dans Brevo dise quel texte la personne a lu ;
+         2026-12-04.4 ajoute le prénom facultatif et les sept questions de l'étude, qui ne partent qu'avec sa case cochée */
       const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.ressources.checked };
+      const reponses = choix.etude ? reponsesEtude() : undefined;
       const libelle = b.textContent; attendre(b, $t("Je prépare tes cartes…"));
       /* les cartes partent avec l'e-mail, une image par carte ; si leur fabrication échoue ou dépasse le budget, l'envoi part sans elles */
       const resultat = resultatDe(d), cartes = await cartesJointesDe(d);
       if (cartes) resultat.cartes = { liste: cartes };
       attendre(b, $t("Un instant…"));
       let r = null, rep = {};
-      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.3", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, prenom: prenom || undefined, objet: "wrap", ...choix, consent_version: "2026-12-04.4", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, reponses, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
       const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
-      if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direEmail({ m: messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")) }, true); return; }
+      if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); const m = messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")); if (rep.champ === "prenom") direPrenom(m, true); else direEmail({ m }, true); return; }
+      if (recu && reponses) noterQuestions(Object.keys(reponses));
       /* le serveur ne répond pas : la personne le lit sous le champ, son Wrapped s'affiche quand même, et l'e-mail lui sera redemandé au téléchargement */
       if (!recu && porte === "wrap") { direEmail({ m: $t("L'envoi n'a pas abouti, alors ton Wrapped s'ouvre quand même ici, et je te redemanderai ton e-mail au moment de télécharger tes cartes."), serveur: true }); enCours(b, $t("Ton Wrapped s'affiche quand même…")); setTimeout(() => afficherWrap(d, chemin, false, "resultat"), 2600); return; }
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
@@ -2166,7 +2216,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     $("#manques-liste").innerHTML = ids.map((id) => `<li>${esc(MANQUES[id][0])}</li>`).join("");
     /* un seul prompt pour toutes ; après un import d'export claude.ai, il emporte aussi le bloc mesuré pour que Claude le complète sans rien perdre */
     const viaExport = D.source === "export claude.ai";
-    const tout = viaExport ? $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les tout de suite, sans me poser de question, à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Réponds uniquement par UN SEUL bloc de code JSON complet, au même schéma (clés manquantes : {cles}), sans aucun texte avant ou après.", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}` : promptManques(ids);
+    const tout = viaExport ? $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les tout de suite, sans me poser de question, à partir de ce que tu sais de moi et de nos échanges, et remplis tous les champs que tu peux : dès que tu as une base, estime le chiffre au lieu de l'omettre en l'écrivant comme une estimation dans le champ « limite » de sa section, et n'omets que ce sur quoi tu n'as aucune base, sans rien inventer. Garde intactes les sections déjà mesurées. Réponds uniquement par UN SEUL bloc de code JSON complet, au même schéma (clés manquantes : {cles}), sans aucun texte avant ou après.", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}` : promptManques(ids);
     $("#manques-copie").innerHTML = copyBtn(tout, $t("Le prompt"), $t("Copier le prompt"), "plein", $t("Prompt copié : colle-le dans Claude, puis colle sa réponse juste en dessous."));
     $("#manques-note").textContent = viaExport ? $t("Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse.")
       : ids.length > 1 ? $t("Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes.", { n: ids.length }) : $t("Claude peut retrouver cette section en une seule réponse, en deux gestes.");
