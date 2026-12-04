@@ -72,7 +72,7 @@
         "id": "parallele",
         "nom": "Parallèle",
         "outils": "plusieurs chantiers à la fois",
-        "description": "Un sujet à la fois, même en plein bouclage : tu n'as jamais ouvert deux chantiers côte à côte.",
+        "description": "Un sujet à la fois, même en plein bouclage : tu n'as jamais ouvert deux chantiers côte à côte.",
         "appels": 0,
         "actif": false,
         "verrouille": true,
