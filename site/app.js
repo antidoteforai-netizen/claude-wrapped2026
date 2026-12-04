@@ -459,7 +459,8 @@ const AIDE_IMPORT = {
   "sans-date": $t("Rien de grave, je ne trouve aucun message daté dans ce fichier, alors prends plutôt l'onglet « Le prompt », qui marche dans n'importe quel Claude."),
   zip: $t("Rien de grave, ton navigateur ne sait pas ouvrir ce zip : dézippe-le d'un double clic, puis dépose le fichier conversations.json qu'il contient.")
 };
-/* l'étude, seulement si sa case est cochée : des chiffres et des catégories tirés du bloc, jamais un texte libre ni un nom de projet */
+/* l'étude, seulement si sa case est cochée : des chiffres et des catégories tirés du bloc pour les attributs ETUDE_*, alors que le bloc entier part à côté,
+   dans bloc, pour les textes WRAP_* (décision d'Opaline de la fin du 2026-12-04) */
 const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const MOIS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 /* le numéro d'un mois écrit en toutes lettres, en français ou en anglais (« avril 2026 », « April 2026 ») ; 0 s'il n'est pas reconnu */
@@ -468,9 +469,9 @@ const MOIS_PAGE = EN ? ["January", "February", "March", "April", "May", "June", 
 const chiffre = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : undefined);
 const modeleCourt = (n) => { const p = String(n || "").toLowerCase().replace(/^claude[- ]/, "").split(/[-\s]+/).filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^(opus|sonnet|haiku|fable|mythos)$/.test(x)); const v = p.filter((x) => /^\d{1,2}(\.\d)?$/.test(x)).join("."); return fam ? `${fam}${v ? " " + v : ""}` : "autre"; };
 /* l'étude complète (2026-12-04, liste validée par Opaline) : en plus des chiffres d'avant, des nombres bornés, des identifiants de listes fermées et des
-   listes de nombres, que le serveur (api/lead.js, attributsEtude) revérifie un à un avant de les ranger dans Brevo. Rien de libre ne part : d'un projet,
-   seulement son type et son secteur pris dans deux listes fermées, jamais son nom ; d'un outil, seulement son nom s'il est dans la liste des outils publics
-   connus, sinon « autre », dès ici, pour qu'un outil maison ou le nom d'un client ne quitte même pas le navigateur. Ces quatre listes sont des copies de
+   listes de nombres, que le serveur (api/lead.js, attributsEtude) revérifie un à un avant de les ranger dans Brevo : d'un projet, son type et son secteur
+   pris dans deux listes fermées ; d'un outil, son nom s'il est dans la liste des outils publics connus, sinon « autre », pour que les attributs ETUDE_*
+   restent comparables d'une personne à l'autre (les noms bruts vont dans WRAP_*, avec le bloc entier). Ces quatre listes sont des copies de
    celles du serveur (TYPES_PROJET, SECTEURS_PROJET, OUTILS_MCP et OUTILS_CLI de api/lead.js), qui fait foi. */
 const TYPES_PROJET = ["site-web", "application", "outil-interne", "automatisation", "contenu-ecriture", "design-visuel", "data-analyse", "recherche-veille", "formation-apprentissage", "business-admin", "communication-marketing", "perso", "autre"];
 const SECTEURS_PROJET = ["sante", "education", "finance", "commerce", "medias-communication", "tech-logiciel", "design-creatif", "service-public", "associatif", "industrie", "culture", "conseil", "perso", "autre"];
@@ -2171,7 +2172,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       /* deux cases (retouche du 2026-12-04) : l'étude, puis les ressources d'Opaline, dont les résultats de l'étude ; la seconde vaut aussi pour « resultats »,
          si bien que le serveur garde la même forme de corps ; consent_version passe à 2026-12-04.3 avec le libellé « J'accepte de partager mes chiffres
          pour une étude UX et AX sur nos usages de Claude » et sa phrase d'aide, pour que chaque accord rangé dans Brevo dise quel texte la personne a lu ;
-         2026-12-04.4 ajoute le prénom facultatif et les sept questions de l'étude, qui ne partent qu'avec sa case cochée */
+         2026-12-04.4 ajoute le prénom facultatif et les sept questions de l'étude, qui ne partent qu'avec sa case cochée, et 2026-12-04.5 la phrase
+         « Ils ne servent qu'à cette étude et ne seront jamais vendus. » sous la case, qui fait partir le Wrapped entier (bloc) pour l'étude */
       const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.ressources.checked };
       const reponses = choix.etude ? reponsesEtude() : undefined;
       const libelle = b.textContent; attendre(b, $t("Je prépare tes cartes…"));
@@ -2180,7 +2182,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       if (cartes) resultat.cartes = { liste: cartes };
       attendre(b, $t("Un instant…"));
       let r = null, rep = {};
-      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, prenom: prenom || undefined, objet: "wrap", ...choix, consent_version: "2026-12-04.4", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, reponses, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, prenom: prenom || undefined, objet: "wrap", ...choix, consent_version: "2026-12-04.5", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, reponses, bloc: choix.etude ? d : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
       const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
       if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); const m = messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")); if (rep.champ === "prenom") direPrenom(m, true); else direEmail({ m }, true); return; }
       if (recu && reponses) noterQuestions(Object.keys(reponses));
