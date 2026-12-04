@@ -1804,7 +1804,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   ["#effacer", "#recommencer"].forEach((s) => { const b = $(s); if (b) b.addEventListener("click", demanderSuppression); });
   let promptTexte = null;
   /* le prompt de la langue de la page : prompt-wrap-en.md en anglais */
-  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md?v=47" : "prompt-wrap.md?v=47"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
+  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md?v=50" : "prompt-wrap.md?v=50"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
   /* le prompt ne se charge pas (réseau) : le plan B de l'aide fait le même travail ; la copie est refusée : le prompt s'affiche, sélectionné, pour un copier à la main */
   $("#copier-interview").addEventListener("click", async () => {
     compter("wrap-debut", { chemin: "prompt" });

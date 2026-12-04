@@ -17,7 +17,8 @@ Pour que mes chiffres soient fiables :
 3. Chaque bloc de chiffres porte `source` (« compté », « estimé » ou « absent ») et une `limite` d'une phrase qui dit comment tu as obtenu le chiffre.
 4. Relis tes chiffres avant de rendre le bloc : les totaux se tiennent, les pourcentages font 100, aucune date ne sort de la période, et chaque projet que tu nommes se retrouve dans tes sources.
 5. Liste dans `manques` ce que tu n'as pas pu mesurer, en quelques mots par élément.
-6. Rends un seul bloc ```json valide, sans commentaire dedans, qui suit le schéma ci-dessous.
+6. Même sans interview, remplis toujours `profil.verdict`, une phrase qui me tutoie et résume ce que je fais avec toi à partir d'un fait de mon année, `titre_annee` avec son `titre`, une `legende` de deux phrases et sa `fiche`, et deux ou trois éléments dans `conclusion.mettre_en_place`, en les tirant de ce que tu sais de moi ; écris `personnage.raison` sans « je » ni « me », et n'écris jamais « … » ni un texte recopié de l'exemple, puisque chaque champ porte une vraie phrase sur mon année ou vaut `null`.
+7. Rends un seul bloc ```json valide, sans commentaire dedans, qui suit le schéma ci-dessous.
 
 Pour l'écriture, tu me tutoies en français, sur un ton complice et positif, et je peux te répondre à l'oral ou en vrac, c'est toi qui ranges. Écris le moins possible, en phrases complètes qui relient les idées (parce que, alors que, si bien que), sans fragment, ni slogan, ni tiret cadratin, ni capitales, ni « pas X, c'est Y », ni compliment creux ou formule toute faite. Chaque phrase porte un fait de mon année (un chiffre, un projet, une date) sans lien de cause que rien ne mesure, aucun champ ne redit un autre, et les `limite` parlent à quelqu'un qui ne connaît pas mes fichiers. Écris par exemple « Archive-les ou donne-leur une date » plutôt que « Archive ou date, mais choisis ».
 
@@ -90,13 +91,13 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
       { "id": "explorateur", "nom": "Explorateur", "outils": "recherche, lectures, comparatifs", "appels": 60, "actif": true, "description": "Tu m'as fait comparer tes sources avant de les citer, ce qui t'a évité deux erreurs de date." },
       { "id": "connecte", "nom": "Connecté", "outils": "fichiers, intégrations", "appels": 20, "actif": true },
       { "id": "orchestrateur", "nom": "Orchestrateur", "outils": "tâches déléguées", "appels": 5, "actif": false,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+        "conseil": { "enjeu": "Confier une tâche entière, comme la vérification de toute ta bibliographie, te rendrait des heures, et tu ne l'as fait que cinq fois cette année.", "geste": "Confie-moi la vérification de toutes tes références d'un coup, avec la norme à suivre.", "prompt": "Voici ma bibliographie complète : vérifie chaque référence selon la norme APA, complète ce qui manque et rends-moi la liste propre avec les corrections signalées." } },
       { "id": "planificateur", "nom": "Planificateur", "outils": "plans avant d'agir", "appels": 4, "actif": false,
         "conseil": { "enjeu": "Faire un plan avant d'écrire revient à tracer le croquis avant la maçonnerie, et tu ne l'as fait qu'environ quatre fois cette année.", "geste": "Avant ton prochain chapitre, demande d'abord un plan en cinq points et valide-le.", "prompt": "Avant d'écrire mon prochain chapitre de mémoire, propose-moi un plan en cinq points avec ce que chaque partie doit prouver, et attends ma validation avant de rédiger." } },
       { "id": "automatise", "nom": "Automatisé", "outils": "routines", "appels": 0, "actif": false, "verrouille": true,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+        "conseil": { "enjeu": "Tu réécris chaque semaine le même point d'avancement à la main, alors qu'un modèle écrit une fois le ferait presque sans toi.", "geste": "Écris une fois le modèle de ton point hebdomadaire et garde-le pour le relancer.", "prompt": "Écris-moi un modèle de point d'avancement hebdomadaire pour mon mémoire, avec ce que j'ai fait, ce qui bloque et la suite, que je te redonnerai chaque lundi avec mes notes." } },
       { "id": "parallele", "nom": "Parallèle", "outils": "plusieurs chantiers à la fois", "appels": 0, "actif": false, "verrouille": true,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } }
+        "conseil": { "enjeu": "Tu avances un chapitre à la fois, si bien que la relecture et la rédaction se marchent dessus en fin de mois.", "geste": "Ouvre une conversation pour la relecture et une autre pour la rédaction, chacune avec son titre.", "prompt": "Dans cette conversation, on ne fait que relire mes chapitres terminés : liste pour chacun les phrases à reprendre et les sources à vérifier, sans rien réécrire." } }
     ]
   },
   "projets": {
@@ -120,9 +121,9 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
     "total": 6,
     "categories": [
       { "id": "publie", "nom": "Publiés", "n": 2, "projets": "Mémoire, Newsletter" },
-      { "id": "en-cours", "nom": "En cours", "n": 2, "projets": "…" },
-      { "id": "pause", "nom": "En pause", "n": 1, "projets": "…" },
-      { "id": "archive", "nom": "Archivés", "n": 1, "projets": "…" }
+      { "id": "en-cours", "nom": "En cours", "n": 2, "projets": "Article de recherche, Site perso" },
+      { "id": "pause", "nom": "En pause", "n": 1, "projets": "Podcast" },
+      { "id": "archive", "nom": "Archivés", "n": 1, "projets": "Dossier de stage" }
     ],
     "source": "estimé",
     "limite": "Statuts que tu m'as donnés."
@@ -145,16 +146,17 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
   "flop": { "n": 1, "court": "projet en pause.", "conseil": "Donne-lui une date de reprise ou archive-le." },
   "titre_annee": {
     "titre": "apprendre à déléguer",
-    "legende": "Deux phrases qui expliquent le titre.",
+    "legende": "Tu as commencé l'année en faisant tout toi-même, et tu la finis en me confiant des chapitres entiers à relire. Il te reste à me les confier avant d'écrire, et plus seulement après.",
     "fiche": [
       { "champ": "Statut", "valeur": "en cours" },
-      { "champ": "Prochaine étape", "valeur": "…" }
+      { "champ": "Prochaine étape", "valeur": "confier le plan du prochain chapitre" }
     ],
     "limite": "D'après ton récit."
   },
   "conclusion": {
     "mettre_en_place": [
-      { "titre": "Une trame pour la newsletter", "texte": "Chaque mois, tu redécris la newsletter, alors qu'une trame écrite une fois t'éviterait de repartir de zéro.", "prompt": "Voici mes trois derniers numéros : dégage la trame commune et écris-la sous forme de gabarit que je te redonnerai chaque mois avec mes notes." }
+      { "titre": "Une trame pour la newsletter", "texte": "Chaque mois, tu redécris la newsletter, alors qu'une trame écrite une fois t'éviterait de repartir de zéro.", "prompt": "Voici mes trois derniers numéros : dégage la trame commune et écris-la sous forme de gabarit que je te redonnerai chaque mois avec mes notes." },
+      { "titre": "Un projet pour tes sources", "texte": "Tu recolles tes sources dans chaque conversation, alors qu'un projet claude.ai qui les garde toutes t'éviterait de les chercher.", "prompt": "Aide-moi à ranger mes sources de mémoire dans un projet claude.ai : propose une liste par chapitre et la consigne à mettre dans le projet pour que tu les cites toujours au même format." }
     ],
     "limite": "D'après tes réponses."
   },

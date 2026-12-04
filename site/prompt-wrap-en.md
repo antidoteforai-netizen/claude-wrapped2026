@@ -17,7 +17,8 @@ To keep my numbers reliable:
 3. Every block of numbers carries `source` (“counted”, “estimated” or “missing”) and a one-sentence `limite` that says how you got the number.
 4. Reread your numbers before giving back the block: the totals add up, the percentages make 100, no date falls outside the period, and every project you name can be found in your sources.
 5. List in `manques` what you couldn't measure, in a few words per item.
-6. Give back a single valid ```json block, with no comments inside, that follows the schema below.
+6. Even without an interview, always fill in `profil.verdict`, one sentence speaking to me that sums up what I do with you from a fact of my year, `titre_annee` with its `titre`, a two-sentence `legende` and its `fiche`, and two or three items in `conclusion.mettre_en_place`, drawing them from what you know about me; write `personnage.raison` without “I” or “me”, and never write “…” or a text copied from the example, since every field carries a real sentence about my year or is `null`.
+7. Give back a single valid ```json block, with no comments inside, that follows the schema below.
 
 The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips, the `type` and `secteur` of the projects, the weekday keys of `rythme.heures_par_jour`). Everything else, the text I'll read, is written in English.
 
@@ -92,13 +93,13 @@ The schema to give back (replace the examples, keep the keys):
       { "id": "explorateur", "nom": "Explorer", "outils": "research, reading, comparisons", "appels": 60, "actif": true, "description": "You had me compare your sources before citing them, which saved you two date mistakes." },
       { "id": "connecte", "nom": "Connector", "outils": "files, integrations", "appels": 20, "actif": true },
       { "id": "orchestrateur", "nom": "Orchestrator", "outils": "delegated tasks", "appels": 5, "actif": false,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+        "conseil": { "enjeu": "Handing over a whole task, like checking your entire bibliography, would give you hours back, and you only did it five times this year.", "geste": "Hand me the check of all your references at once, with the style to follow.", "prompt": "Here is my full bibliography: check every reference against APA style, fill in what's missing and give me back the clean list with the fixes flagged." } },
       { "id": "planificateur", "nom": "Planner", "outils": "plans before acting", "appels": 4, "actif": false,
         "conseil": { "enjeu": "Making a plan before writing is like sketching before the masonry, and you only did it about four times this year.", "geste": "Before your next chapter, ask for a five-point plan first and approve it.", "prompt": "Before I write the next chapter of my thesis, suggest a five-point plan with what each part needs to prove, and wait for my approval before writing." } },
       { "id": "automatise", "nom": "Automator", "outils": "routines", "appels": 0, "actif": false, "verrouille": true,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+        "conseil": { "enjeu": "Every week you rewrite the same progress update by hand, while a template written once would do it almost without you.", "geste": "Write your weekly update template once and keep it to reuse.", "prompt": "Write me a weekly progress update template for my thesis, with what I did, what's blocking and what's next, which I'll give back to you every Monday with my notes." } },
       { "id": "parallele", "nom": "Multitasker", "outils": "several projects at once", "appels": 0, "actif": false, "verrouille": true,
-        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } }
+        "conseil": { "enjeu": "You move one chapter at a time, so proofreading and writing get in each other's way at the end of the month.", "geste": "Open one conversation for proofreading and another for writing, each with its own title.", "prompt": "In this conversation we only proofread my finished chapters: for each one, list the sentences to rework and the sources to check, without rewriting anything." } }
     ]
   },
   "projets": {
@@ -122,9 +123,9 @@ The schema to give back (replace the examples, keep the keys):
     "total": 6,
     "categories": [
       { "id": "publie", "nom": "Published", "n": 2, "projets": "Thesis, Newsletter" },
-      { "id": "en-cours", "nom": "In progress", "n": 2, "projets": "…" },
-      { "id": "pause", "nom": "On pause", "n": 1, "projets": "…" },
-      { "id": "archive", "nom": "Archived", "n": 1, "projets": "…" }
+      { "id": "en-cours", "nom": "In progress", "n": 2, "projets": "Research paper, Personal website" },
+      { "id": "pause", "nom": "On pause", "n": 1, "projets": "Podcast" },
+      { "id": "archive", "nom": "Archived", "n": 1, "projets": "Internship report" }
     ],
     "source": "estimated",
     "limite": "Statuses you gave me."
@@ -147,16 +148,17 @@ The schema to give back (replace the examples, keep the keys):
   "flop": { "n": 1, "court": "project on pause.", "conseil": "Give it a restart date or archive it." },
   "titre_annee": {
     "titre": "learning to delegate",
-    "legende": "Two sentences that explain the title.",
+    "legende": "You started the year doing everything yourself, and you're ending it by handing me whole chapters to proofread. What's left is handing them to me before you write, not only after.",
     "fiche": [
       { "champ": "Status", "valeur": "in progress" },
-      { "champ": "Next step", "valeur": "…" }
+      { "champ": "Next step", "valeur": "hand over the outline of the next chapter" }
     ],
     "limite": "Based on your story."
   },
   "conclusion": {
     "mettre_en_place": [
-      { "titre": "A template for the newsletter", "texte": "Every month you describe the newsletter again, while a template written once would save you from starting over.", "prompt": "Here are my last three issues: pull out the common structure and write it as a template I'll give you every month with my notes." }
+      { "titre": "A template for the newsletter", "texte": "Every month you describe the newsletter again, while a template written once would save you from starting over.", "prompt": "Here are my last three issues: pull out the common structure and write it as a template I'll give you every month with my notes." },
+      { "titre": "A project for your sources", "texte": "You paste your sources again in every conversation, while a claude.ai project that keeps them all would save you from looking for them.", "prompt": "Help me organize my thesis sources in a claude.ai project: suggest a list per chapter and the instruction to put in the project so you always cite them in the same format." }
     ],
     "limite": "Based on your answers."
   },
