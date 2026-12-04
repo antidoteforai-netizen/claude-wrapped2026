@@ -45,13 +45,17 @@ Puis ouvre `http://127.0.0.1:5190/`. Python 3.9 ou plus, aucune dépendance. Dan
 | Donnée | Source | Limite |
 |---|---|---|
 | Heures | horodatages des messages, sessions parallèles fusionnées, pauses de plus de 10 min coupées | seulement les transcripts encore sur le disque |
-| Projets, mois | tokens par dossier de travail et par mois | les dollars restent à 0 sans grille de prix |
+| Projets, mois | tokens par dossier de travail et par mois, chaque réponse comptée une fois même quand le transcript la répète sur plusieurs lignes | les dollars restent à 0 sans grille de prix |
 | Profil | sept familles d'outils, noms de la doc Claude Code | les hooks et la mémoire ne se mesurent pas |
 | Rythme | jour et heure de pic, plus longue session, série de jours, répartition par heure | heure locale (`--fuseau`) |
 | Skills, agents, MCP, CLI | appels d'outils | les commandes hors liste ne sont pas classées |
 | Modèles | champ `model` de chaque réponse de Claude, part des échanges | les sous-agents comptent aussi |
 | Reçus | merci, s'il te plaît, désolé, questions, interruptions dans tes prompts ; « tu as raison » dans les réponses | recherche de mots en français et en anglais, pas une lecture du sens |
 | Mots et code | mots de Claude et des tiens, lignes écrites par les outils Write et Edit, fichiers touchés | les lignes comptent aussi les réécritures |
+| Messages favoris | tes messages de trois mots au plus, en minuscules et sans la ponctuation finale, les cinq plus envoyés (deux fois au moins) | la carte attend trois messages qui reviennent |
+| Contexte relu | tokens `cache_read` des réponses, fichier le plus ouvert par l'outil Read (son nom seul), compactions automatiques | le nom du fichier, jamais son chemin |
+| Images collées | blocs image de tes prompts | sans les images que renvoient les outils |
+| Personnage | la catégorie la plus nombreuse : messages courts d'accord, corrections, questions, politesse ou jurons | cinq titres fixes, choisis par le nombre et non par le sens |
 | Jours anciens | `~/.claude/history.jsonl`, qui garde tes prompts après la purge des transcripts | il donne les jours et la première demande, pas les heures |
 
 Claude Code purge les transcripts plus anciens que `cleanupPeriodDays` (30 jours par défaut). Pour un vrai wrap l'an prochain, passe cette valeur à 400 dans `~/.claude/settings.json` : la page le rappelle, avec un prompt prêt à copier.

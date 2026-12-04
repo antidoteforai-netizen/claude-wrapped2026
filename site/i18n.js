@@ -117,7 +117,7 @@
     "Voici un prompt qui fait estimer ton année par Claude, en te disant ce qu'il a estimé.": "Here's a prompt that has Claude estimate your year, and tells you what it estimated.",
     "J'ouvre le prompt": "Open the prompt",
     "Partage-le à ton <em>entourage</em>&nbsp;!": "Share it with your <em>crew</em>!",
-    "Partager le lien": "Share the link",
+    "Partager le site": "Share the site",
     "(nouvel onglet)": "(new tab)",
     "E-mail": "Email",
     "Derrière le <em>Wrapped</em>": "Behind the <em>Wrapped</em>",
@@ -210,7 +210,7 @@
     "Sans cookie, sans publicité": "No cookies, no ads",
     "Claude Wrapped 2026, retour en haut": "Claude Wrapped 2026, back to top",
     "Voir les cartes": "See the cards",
-    "Cinq cartes du Claude Wrapped 2026 en éventail : tes reçus, ton modèle, le temps passé, les mots, ton profil.": "Five Claude Wrapped 2026 cards fanned out: your receipts, your model, time spent, the words, your profile.",
+    "Cinq cartes du Claude Wrapped 2026 en éventail : tes manières, ton modèle, le temps passé, les mots, ton profil.": "Five Claude Wrapped 2026 cards fanned out: your manners, your model, time spent, the words, your profile.",
     "Les cinq niveaux du Wrapped": "The five levels of the Wrapped",
     "Captures de tes projets": "Screenshots of your projects",
     "Carte précédente": "Previous card",
@@ -1045,6 +1045,36 @@
     }
   };
   TABLES.BLAGUES.outil[2][0][2] = (vars) => /^(edit|write|bash|multiedit)$/i.test(String(vars.outil || ""));
+  /* chantier M : les cartes « tes messages favoris », « ton contexte » et « ton personnage », ajoutées à part pour ne pas toucher aux entrées existantes */
+  Object.assign(EN, {
+    "tes messages": "your messages",
+    "ton contexte": "your context",
+    "ton personnage": "your character",
+    "Tes messages favoris": "Your favorite messages",
+    "(le n°\u00a01, après minuit)": "(#1, after midnight)",
+    "(les dents serrées)": "(through gritted teeth)",
+    "(tapé en soupirant)": "(typed with a sigh)",
+    "Claude a relu": "Claude re-read",
+    "tokens de ton contexte, tirés de son cache.": "tokens of your context, pulled from its cache.",
+    "fenêtre de contexte": "context window",
+    "compaction imminente": "compaction incoming",
+    "Cette année, tu étais": "This year, you were"
+  });
+  Object.assign(TABLES.MANQUES, {
+    "favoris": ["Your favorite messages", "messages_favoris.top (texte: a message of three words or fewer, in lowercase; n: how many times it was sent), five at most, and messages_favoris.source"],
+    "contexte": ["Your re-read context", "contexte.relus_milliards (tokens read from the cache, in billions), contexte.fichier (name of the most-read file, no path), contexte.source"],
+    "personnage": ["Your character of the year", "personnage.titre (The Rubber Stamp, The Perfectionist, The Detective, The Diplomat or The Volcano), personnage.raison (one sentence with its number), personnage.source, captures.n (images pasted into my messages)"]
+  });
+  TABLES.BLAGUES.relus = [
+    [["I reread everything before answering, like a student cramming on the bus.", "mémoire"]],
+    [["My memory fits on a sticky note, so I reread everything, all the time.", "mémoire"]],
+    [["I reread your project more often than you check your email.", "mémoire"]],
+    [["By now I could recite your code by heart, right up until the next compaction.", "mémoire"]]
+  ];
+  TABLES.BLAGUES.fichier = [
+    [["{fichier}: I could recite it by heart, and I still read it again.", "mémoire"]],
+    [["{fichier}, opened {v} times: I could recite it by heart, and I still read it again.", "mémoire"]]
+  ];
 
   window.I18N = { LANG, $t, tables: enAnglais ? TABLES : {} };
 

@@ -4,7 +4,7 @@
 Tout se passe sur cette machine : rien n'est envoyé nulle part.
 Règle : aucun chiffre inventé. Quand une donnée manque, le champ le dit.
 
-Usage : python3 scripts/analyse.py [--annee 2026] [--projets ~/.claude/projects] [--sortie site/data.json] [--lang en]
+Usage : python3 scripts/analyse.py [--annee 2026] [--projets ~/.claude/projects] [--sortie site/data.json] [--lang en] [--sans-copie]
 """
 # Règles d'écriture de tout texte que ce script pose sur la page (les mêmes que la règle 4 de prompt-wrap.md) :
 # tutoiement ; idées reliées dans une même phrase (parce que, alors que, si bien que) plutôt qu'une suite de fragments ;
@@ -22,6 +22,7 @@ ap.add_argument("--sortie", default=os.path.join(os.path.dirname(os.path.dirname
 ap.add_argument("--fuseau", default="Europe/Paris")
 ap.add_argument("--pause", type=int, default=600, help="pause en secondes qui coupe une session (10 min)")
 ap.add_argument("--lang", choices=["fr", "en"], default="fr", help="langue des textes du bloc (fr par défaut, en pour la page anglaise)")
+ap.add_argument("--sans-copie", action="store_true", help="n'écrit pas le bloc dans le presse-papiers (il reste seulement dans --sortie)")
 A = ap.parse_args()
 TZ = ZoneInfo(A.fuseau)
 EN = A.lang == "en"
@@ -50,6 +51,17 @@ mots_claude, mots_toi, lignes, touches = 0, 0, 0, set()
 RECUS = {"merci": r"\b(merci|thanks?|thank you)\b", "stp": r"\b(s'il (te|vous) pla[iî]t|stp|svp|please)\b", "desole": r"\b(d[ée]sol[ée]e?s?|sorry)\b", "jurons": r"\b(putain|merde|bordel|fuck|shit|wtf)\b"}
 RAISON = re.compile(r"(you'?re absolutely right|tu as (tout à fait |parfaitement |entièrement )?raison|vous avez (tout à fait |parfaitement )?raison)", re.I)
 CLI = {"node", "npm", "pnpm", "npx", "yarn", "bun", "python", "python3", "pip", "gh", "git", "vercel", "curl", "ffmpeg", "docker", "cargo", "go", "make", "claude", "base", "rtk", "jq"}
+# une réponse de Claude s'écrit en plusieurs lignes du transcript (une par bloc de contenu) qui répètent le même usage : chaque message (message.id)
+# ne compte qu'une fois, en ajoutant seulement ce qui dépasse ce qui a déjà été compté pour lui
+USAGE = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+deja_compte = {}
+# messages favoris, contexte relu, fichier le plus lu, images collées et compactions automatiques (cartes du chantier M)
+courts, lus, images, cache_relu, compactions = collections.Counter(), collections.Counter(), 0, 0, 0
+# le personnage de l'année : les « oui » et les « vas-y » (messages courts), les demandes de correction (dans les douze premiers mots)
+OUI = {"oui", "ouais", "ouaip", "ok", "okay", "oki", "d'accord", "dac", "yes", "yep", "yeah", "ye", "yup", "sure", "parfait", "perfect", "super", "top", "nickel", "great",
+       "cool", "valide", "validé", "go", "vas-y", "vasy", "continue", "continuer", "suite", "next", "push", "lance", "fonce", "proceed", "allez"}
+FIX = re.compile(r"\b(corrige[rsz]?|fix(e[sd])?|refais|r[ée]essaie|retry|try again|toujours pas|still (not|broken)|marche pas|fonctionne pas|doesn'?t work|not working|bug(g[ée]e?s?)?|cass[ée]e?s?|broken)\b", re.I)
+oui_n, fix_n = 0, 0
 for f in fichiers:
     sub = "/subagents/" in f
     ts, cwd = [], None
@@ -57,6 +69,10 @@ for f in fichiers:
         try:
             o = json.loads(line)
         except Exception:
+            continue
+        if o.get("type") == "system" and o.get("subtype") == "compact_boundary" and str(o.get("timestamp", "")).startswith(str(A.annee)):
+            if (o.get("compactMetadata") or {}).get("trigger") == "auto":
+                compactions += 1
             continue
         if o.get("type") not in ("user", "assistant") or not o.get("timestamp"):
             continue
@@ -71,10 +87,21 @@ for f in fichiers:
         m = o.get("message") or {}
         c = m.get("content")
         if o["type"] == "user" and not sub and not o.get("isMeta") and not o.get("isSidechain"):
+            # les images collées dans le prompt (un bloc image au premier niveau, jamais celles que renvoie un outil)
+            if isinstance(c, list):
+                images += sum(1 for x in c if isinstance(x, dict) and x.get("type") == "image")
             txt = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text") if isinstance(c, list) else ""
             if txt.strip() and not txt.lstrip().startswith("<") and not (isinstance(c, list) and any(isinstance(x, dict) and x.get("type") == "tool_result" for x in c)):
                 prompts += 1
                 mots_toi += len(txt.split())
+                # un message court : trois mots au plus, en minuscules, sans la ponctuation finale, ni commande, ni adresse, ni note entre crochets
+                court_ = re.sub(r"[\s.!?…,;:]+$", "", re.sub(r"\s+", " ", txt.strip().lower()))
+                if court_ and len(court_.split()) <= 3 and not court_.startswith(("/", "[", "!")) and not re.search(r"https?://|www\.", court_):
+                    courts[court_] += 1
+                    if OUI & set(re.split(r"[\s,]+", court_)):
+                        oui_n += 1
+                if FIX.search(" ".join(txt.split()[:12])):
+                    fix_n += 1
                 for k, rx in RECUS.items():
                     if re.search(rx, txt, re.I):
                         recus[k] += 1
@@ -86,13 +113,23 @@ for f in fichiers:
                     premier = (t, txt.strip().split("\n")[0][:160], cwd)
         if o["type"] == "assistant":
             u = m.get("usage") or {}
-            n = sum(u.get(k, 0) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            mid = m.get("id") or o.get("uuid") or id(o)
+            nouveau = mid not in deja_compte
+            vu = deja_compte.setdefault(mid, {})
+            n = 0
+            for k in USAGE:
+                v = u.get(k) or 0
+                d = max(0, v - vu.get(k, 0))
+                vu[k] = max(v, vu.get(k, 0))
+                n += d
+                if k == "cache_read_input_tokens":
+                    cache_relu += d
             proj = os.path.basename((cwd or "").rstrip("/")) or L("(sans dossier)", "(no folder)")
             tok_proj[proj] += n
             tok_jour[t.astimezone(TZ).date().isoformat()] += n
             mdl = m.get("model") or ""
             if mdl and not mdl.startswith("<"):
-                mod_msg[mdl] += 1
+                mod_msg[mdl] += 1 if nouveau else 0
                 mod_tok[mdl] += n
             for x in (c or []) if isinstance(c, list) else []:
                 if isinstance(x, dict) and x.get("type") == "text" and not sub:
@@ -112,6 +149,9 @@ for f in fichiers:
                     mcp[name.split("__")[1].replace("claude_ai_", "")] += 1
                 if name == "Write" and inp.get("file_path"):
                     writes.add(inp["file_path"])
+                # le fichier le plus lu : seulement son nom de base, jamais le chemin
+                if name == "Read" and inp.get("file_path"):
+                    lus[os.path.basename(str(inp["file_path"]).rstrip("/"))] += 1
                 if name in ("Write", "Edit", "MultiEdit") and inp.get("file_path"):
                     touches.add(inp["file_path"])
                     if name == "Write":
@@ -181,7 +221,7 @@ for a, b in zip(jours, jours[1:]):
     cur = cur + 1 if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days == 1 else 1
     if cur > best: best, fin = cur, b
 fmt = lambda iso: L(f"{int(iso[8:10])} {MOIS[int(iso[5:7]) - 1]}", f"{MOIS[int(iso[5:7]) - 1]} {int(iso[8:10])}")
-fr = lambda n: f"{n:,.0f}" if EN else f"{n:,.0f}".replace(",", " ")
+fr = lambda n: f"{n:,.0f}" if EN else f"{n:,.0f}".replace(",", "\u00a0")
 # « 9 pm », « 12 am » : l'heure à l'anglaise ; « 21 h » en français
 heure_txt = lambda h: L(f"{h} h", f"{h % 12 or 12} {'am' if h < 12 else 'pm'}")
 jour_pic = max(par_jour, key=par_jour.get)
@@ -455,12 +495,37 @@ hp = heure_pic
 D["rythme"]["horaire"] = (("mostly at night" if hp < 5 or hp >= 23 else "mostly early in the morning" if hp < 9 else "mostly in the morning" if hp < 12 else "mostly in the afternoon" if hp < 18 else "mostly in the evening") if EN
                           else "plutôt la nuit" if hp < 5 or hp >= 23 else "plutôt tôt le matin" if hp < 9 else "plutôt le matin" if hp < 12 else "plutôt l'après-midi" if hp < 18 else "plutôt le soir")
 D["conseils"] = conseils
+# les cartes du chantier M : messages favoris, contexte relu, images collées et personnage de l'année ; un bloc sans donnée s'omet et rejoint « manques »
+favoris = [{"texte": t, "n": n} for t, n in courts.most_common(5) if n >= 2]
+if len(favoris) >= 3:
+    D["messages_favoris"] = {"top": favoris, "source": C, "limite": L("Messages de trois mots au plus, comptés dans tes prompts conservés, en minuscules et sans la ponctuation finale.", "Messages of three words or fewer, counted in your saved prompts, in lowercase and without the final punctuation.")}
+else:
+    D["manques"].append(L("tes messages favoris, parce que trop peu de messages courts reviennent dans tes sessions conservées", "your favorite messages, because too few short messages come back in your saved sessions"))
+if cache_relu:
+    fichier = lus.most_common(1)[0] if lus else None
+    D["contexte"] = {"relus_milliards": round(cache_relu / 1e9, 2), "fichier": fichier[0] if fichier else None, **({"lectures": fichier[1]} if fichier else {}), **({"compactions": compactions} if compactions else {}),
+                     "source": C, "limite": L("Tokens lus depuis le cache dans le champ usage de chaque réponse, comptés une fois par message, et fichier le plus ouvert par l'outil Read, d'après son seul nom.",
+                                              "Tokens read from the cache in the usage field of each answer, counted once per message, and the file most often opened by the Read tool, by its name only.")}
+D["captures"] = {"n": images, "source": C, "limite": L("Images collées dans tes prompts, sans celles que renvoient les outils.", "Images pasted into your prompts, not counting the ones tools send back.")}
+# le personnage : la catégorie de messages la plus nombreuse, avec un ordre fixe en cas d'égalité ; la raison cite son chiffre et celui de la suivante
+CATS = [("oui-oui", oui_n, L("Oui-Oui", "The Rubber Stamp"), L("disent « oui » ou « vas-y »", "say “yes” or “go ahead”"), L("« oui »", "yeses")),
+        ("perfectionniste", fix_n, L("Le Perfectionniste", "The Perfectionist"), L("commencent par une correction", "start with a fix"), L("corrections", "fixes")),
+        ("enqueteur", recus["questions"], L("L'Enquêteur", "The Detective"), L("posent une question", "ask a question"), L("questions", "questions")),
+        ("diplomate", recus["merci"] + recus["stp"], L("Le Diplomate", "The Diplomat"), L("disent merci ou s'il te plaît", "say thanks or please"), L("mercis et s'il te plaît", "thank-yous and pleases")),
+        ("volcan", recus["jurons"], L("Le Volcan", "The Volcano"), L("contiennent un juron", "contain a swear word"), L("jurons", "swear words"))]
+rang = sorted(CATS, key=lambda c: -c[1])
+if prompts and rang[0][1]:
+    (pid, pn, ptitre, pdit, _), suivant = rang[0], rang[1]
+    devant = (L(f", devant tes {fr(suivant[1])} {suivant[4]}", f", ahead of your {fr(suivant[1])} {suivant[4]}") if suivant[1] else "")
+    D["personnage"] = {"id": pid, "titre": ptitre, "raison": L(f"{fr(pn)} de tes {fr(prompts)} messages {pdit}{devant}.", f"{fr(pn)} of your {fr(prompts)} messages {pdit}{devant}."), "source": C,
+                       "limite": L("Le titre suit la catégorie la plus nombreuse dans tes prompts conservés : messages courts d'accord, corrections, questions, politesse ou jurons.",
+                                   "The title follows the largest category in your saved prompts: short approvals, fixes, questions, politeness or swearing.")}
 bloc = json.dumps(D, ensure_ascii=False, indent=2)
 with open(A.sortie, "w", encoding="utf-8") as f:
     f.write(bloc)
 # le bloc part aussi dans le presse-papiers, pour qu'il ne reste qu'à le coller dans la page : pbcopy (macOS), clip (Windows), wl-copy ou xclip (Linux)
 copie = False
-for cmd, octets in ((["pbcopy"], bloc.encode("utf-8")), (["clip"], ("\ufeff" + bloc).encode("utf-16-le")), (["wl-copy"], bloc.encode("utf-8")), (["xclip", "-selection", "clipboard"], bloc.encode("utf-8"))):
+for cmd, octets in [] if A.sans_copie else ((["pbcopy"], bloc.encode("utf-8")), (["clip"], ("\ufeff" + bloc).encode("utf-16-le")), (["wl-copy"], bloc.encode("utf-8")), (["xclip", "-selection", "clipboard"], bloc.encode("utf-8"))):
     if shutil.which(cmd[0]):
         try:
             subprocess.run(cmd, input=octets, timeout=10, check=True, capture_output=True)

@@ -250,6 +250,10 @@ const MANQUES = {
   rythme: ["Ton rythme", "rythme.jour_semaine, rythme.heure_pic, rythme.jour_pic, rythme.plus_longue, rythme.serie, rythme.heures_par_heure"],
   titre: ["Le titre de ton année", "titre_annee.titre, titre_annee.legende, titre_annee.fiche"],
   conclusion: ["L'an prochain", "conclusion.mettre_en_place (titre, texte, prompt), conclusion.recommandations"],
+  /* les trois cartes du chantier M : sans leur donnée, la carte n'apparaît pas et rejoint cette liste */
+  favoris: ["Tes messages favoris", "messages_favoris.top (texte : un message de trois mots au plus, en minuscules ; n : son nombre d'envois), cinq au plus, et messages_favoris.source"],
+  contexte: ["Ton contexte relu", "contexte.relus_milliards (tokens lus depuis le cache, en milliards), contexte.fichier (nom du fichier le plus lu, sans chemin), contexte.source"],
+  personnage: ["Ton personnage de l'année", "personnage.titre (Oui-Oui, Le Perfectionniste, L'Enquêteur, Le Diplomate ou Le Volcan), personnage.raison (une phrase avec son chiffre), personnage.source, captures.n (images collées dans mes messages)"],
 };
 if (EN && I18N.tables.MANQUES) Object.assign(MANQUES, I18N.tables.MANQUES);
 const promptManque = (id) => $t("Dans mon bloc « Claude Wrapped 2026 », la section « {section} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : {cles}), que je recollerai tel quel dans la page.", { section: MANQUES[id][0], cles: MANQUES[id][1] });
@@ -342,6 +346,16 @@ const BLAGUES = {
     [["Niveau {v} sur 5 : il ne te reste qu'une marche, et je peux te l'expliquer en douze étapes.", "niveau"]],
     [["Niveau {v} sur 5 : tu n'as plus besoin de moi, et je vais quand même te proposer trois améliorations.", "niveau"]]] }
 };
+/* chantier M, la carte du contexte relu : Claude se moque de sa mémoire courte. Sans fichier, le palier suit les milliards de tokens relus ;
+   avec le fichier le plus lu, le palier dit seulement si le nombre de lectures est connu (deux au moins) */
+BLAGUES.relus = { seuils: [1, 10, 50], textes: [
+  [["Je relis tout avant de répondre, comme un élève qui révise dans le bus.", "mémoire"]],
+  [["Ma mémoire tient sur un post-it, alors je relis tout, tout le temps.", "mémoire"]],
+  [["Je relis ton projet plus souvent que toi tes e-mails.", "mémoire"]],
+  [["À force, je pourrais réciter ton code par cœur, jusqu'à la prochaine compaction.", "mémoire"]]] };
+BLAGUES.fichier = { seuils: [2], textes: [
+  [["{fichier} : je pourrais le réciter, et je le relis quand même.", "mémoire"]],
+  [["{fichier}, ouvert {v} fois : je pourrais le réciter, et je le relis quand même.", "mémoire"]]] };
 /* en anglais, les mêmes paliers et les mêmes ressorts, avec des blagues adaptées (i18n.js) plutôt que traduites */
 if (EN && I18N.tables.BLAGUES) Object.keys(BLAGUES).forEach((k) => { if (I18N.tables.BLAGUES[k]) BLAGUES[k].textes = I18N.tables.BLAGUES[k]; });
 /* règle de tirage de BLAGUES.md : le même tic lasse vite, alors un palier à deux variantes prend celle dont le ressort n'est pas encore sorti,
@@ -361,11 +375,19 @@ const blague = (type, valeur, vars = {}) => {
   return texte.replace(/\{(\w+)\}/g, (_, k) => (k === "v" ? String(v) : txt(vars[k]))).replace(EN ? /(^|\s)1 (questions|words|thank-yous|projects|days|hours|times)\b/g : /(^|\s)1 (questions|mots|mercis|projets|jours)\b/g, (_, a, w) => `${a}1 ${w.slice(0, -1)}`);
 };
 blague.reprendre = () => { ressortsVus = {}; };
+/* le clin d'œil du cinquième message favori : une variante fatiguée du premier (« ok » et « okk », « oui » et « ouii »), une correction, ou un soupir */
+const distance = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let prec = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prec + (a[i - 1] === b[j - 1] ? 0 : 1)); prec = t; } } return d[b.length]; };
+const RE_CORRIGE = /\b(corrige[rsz]?|fix(e[sd])?|refais|r[ée]essaie|retry|try again|toujours pas|marche pas|bug|cass[ée]|broken)\b/i;
+const clinDuCinquieme = (cinq, un) => $t(cinq !== un && (cinq.startsWith(un) || un.startsWith(cinq) || distance(cinq, un) <= 2) ? "(le n°\u00a01, après minuit)" : RE_CORRIGE.test(cinq) ? "(les dents serrées)" : "(tapé en soupirant)");
+/* les personnages de l'année, une liste fermée : le script et le prompt choisissent l'un de ces titres, la page le retrouve dans les deux langues
+   pour n'envoyer à l'e-mail que son identifiant, jamais le texte du bloc */
+const PERSONNAGES = { "oui-oui": ["Oui-Oui", "The Rubber Stamp"], perfectionniste: ["Le Perfectionniste", "The Perfectionist"], enqueteur: ["L'Enquêteur", "The Detective"], diplomate: ["Le Diplomate", "The Diplomat"], volcan: ["Le Volcan", "The Volcano"] };
+const idPersonnage = (pg) => { if (!pg || typeof pg !== "object") return null; if (Object.hasOwn(PERSONNAGES, txt(pg.id))) return pg.id; const t = sansAccent(txt(pg.titre)).replace(/[’']/g, "'"); return Object.keys(PERSONNAGES).find((k) => PERSONNAGES[k].some((x) => sansAccent(x) === t)) || null; };
 
 /* parcours : le bloc collé. La réponse de Claude arrive souvent entière, avec du texte autour, des balises ```json ou des guillemets typographiques :
    la page y cherche seule le premier objet JSON valide, en préférant celui qui porte la période (un Wrapped complet), sinon une ou plusieurs sections
    dont toutes les clés sont celles d'un Wrapped (le morceau qui complète un Wrapped affiché). Sans rien de bon, elle dit pourquoi : vide, rien, coupe ou abime. */
-const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source", "conseils"];
+const CLES_WRAP = ["periode", "heures", "profil", "projets", "mois", "aboutis", "skills", "agents", "connexions", "rythme", "titre_annee", "conclusion", "calendrier", "quiz", "flop", "premier_prompt", "modeles", "recus", "ecriture", "succes", "compteurs", "limite_generale", "source", "conseils", "messages_favoris", "contexte", "captures", "personnage"];
 const finObjet = (s, i) => { let d = 0, chaine = false; for (let j = i; j < s.length; j++) { const c = s[j]; if (chaine) { if (c === "\\") j++; else if (c === '"') chaine = false; } else if (c === '"') chaine = true; else if (c === "{") d++; else if (c === "}" && !--d) return j; } return -1; };
 const reparerJson = (s) => s.replace(/[“”„‟″]/g, '"').replace(/[  ]/g, " ").replace(/,(\s*[}\]])/g, "$1");
 const extraireBloc = (texte) => {
@@ -484,7 +506,7 @@ if (EN && I18N.tables.CONSEILS) Object.keys(CONSEILS).forEach((k) => { if (I18N.
 MANQUES.niveau = [$t("Pour passer au niveau supérieur"), $t("conseils : trois à cinq objets { sujet, pourquoi }, où sujet est pris tel quel dans cette liste ({liste}) et pourquoi dit en une phrase, en me tutoyant, pourquoi ce sujet m'aiderait d'après ce que je n'ai pas encore exploré, sans aucune adresse web", { liste: Object.keys(CONSEILS).join(", ") })];
 const sansAccent = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 /* la sortie du terminal collée à la place du bloc : la ligne « OK : …wrap.json » du script, ou les lignes de git */
-const SORTIE_TERMINAL = /OK ?: .*Wrapped\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
+const SORTIE_TERMINAL = /OK ?: .*\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
 /* une adresse web glissée dans le texte de Claude s'efface : la page ne montre que les liens de sa table */
 const sansAdresse = (t) => t.replace(/\s*\([^()]*(?:https?:\/\/|www\.)[^()]*\)/gi, "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/\(\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 /* les sujets du bloc, cinq au plus et sans doublon, seulement s'ils sont des clés de la table ; le « pourquoi » de Claude reste du texte, échappé à l'affichage */
@@ -498,7 +520,8 @@ const conseilsDe = (d) => {
   return vus;
 };
 /* le champ resultat de l'e-mail « ton Wrapped », aux clés exactes de api/_email-wrap.js : une famille (ou deux) pour le profil, quatre chiffres au plus pris dans
-   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, la planche des cartes s'ajoute à l'envoi */
+   la liste fermée et dans leurs bornes, les clés des conseils ; aucun texte libre ne part, la planche des cartes s'ajoute à l'envoi. L'identifiant du personnage
+   (liste fermée PERSONNAGES) part aussi : le serveur l'ignore tant qu'il ne le lit pas (spécification M-spec-serveur.md du chantier M) */
 const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", connecte: "Connecté", orchestrateur: "Orchestrateur", planificateur: "Planificateur", automatise: "Automatisé", parallele: "Parallèle" };
 /* un titre de profil écrit par le prompt anglais (« Builder-Explorer ») se ramène aux mêmes familles ; le serveur ne reçoit que les noms français */
 const ALIAS_FAMILLES = { builder: "batisseur", explorer: "explorateur", connector: "connecte", connected: "connecte", orchestrator: "orchestrateur", planner: "planificateur", automator: "automatise", automated: "automatise", multitasker: "parallele", parallel: "parallele" };
@@ -521,11 +544,12 @@ const resultatDe = (d) => {
   const h = d.heures || {}, K = d.calendrier || {}, R = d.rythme || {}, RC = d.recus || {}, Cp = d.compteurs || {}, A = aboutisDe(d);
   const pub = A && A.categories[0].id === "publie" ? A.categories[0].n : null;
   const moisActifs = Array.isArray(K.jours_actifs) && K.jours_actifs.length ? new Set(K.jours_actifs.map((j) => String(j).slice(0, 7))).size : null;
-  const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["projets", A && A.total], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs]];
+  const candidats = [["heures", (h.estimation && h.estimation.retenue) || h.total], ["jours_actifs", h.jours_actifs != null ? h.jours_actifs : K.n], ["projets", A && A.total], ["aboutis", pub], ["serie_max", K.serie_max != null ? K.serie_max : R.serie && R.serie.jours], ["mercis", RC.merci], ["questions", RC.questions], ["skills", Cp.skills], ["mois", moisActifs], ["connexions", d.connexions && Array.isArray(d.connexions.mcp) ? d.connexions.mcp.length : null]];
   const chiffres = [];
   for (const [cle, v] of candidats) { if (chiffres.length === 4) break; if (typeof v === "number" && isFinite(v) && v > 0 && v <= BORNES[cle]) chiffres.push({ cle, valeur: Math.round(v * 10) / 10 }); }
   const profil = profilDe(d.profil || {});
-  return { ...(profil ? { profil } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet) };
+  const personnage = idPersonnage(d.personnage);
+  return { ...(profil ? { profil } : {}), ...(personnage ? { personnage } : {}), chiffres, conseils: conseilsDe(d).map((c) => c.sujet) };
 };
 
 /* les cartes du Wrapped, tirées d'un bloc : la page s'en sert pour le lecteur et la story, et l'écran « ton Wrapped est prêt » pour la planche jointe à l'e-mail,
@@ -534,6 +558,8 @@ function cartesDe(D) {
   const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
   const parExport = D.source === "export claude.ai", top = (P.top5 || [])[0] || {}, hp = R.heure_pic && R.heure_pic.heure != null ? R.heure_pic : null;
   const K = D.calendrier, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
+  /* chantier M : les messages favoris, le contexte relu, les images collées (un nombre ou { n }) et le personnage de l'année */
+  const MF = D.messages_favoris, CX = D.contexte, PG = D.personnage, capN = ((c) => (typeof c === "number" ? c : c && typeof c.n === "number" ? c.n : null))(D.captures);
   /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
   const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
   const hd = () => `<header><span>${$t("Claude Wrapped 2026")}</span>${MARK}</header>`;
@@ -569,6 +595,21 @@ function cartesDe(D) {
     () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">${$t("Claude t'a écrit")}</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">${$t("mots.")}</p><p class="s">${((r) => { const n = fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0), toi = EC.mots_toi ? fr(EC.mots_toi) : ""; if (EN) return r >= 1 ? `Enough to fill ${n} novel${n === "1" ? "" : "s"} of 80,000 words${toi ? `, and you wrote ${toi} back.` : "."}` : toi ? `And you wrote ${toi} back.` : ""; return r >= 1 ? `De quoi remplir ${n} roman${r >= 2 ? "s" : ""} de 80 000 mots${toi ? `, et toi, tu lui en as écrit ${toi}.` : "."}` : toi ? `Et toi, tu lui en as écrit ${toi}.` : ""; })(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
     /* tes manières : les gestes sont reliés par des virgules et un « et », plutôt qu'une suite de fragments */
     () => (besoin(RC && (RC.questions != null || RC.merci != null), "reçus"), { cat: "tes manières", cls: "dark", body: `<div class="body">${RC.merci == null ? "" : `<p class="t">${RC.merci ? (EN ? (RC.merci === 1 ? "You said thank you <b>once</b>." : `You said thank you <b>${fr(RC.merci)}</b> times.`) : `Tu as dit merci <b>${RC.merci === 1 ? "une" : fr(RC.merci)}</b> fois.`) : $t("Pas un seul merci cette année.")}</p>`}<p class="s">${(() => { const l = EN ? [RC.questions ? `asked ${fr(RC.questions)} question${Number(RC.questions) === 1 ? "" : "s"}` : "", RC.stp ? `said “please” ${fois(RC.stp)}` : "", RC.interruptions ? `cut Claude off ${fois(RC.interruptions)}` : ""].filter(Boolean) : [RC.questions ? `posé ${fr(RC.questions)} question${RC.questions > 1 ? "s" : ""}` : "", RC.stp ? `dit « s'il te plaît » ${fois(RC.stp)}` : "", RC.interruptions ? `coupé Claude ${fois(RC.interruptions)}` : ""].filter(Boolean); const et = EN ? " and " : " et "; const debut = l.length ? `${EN ? "You" : "Tu as"} ${l.length > 1 ? l.slice(0, -1).join(", ") + et + l[l.length - 1] : l[0]}` : ""; if (EN) return RC.raison ? (debut ? `${debut}, and it told you you were right ${fois(RC.raison)}.` : `Claude told you you were right ${fois(RC.raison)}.`) : debut ? debut + "." : ""; return RC.raison ? (debut ? `${debut}, et il t'a donné raison ${fois(RC.raison)}.` : `Claude t'a donné raison ${fois(RC.raison)}.`) : debut ? debut + "." : ""; })()}</p>${dit(RC.merci != null ? blague("merci", RC.merci, { v: RC.merci === 1 && !EN ? "une" : fr(RC.merci) }) : blague("questions", RC.questions))}</div>${shape("disc")}` }),
+    /* tes messages favoris : les cinq messages courts les plus envoyés, le premier en grand avec son nombre d'envois, et un clin d'œil sur le cinquième */
+    () => {
+      const l = (MF && Array.isArray(MF.top) ? MF.top : []).filter((x) => x && txt(x.texte).trim() && +x.n > 0).slice(0, 5);
+      besoin(l.length >= 3, "messages favoris");
+      const n1 = +l[0].n, clin = l[4] ? clinDuCinquieme(txt(l[4].texte).toLowerCase(), txt(l[0].texte).toLowerCase()) : "";
+      return { cat: "tes messages", cls: "cactus", body: `<div class="body"><p class="t">${$t("Tes messages favoris")}</p><ol class="favoris">${l.map((x, i) => `<li${i ? "" : ` class="hl${/\S{12,}/.test(txt(x.texte)) ? " long" : ""}"`}><span class="favori-rang" aria-hidden="true">${i + 1}</span><span class="favori-msg">${esc(txt(x.texte).trim().toLowerCase())}${i === 4 && clin ? ` <small>${esc(clin)}</small>` : ""}</span>${i ? "" : `<small class="favori-n">${EN ? `sent ${fois(n1)}` : `envoyé ${fois(n1)}`}</small>`}</li>`).join("")}</ol></div>` };
+    },
+    /* le contexte relu : les tokens lus depuis le cache, la jauge de la fenêtre qui se remplit puis se compacte (figée sous mouvement réduit et dans l'export),
+       et, si le bloc le donne, le nom de base du fichier le plus lu, jamais un chemin */
+    () => {
+      const rel = CX && +CX.relus_milliards;
+      besoin(rel > 0, "contexte");
+      const fich = CX.fichier ? txt(CX.fichier).split(/[\\/]/).pop().trim() : "", comp = +CX.compactions > 0 ? +CX.compactions : 0, relTxt = fr(rel, rel < 1 ? 2 : 1);
+      return { cat: "ton contexte", cls: "clay", body: `<div class="body"><p class="t">${$t("Claude a relu")}</p><p class="num" style="font-size:clamp(4rem,14vw,5.4rem)">${relTxt}<small>${milliards}</small></p><p class="s">${$t("tokens de ton contexte, tirés de son cache.")}</p><div class="jauge"><div class="jauge-tete"><span>${$t("fenêtre de contexte")}</span><span>${comp ? (EN ? `auto-compacted ${fois(comp)}` : `compactée ${fois(comp)}`) : $t("compaction imminente")}</span></div><div class="jauge-barre" aria-hidden="true"><i></i></div></div>${dit(fich ? blague("fichier", +CX.lectures || 0, { fichier: fich }) : blague("relus", rel))}</div>` };
+    },
     /* le calendrier ne se dessine que si le bloc donne les dates : un calendrier vide contredirait le chiffre */
     () => (besoin(K && K.n, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t">${EN ? `<b>${K.n} day${Number(K.n) === 1 ? "" : "s"}</b> together.` : `<b>${K.n} jours</b> ensemble.`}</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${K.serie_max ? `<p class="s">${$t("Ton record, c'est {n} jours d'affilée.", { n: K.serie_max })}</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
     () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">${EN ? `You're ${/^[aeiou]/i.test(p.titre) ? "an" : "a"} ${esc(p.titre.toLowerCase())}.` : `Tu es ${esc(p.titre.toLowerCase())}.`}</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p>${echelle(p.niveau)}${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
@@ -580,6 +621,19 @@ function cartesDe(D) {
     () => (besoin(R.jour_semaine && hp && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">${EN ? `${esc(/day$/i.test(R.jour_semaine) ? cap(R.jour_semaine) + "s" : cap(R.jour_semaine))} around ${esc(hp.heure)}: that's your sweet spot.` : `Le ${esc(R.jour_semaine)} vers ${esc(hp.heure)}, c'est ton créneau.`}</p>${bars(hph, "hours")}${dit(blague("pic", hp.heure))}</div>` }),
     () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("projets en pause.") : $t("projet en pause.")))}</p><p class="s">${esc(F.conseil || ((EN ? Number(F.n) !== 1 : F.n > 1) ? $t("Archive-les ou donne-leur une date.") : $t("Archive-le ou donne-lui une date.")))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
     () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">${$t("de tes tokens pour l'atelier, {n} % pour le produit.", { n: P.part_portfolio })}</p></div>${shape("disc")}` }),
+    /* ton personnage de l'année : le titre tiré de la catégorie de messages qui domine, sa raison, puis le bilan des messages, des images collées, de la politesse et des jurons */
+    () => {
+      besoin(PG && txt(PG.titre).trim(), "personnage");
+      const msgs = p.prompts != null ? +p.prompts : h.messages != null ? +h.messages : null;
+      /* « 1 message » et « 0 merci » au singulier en français, « 1 message » seulement en anglais */
+      const pl = (n, un, plusieurs) => (EN ? n === 1 : n <= 1) ? un : plusieurs;
+      const nb = (n, un, plusieurs, aucun) => (n ? `<b>${fr(n)}</b> ${pl(n, un, plusieurs)}` : aucun);
+      const morceaux = EN
+        ? [msgs ? nb(msgs, "message", "messages") : "", capN != null ? nb(capN, "pasted image", "pasted images", "no pasted images") : "", RC && RC.stp != null ? nb(+RC.stp, "“please”", "“please”s", "no “please”") : "", RC && RC.merci != null ? nb(+RC.merci, "thank-you", "thank-yous", "no thank-yous") : "", RC && RC.jurons != null ? nb(+RC.jurons, "swear word", "swear words", "not a single swear word") : ""].filter(Boolean)
+        : [msgs ? nb(msgs, "message", "messages") : "", capN != null ? nb(capN, "image collée", "images collées", "aucune image collée") : "", RC && RC.stp != null ? nb(+RC.stp, "«\u00a0s'il te plaît\u00a0»", "«\u00a0s'il te plaît\u00a0»", "aucun «\u00a0s'il te plaît\u00a0»") : "", RC && RC.merci != null ? nb(+RC.merci, "merci", "mercis", "aucun merci") : "", RC && RC.jurons != null ? nb(+RC.jurons, "juron", "jurons", "pas un seul juron") : ""].filter(Boolean);
+      const liste = morceaux.length > 1 ? `${morceaux.slice(0, -1).join(", ")} ${EN ? "and" : "et"} ${morceaux[morceaux.length - 1]}` : "";
+      return { cat: "ton personnage", cls: "jaune", body: `<div class="body"><p class="t">${$t("Cette année, tu étais")}</p><p class="num mot personnage">${esc(txt(PG.titre).trim())}</p>${PG.raison ? `<p class="s">${esc(phr(PG.raison))}</p>` : ""}${liste ? `<p class="s bilan">${EN ? `Your year added up to ${liste}.` : `Ton année tient en ${liste}.`}</p>` : ""}</div>${shape("disc")}` };
+    },
     () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">${$t("Ton année avec Claude")}</p><div class="mini">${HH ? `<div><b>${heuresTxt(HHtxt)}</b><span>${$t("avec Claude")}</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} ${milliards}</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>${$t("jours actifs")}</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>${$t("publiés")}</span></div>` : ""}${top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>${$t("n° 1")}</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
@@ -615,8 +669,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     /* l'interface écrite par le prompt français (« application ») ou anglais (« app », « Claude Code in the terminal ») */
     const OU = EN ? { "claude.ai": "claude.ai", application: "the app", app: "the app", "claude code au terminal": "Claude Code in the terminal", "claude code in the terminal": "Claude Code in the terminal", "claude code dans vs code": "Claude Code in VS Code", "claude code in vs code": "Claude Code in VS Code", "claude code": "Claude Code" }
       : { "claude.ai": "claude.ai", application: "l'application", app: "l'application", "claude code au terminal": "Claude Code au terminal", "claude code in the terminal": "Claude Code au terminal", "claude code dans vs code": "Claude Code dans VS Code", "claude code in vs code": "Claude Code dans VS Code", "claude code": "Claude Code" };
-    const NOMS = EN ? { heures: "your hours", projets: "your projects", mois: "your months", rythme: "your rhythm", calendrier: "your days", profil: "your profile", aboutis: "your published projects", recus: "your thank-yous", ecriture: "your words", modeles: "your favorite model", skills: "your skills", connexions: "your connections" }
-      : { heures: "tes heures", projets: "tes projets", mois: "tes mois", rythme: "ton rythme", calendrier: "tes jours", profil: "ton profil", aboutis: "tes projets publiés", recus: "tes mercis", ecriture: "tes mots", modeles: "ton modèle préféré", skills: "tes skills", connexions: "tes branchements" };
+    const NOMS = EN ? { heures: "your hours", projets: "your projects", mois: "your months", rythme: "your rhythm", calendrier: "your days", profil: "your profile", aboutis: "your published projects", recus: "your thank-yous", ecriture: "your words", modeles: "your favorite model", skills: "your skills", connexions: "your connections", messages_favoris: "your favorite messages", contexte: "your re-read context", captures: "your pasted images", personnage: "your character" }
+      : { heures: "tes heures", projets: "tes projets", mois: "tes mois", rythme: "ton rythme", calendrier: "tes jours", profil: "ton profil", aboutis: "tes projets publiés", recus: "tes mercis", ecriture: "tes mots", modeles: "ton modèle préféré", skills: "tes skills", connexions: "tes branchements", messages_favoris: "tes messages favoris", contexte: "ton contexte relu", captures: "tes images collées", personnage: "ton personnage" };
     const par = { compté: [], estimé: [], absent: [] };
     Object.keys(NOMS).forEach((k) => { const st = statut(D[k]); if (st) par[st].push(NOMS[k]); });
     const et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} ${EN ? "and" : "et"} ${l[l.length - 1]}` : l[0]);
@@ -973,6 +1027,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* cartes à partager : un lecteur de stories, une idée par carte, et seulement les cartes dont la donnée existe (cartesDe, plus haut) */
   const top = (P.top5 || [])[0] || {};
   const { cards, hd, ft } = cartesDe(D);
+  /* une nouvelle carte sans sa donnée rejoint « ce qui manque », avec le prompt qui la complète */
+  [["favoris", "tes messages"], ["contexte", "ton contexte"], ["personnage", "ton personnage"]].forEach(([id, cat]) => { if (!cards.some((k) => k.cat === cat) && !manques.includes(id)) manques.push(id); });
   const slider = $("#slider");
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="${$t("carte")}" aria-label="${$t("Carte {i} sur {n}", { i: i + 1, n: cards.length })}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
   /* frappe du premier prompt dès que sa carte est vraiment à l'écran (elle l'est souvent dès l'arrivée, deuxième du rail), pour qu'elle ne montre jamais un terminal vide */
@@ -989,6 +1045,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   let majApercu = null;
   const paint = () => { if (majApercu) majApercu(); items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; $("#prev").classList.toggle("au-bout", idx === 0); $("#next").classList.toggle("au-bout", idx === items.length - 1); if (typeIn && typeIn.closest(".card") === items[idx]) typer(); };
   if (typeIn) { const carteTerm = typeIn.closest(".card"), oT = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { oT.disconnect(); typer(); } }, { threshold: 0.6 }); oT.observe(carteTerm); }
+  /* la jauge du contexte se remplit quand sa carte est vraiment à l'écran : la classe « vue » ne l'anime que dans #slider et hors mouvement réduit (styles.css),
+     si bien que l'export, la story et l'éventail la montrent pleine et immobile */
+  slider.querySelectorAll(".jauge").forEach((j) => { const c = j.closest(".card"), oJ = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { oJ.disconnect(); c.classList.add("vue"); } }, { threshold: 0.6 }); oJ.observe(c); });
   /* positions mesurées à l'écran, si bien que le zoom des cartes (défilement vertical) ne fausse rien */
   const leftOf = (i) => items[i].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
   const padL = () => parseFloat(getComputedStyle(slider).paddingLeft);
@@ -1960,7 +2019,7 @@ function gestes() {
   if (cadre && !source.length) cadre.hidden = true;
   else if (cadre && cadre.getClientRects().length) {
     /* les noms des cartes se lisent dans leur pied, dans la langue de la page */
-    const ALT = ["tes reçus", "ton modèle", "le temps passé", "les mots", "ton profil"].map((x) => $t(x));
+    const ALT = ["tes manières", "ton modèle", "le temps passé", "les mots", "ton profil"].map((x) => $t(x));
     const choix = choisir(ALT, 5), m = (choix.length - 1) / 2;
     const ev = document.createElement("div"); ev.className = "eventail"; ev.setAttribute("aria-hidden", "true");
     const poses = choix.map((c, i) => { const p = document.createElement("div"); p.className = "eventail-pose"; p.style.setProperty("--rang", String(Math.round(Math.abs(i - m) * 2))); p.appendChild(cloner(c)); ev.appendChild(p); return p; });

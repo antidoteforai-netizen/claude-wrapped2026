@@ -298,5 +298,44 @@
     "lignes": 0,
     "fichiers": 0,
     "source": "made-up example"
+  },
+  "messages_favoris": {
+    "top": [
+      {
+        "texte": "shorter",
+        "n": 148
+      },
+      {
+        "texte": "perfect",
+        "n": 96
+      },
+      {
+        "texte": "rephrase",
+        "n": 71
+      },
+      {
+        "texte": "thanks",
+        "n": 64
+      },
+      {
+        "texte": "even shorter",
+        "n": 38
+      }
+    ],
+    "source": "made-up example"
+  },
+  "contexte": {
+    "relus_milliards": 1.8,
+    "fichier": null,
+    "source": "made-up example"
+  },
+  "captures": {
+    "n": 41,
+    "source": "made-up example"
+  },
+  "personnage": {
+    "titre": "The Detective",
+    "raison": "640 of your 2,130 messages ask a question, ahead of your 310 thank-yous and pleases.",
+    "source": "made-up example"
   }
 }

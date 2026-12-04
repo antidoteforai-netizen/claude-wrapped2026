@@ -298,5 +298,44 @@
     "lignes": 0,
     "fichiers": 0,
     "source": "exemple fictif"
+  },
+  "messages_favoris": {
+    "top": [
+      {
+        "texte": "plus court",
+        "n": 148
+      },
+      {
+        "texte": "parfait",
+        "n": 96
+      },
+      {
+        "texte": "reformule",
+        "n": 71
+      },
+      {
+        "texte": "merci",
+        "n": 64
+      },
+      {
+        "texte": "encore plus court",
+        "n": 38
+      }
+    ],
+    "source": "exemple fictif"
+  },
+  "contexte": {
+    "relus_milliards": 1.8,
+    "fichier": null,
+    "source": "exemple fictif"
+  },
+  "captures": {
+    "n": 41,
+    "source": "exemple fictif"
+  },
+  "personnage": {
+    "titre": "L'Enquêteur",
+    "raison": "640 de tes 2 130 messages posent une question, devant tes 310 mercis et s'il te plaît.",
+    "source": "exemple fictif"
   }
 }
