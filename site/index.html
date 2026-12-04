@@ -36,6 +36,13 @@
   <button class="btn outline perso-only" id="recommencer" type="button">Effacer mon wrap</button>
   <a class="btn outline" href="#cartes" id="nav-cartes">Mes cartes</a>
   <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+  <!-- le sélecteur de langue du portfolio : les deux langues visibles, la courante marquée, chaque nom écrit dans sa langue (i18n.js) -->
+  <nav class="langues" aria-label="Language switcher">
+    <ul class="langues-liste" role="list">
+      <li><button type="button" class="langue" lang="fr" data-langue="fr" aria-label="FR, Français">FR</button></li>
+      <li><button type="button" class="langue" lang="en" data-langue="en" aria-label="EN, English">EN</button></li>
+    </ul>
+  </nav>
 </header>
 
 <main id="contenu">
@@ -669,6 +676,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
   <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Je revis mon année depuis le début, sans effacer mon wrap" title="Revivre mon année depuis le début, mon wrap reste là"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
+<script src="i18n.js?v=34"></script>
 <script src="app.js?v=34"></script>
 </body>
 </html>

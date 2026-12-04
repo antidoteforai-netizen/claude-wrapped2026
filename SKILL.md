@@ -16,7 +16,7 @@ Un Wrapped de l'année avec Claude Code, calculé sur cette machine à partir de
 
 ## Marche à suivre
 
-1. Lancer l'analyse : `python3 scripts/analyse.py --annee 2026` (options : `--projets` pour un autre dossier, `--fuseau Europe/Paris`, `--sortie`). Le script écrit `site/data.json` et affiche une ligne de contrôle (nombre de transcripts, heures, jours, projet n° 1).
+1. Lancer l'analyse : `python3 scripts/analyse.py --annee 2026` (options : `--projets` pour un autre dossier, `--fuseau Europe/Paris`, `--sortie`, `--lang en` pour un bloc en anglais). Le script écrit `site/data.json` et affiche une ligne de contrôle (nombre de transcripts, heures, jours, projet n° 1).
 2. Servir la page : `cd site && python3 -m http.server 5190 --bind 127.0.0.1`, puis ouvrir `http://127.0.0.1:5190/`. La page ne marche pas en `file://` (elle lit `data.json` en `fetch`).
 3. Montrer à la personne le tableau de contrôle avant toute mise en forme : heures, méthode, projet n° 1, profil, et chaque champ « non mesurable » avec sa raison.
 4. Si la personne a un registre de projets (statuts, objectifs, revenus), compléter `aboutis`, `conclusion.objectifs_fixes` et `compteurs` à la main ou par un script à elle : le schéma est dans `site/data.json`.

@@ -79,7 +79,7 @@ Licence MIT.
 
 ## English
 
-A yearly recap of your time with Claude: hours, projects, profile, rhythm, and thirteen story-sized cards to export as PNG or PDF. Two paths: paste the interview prompt from `site/prompt-wrap.md` into a new Claude conversation and paste the JSON it returns into the page, or run `scripts/analyse.py` on your local Claude Code transcripts. Nothing leaves your machine: the page stores your data in your browser's local storage only, collects nothing, and this is a personal project with no affiliation to Anthropic. MIT licensed.
+A yearly recap of your time with Claude: hours, projects, profile, rhythm, and story-sized cards to export as PNG or PDF. The page speaks French and English (the FR / EN switcher in the header, or `?lang=en` in the address). Two paths: paste the interview prompt from `site/prompt-wrap-en.md` into a new Claude conversation and paste the JSON it returns into the page, or run `scripts/analyse.py --lang en` on your local Claude Code transcripts. Nothing leaves your machine: the page stores your data in your browser's local storage only, collects nothing, and this is a personal project with no affiliation to Anthropic. MIT licensed.
 
 ## Crédits
 

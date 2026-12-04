@@ -1,0 +1,166 @@
+You're going to produce my “Claude Wrap 2026”: the recap of my year with you, as a block of data that I'll paste into a web page that turns it into cards. The page runs in my browser and doesn't send my wrap to anyone.
+
+Be quick and aim for an answer in under two minutes, because I'd rather have a `null` than a long search.
+
+- **Don't clone anything, don't run any script and don't explore any file**, even if you have a terminal or a container. Answer right away with what you already know about me, your memory if it's turned on and, at most, one search through our past conversations if you have that tool. Whatever you can't find quickly is `null`.
+- **If I paste you a measured JSON block** (the page made it from my claude.ai export), keep its sections as they are, fill in only the missing ones, and give me back the whole block.
+- **If you're Claude Code running locally on my computer**, remind me in one line that the page's “Claude Code” tab measures my year with a script, then answer as you would anywhere else.
+- Don't ask me any questions, unless the period or my three main projects are completely missing, and then three at most.
+- Give me the ```json block at the very start of your answer, with no preamble, then remind me in one line that I can write “interview” to answer myself.
+
+In any case, if I write “interview” to you at any point, you switch to the full mode: you ask me the questions below in small batches (three or four at a time) and I'm the one who gives the numbers.
+
+To keep my numbers reliable:
+
+1. Start the block with `interface` (where you're running: “claude.ai”, “app”, “Claude Code in the terminal” or “Claude Code in VS Code”), `voit` (what you can actually look at: memory on or off, search through our past conversations, transcripts on disk) and `periode`, with `du` and `au` in `YYYY-MM-DD` format and a `libelle`.
+2. Only write a number if you can count it or find it, and put `null` otherwise, without inventing or rounding to make it look nice.
+3. Every block of numbers carries `source` (“counted”, “estimated” or “missing”) and a one-sentence `limite` that says how you got the number.
+4. Reread your numbers before giving back the block: the totals add up, the percentages make 100, no date falls outside the period, and every project you name can be found in your sources.
+5. List in `manques` what you couldn't measure, in a few words per item.
+6. Give back a single valid ```json block, with no comments inside, that follows the schema below.
+
+The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips). Everything else, the text I'll read, is written in English.
+
+For the writing, address me as “you”, in English, with a playful and positive tone, and I can answer you out loud or in a jumble, you sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
+
+The interview questions, in this order:
+
+- The period covered (from … to …) and what I mostly use you for (code, writing, studies, organizing, something else).
+- Roughly how many hours I spent with you over the year, and over how many days. If I don't know, help me estimate (sessions per week × average length) and note that it's an estimate.
+- My three to five main projects or topics, each with a two-word role (“your product”, “your studies”, “your workshop”, “your blog”) and a weight in hours.
+- My three busiest months, from most to least.
+- My profile, across seven families that you rate with me from 0 to 100 (the number of “conversations” that belong to each family, roughly): Builder (you produce deliverables: texts, code, visuals), Explorer (you search, compare, read), Connector (you plug in tools, files, integrations), Orchestrator (you hand over whole tasks, you chain subtasks), Planner (you make the plan before acting), Automator (you have routines that run without you), Multitasker (you run several projects at the same time). A family is “active” (`actif: true`) when its score is above 10% of the strongest one, and “held back” otherwise; a family at 0 also carries `verrouille: true` (the page shows it as “to discover”). The two strongest give the profile title (for example “Builder-Explorer”), and the level goes from 1 to 5 (1, plus one per active family, capped at 5). For each held-back family, write an `enjeu` of two sentences at most, the first explaining the tool through an everyday image and the second giving my number and its period, a `geste` in the imperative that I can do this week, and a `prompt` I can paste to you to start on it.
+- What I finished and published, what's in progress, on pause, archived.
+- My rhythm: the day of the week and the hour when I work with you the most, my biggest day, my longest session, my longest streak of days.
+- The first request of the year that I remember, with its date.
+- My biggest win of the year with you, and my flop (what I dropped).
+- If my year were a project title, which one, and why in two sentences.
+- What I want to set up next year (two to four things that don't repeat the gestures of the held-back families), each with a title that states the action, one sentence, and a prompt to paste to you.
+
+End the block with `conseils`: three to five topics that would help me reach the next level, chosen from what I haven't explored yet (no skills, no MCP server, never plan mode, no projects…). Each tip carries `sujet`, copied exactly as written in this list, and `pourquoi`, a single sentence that addresses me as “you” and says why this topic would help me based on what you see of my year. Never write a web address: the page adds the link to the official documentation itself.
+
+- `projets`: claude.ai projects, documents and instructions in one place
+- `memoire`: Claude's memory from one conversation to the next
+- `artefacts`: artifacts, deliverables you can refine and share
+- `recherche-web`: web search, recent and sourced answers
+- `recherche-approfondie`: Research, a cited report on a broad question
+- `connecteurs`: connectors to Google Drive, Gmail, Slack…
+- `skills`: claude.ai skills, an instruction Claude applies on its own
+- `claude-chrome`: Claude in Chrome, which browses and fills in pages
+- `prompts`: sharper prompts
+- `claude-code`: getting started with Claude Code
+- `claude-md`: a project's CLAUDE.md file
+- `skills-claude-code`: skills in Claude Code
+- `mcp`: connecting your tools with MCP
+- `sous-agents`: Claude Code subagents
+- `hooks`: Claude Code hooks
+- `mode-plan`: Claude Code plan mode
+- `worktrees`: worktrees, two projects in parallel
+- `styles-de-sortie`: Claude Code output styles
+- `bonnes-pratiques-claude-code`: Claude Code best practices
+
+The schema to give back (replace the examples, keep the keys):
+
+```json
+{
+  "interface": "claude.ai",
+  "voit": "memory turned on and search through our past conversations",
+  "periode": { "du": "2026-01-14", "au": "2026-12-03", "libelle": "January 14 → December 3, 2026" },
+  "limite_generale": "Numbers found in our conversations or estimated with you.",
+  "heures": {
+    "total": 140,
+    "jours_actifs": 95,
+    "source": "estimated",
+    "limite": "About three one-hour sessions a week, based on the conversations I found."
+  },
+  "profil": {
+    "titre": "Builder-Explorer",
+    "niveau": 4,
+    "sur": 5,
+    "second": "Connector",
+    "verdict": "You write your chapters with Claude and check every source before handing them in.",
+    "source": "estimated",
+    "limite": "Families estimated from the topics of our conversations.",
+    "niveau_5": "For level 5, you need a fourth active family, and Orchestrator is the closest.",
+    "types": [
+      { "id": "batisseur", "nom": "Builder", "outils": "texts, code, visuals", "appels": 80, "actif": true },
+      { "id": "explorateur", "nom": "Explorer", "outils": "research, reading, comparisons", "appels": 60, "actif": true },
+      { "id": "connecte", "nom": "Connector", "outils": "files, integrations", "appels": 20, "actif": true },
+      { "id": "orchestrateur", "nom": "Orchestrator", "outils": "delegated tasks", "appels": 5, "actif": false,
+        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+      { "id": "planificateur", "nom": "Planner", "outils": "plans before acting", "appels": 4, "actif": false,
+        "conseil": { "enjeu": "Making a plan before writing is like sketching before the masonry, and you only did it about four times this year.", "geste": "Before your next chapter, ask for a five-point plan first and approve it.", "prompt": "Before I write the next chapter of my thesis, suggest a five-point plan with what each part needs to prove, and wait for my approval before writing." } },
+      { "id": "automatise", "nom": "Automator", "outils": "routines", "appels": 0, "actif": false, "verrouille": true,
+        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } },
+      { "id": "parallele", "nom": "Multitasker", "outils": "several projects at once", "appels": 0, "actif": false, "verrouille": true,
+        "conseil": { "enjeu": "…", "geste": "…", "prompt": "…" } }
+    ]
+  },
+  "projets": {
+    "top5": [
+      { "nom": "My thesis", "role": "your studies", "heures": 60, "jours": 40 },
+      { "nom": "Newsletter", "role": "your product", "heures": 35, "jours": 30 }
+    ],
+    "source": "estimated",
+    "limite": "Hours split according to the number of conversations per project."
+  },
+  "mois": {
+    "classement": [
+      { "rang": 1, "mois": "November 2026", "heures": 30, "jours": 18 },
+      { "rang": 2, "mois": "October 2026", "heures": 24, "jours": 15 },
+      { "rang": 3, "mois": "March 2026", "heures": 15, "jours": 10 }
+    ],
+    "source": "counted",
+    "limite": "Months ranked by the dates of our conversations."
+  },
+  "aboutis": {
+    "total": 6,
+    "categories": [
+      { "id": "publie", "nom": "Published", "n": 2, "projets": "Thesis, Newsletter" },
+      { "id": "en-cours", "nom": "In progress", "n": 2, "projets": "…" },
+      { "id": "pause", "nom": "On pause", "n": 1, "projets": "…" },
+      { "id": "archive", "nom": "Archived", "n": 1, "projets": "…" }
+    ],
+    "source": "estimated",
+    "limite": "Statuses you gave me."
+  },
+  "rythme": {
+    "jour_semaine": "Tuesday",
+    "heure_pic": { "heure": "9 pm", "note": "in the evening after work" },
+    "jour_pic": { "date": "November 12", "heures": null },
+    "plus_longue": { "duree": "3 h", "quand": "on November 12" },
+    "serie": { "jours": 9, "sur_jours_actifs": 95 },
+    "source": "estimated",
+    "limite": "Based on the times of the conversations I found."
+  },
+  "calendrier": { "n": 95, "serie_max": 9, "jours_actifs": [], "source": "counted" },
+  "premier_prompt": { "date": "January 14, 2026", "texte": "Can you help me structure my thesis outline?" },
+  "quiz": { "choix": [70, 140, 280], "bonne": 140, "bravo": "Spot on.", "rate": "Missed, it's about 140 hours." },
+  "succes": { "titre": "Your biggest win", "projet": "My thesis", "quoi": "thesis handed in", "texte": "Defended on June 20, with highest honors." },
+  "flop": { "n": 1, "court": "project on pause.", "conseil": "Give it a restart date or archive it." },
+  "titre_annee": {
+    "titre": "learning to delegate",
+    "legende": "Two sentences that explain the title.",
+    "fiche": [
+      { "champ": "Status", "valeur": "in progress" },
+      { "champ": "Next step", "valeur": "…" }
+    ],
+    "limite": "Based on your story."
+  },
+  "conclusion": {
+    "mettre_en_place": [
+      { "titre": "A template for the newsletter", "texte": "Every month you describe the newsletter again, while a template written once would save you from starting over.", "prompt": "Here are my last three issues: pull out the common structure and write it as a template I'll give you every month with my notes." }
+    ],
+    "limite": "Based on your answers."
+  },
+  "manques": ["your thank-yous and your questions", "the exact days of your calendar"],
+  "conseils": [
+    { "sujet": "projets", "pourquoi": "You come back to your thesis in dozens of conversations, so a project would keep your sources and your instructions in one place." },
+    { "sujet": "recherche-approfondie", "pourquoi": "You often compare sources by hand, and Research would give you a cited report in a few minutes." }
+  ]
+}
+```
+
+A few details on the schema: three optional blocks complete the cards if you know them: `modeles.top` (a list of `nom`, `part` in %), `recus` (`merci`, `stp`, `desole`, `raison`, `questions`, `interruptions`) and `ecriture` (`mots_claude`, `mots_toi`, `lignes`), to be left at `null` rather than estimated at random; if you know my tools, `skills.top`, `agents.top` and `connexions.mcp`, `connexions.outils`, `connexions.cli` are lists of `nom`, `n` (the number of calls) and `desc`, which says for each tool what it does, in eight words at most (“reads and edits your Figma designs”); anything I couldn't tell you stays `null` or is left out (the `jours` per project or per month, the title's `fiche`, `serie`, `jour_pic`), because the page adapts; `calendrier.jours_actifs` is a list of dates in `YYYY-MM-DD` format that you leave empty if you can't find them (the card then shows only the number of days); `quiz.choix` holds three numbers, the right answer is the total hours, and the other two are half and double of it, rounded; `premier_prompt.date` is free text (“mid-March 2026” works); `flop.n` is the number of projects left on pause; the `prompt` fields are texts I'll paste to you later, so write them as a real, complete request; `niveau_5` is the sentence that says how to reach the next level.
+
+Start right away with the block, since you already have everything you need.

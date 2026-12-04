@@ -1571,3 +1571,32 @@ svg.logo-x { fill: currentColor; stroke: none; }
 /* les miniatures posées sur la trame animée (la zone de collage de l'étape 3, penchée) ont leur propre calque : le fond redessiné trente fois par seconde
    ne les fait plus repeindre, si bien que leur texte penché ne scintille plus */
 .geste-objet { will-change: transform; }
+
+/* ---------- la version anglaise : le sélecteur « FR EN » du portfolio, à droite du bandeau ----------
+   deux pastilles pleines, indépendantes de la surface derrière : la langue courante en encre, l'autre en papier ; 44 px de côté au moins */
+.nav { gap: var(--sp-12); }
+.nav .brand { margin-right: auto; flex-shrink: 0; }
+.langues { flex: none; }
+.langues-liste { display: flex; align-items: center; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.langue { min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--sp-12); border: 0; border-radius: 4px; background: var(--papier); color: var(--encre); font: 500 .8125rem/1 var(--police-grotesque); letter-spacing: .06em; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.langue:hover { background: #fff; }
+.langue[aria-current="true"] { background: var(--encre); color: var(--papier); cursor: default; }
+.langue:focus-visible { outline: 3px solid var(--anneau, var(--encre)); outline-offset: 2px; }
+/* sur un téléphone, le bandeau garde le logo, un ou deux boutons et le sélecteur : la marge de côté revient à celle de la page, le nom du wrap
+   laisse la place au sélecteur (le lien garde son nom accessible), et les boutons se resserrent pour que rien ne déborde, jusqu'à 320 px */
+@media (max-width: 560px) {
+  .nav { padding-inline: var(--page-x); }
+}
+@media (max-width: 420px) {
+  .nav { gap: var(--sp-8); }
+  .nav .brand span { display: none; }
+  .langue { min-width: 2.5rem; padding: 0 var(--sp-8); }
+  #nav-cartes, #recommencer { padding-inline: 10px; }
+}
+@media (max-width: 380px) {
+  .langue { min-width: 2.25rem; padding: 0 6px; }
+}
+/* sous 380 px, le bouton « Effacer mon wrap » ne reste que dans le hero */
+@media (max-width: 379px) {
+  body.perso #recommencer { display: none; }
+}

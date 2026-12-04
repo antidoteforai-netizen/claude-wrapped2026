@@ -4,7 +4,7 @@
 Tout se passe sur cette machine : rien n'est envoyé nulle part.
 Règle : aucun chiffre inventé. Quand une donnée manque, le champ le dit.
 
-Usage : python3 scripts/analyse.py [--annee 2026] [--projets ~/.claude/projects] [--sortie site/data.json]
+Usage : python3 scripts/analyse.py [--annee 2026] [--projets ~/.claude/projects] [--sortie site/data.json] [--lang en]
 """
 # Règles d'écriture de tout texte que ce script pose sur la page (les mêmes que la règle 4 de prompt-wrap.md) :
 # tutoiement ; idées reliées dans une même phrase (parce que, alors que, si bien que) plutôt qu'une suite de fragments ;
@@ -21,17 +21,22 @@ ap.add_argument("--projets", default=os.path.expanduser("~/.claude/projects"))
 ap.add_argument("--sortie", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "data.json"))
 ap.add_argument("--fuseau", default="Europe/Paris")
 ap.add_argument("--pause", type=int, default=600, help="pause en secondes qui coupe une session (10 min)")
+ap.add_argument("--lang", choices=["fr", "en"], default="fr", help="langue des textes du bloc (fr par défaut, en pour la page anglaise)")
 A = ap.parse_args()
 TZ = ZoneInfo(A.fuseau)
-MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
-FAMILLES = [("batisseur", "Bâtisseur", "Edit, Write, Bash", {"Edit", "Write", "Bash", "MultiEdit", "NotebookEdit"}),
-            ("explorateur", "Explorateur", "Read, Grep, Glob, WebFetch, WebSearch", {"Read", "Grep", "Glob", "WebFetch", "WebSearch", "LS"}),
-            ("connecte", "Connecté", "serveurs MCP", None),
-            ("orchestrateur", "Orchestrateur", "Agent, Skill", {"Agent", "Task", "Skill"}),
-            ("planificateur", "Planificateur", "mode plan, tâches", {"EnterPlanMode", "ExitPlanMode", "TaskCreate", "TaskUpdate", "TodoWrite"}),
-            ("automatise", "Automatisé", "Cron, ScheduleWakeup, Monitor", {"CronCreate", "CronList", "ScheduleWakeup", "Monitor", "Workflow"}),
-            ("parallele", "Parallèle", "worktrees", {"EnterWorktree", "ExitWorktree"})]
+EN = A.lang == "en"
+# L(français, anglais) : le texte du bloc dans la langue choisie ; les clés du bloc et les identifiants (familles, sujets) ne changent jamais
+L = lambda fr_, en_: en_ if EN else fr_
+MOIS = L(["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])
+JOURS = L(["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+FAMILLES = [("batisseur", L("Bâtisseur", "Builder"), "Edit, Write, Bash", {"Edit", "Write", "Bash", "MultiEdit", "NotebookEdit"}),
+            ("explorateur", L("Explorateur", "Explorer"), "Read, Grep, Glob, WebFetch, WebSearch", {"Read", "Grep", "Glob", "WebFetch", "WebSearch", "LS"}),
+            ("connecte", L("Connecté", "Connector"), L("serveurs MCP", "MCP servers"), None),
+            ("orchestrateur", L("Orchestrateur", "Orchestrator"), "Agent, Skill", {"Agent", "Task", "Skill"}),
+            ("planificateur", L("Planificateur", "Planner"), L("mode plan, tâches", "plan mode, tasks"), {"EnterPlanMode", "ExitPlanMode", "TaskCreate", "TaskUpdate", "TodoWrite"}),
+            ("automatise", L("Automatisé", "Automator"), "Cron, ScheduleWakeup, Monitor", {"CronCreate", "CronList", "ScheduleWakeup", "Monitor", "Workflow"}),
+            ("parallele", L("Parallèle", "Multitasker"), "worktrees", {"EnterWorktree", "ExitWorktree"})]
 
 def parse(t):
     return dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
@@ -82,7 +87,7 @@ for f in fichiers:
         if o["type"] == "assistant":
             u = m.get("usage") or {}
             n = sum(u.get(k, 0) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
-            proj = os.path.basename((cwd or "").rstrip("/")) or "(sans dossier)"
+            proj = os.path.basename((cwd or "").rstrip("/")) or L("(sans dossier)", "(no folder)")
             tok_proj[proj] += n
             tok_jour[t.astimezone(TZ).date().isoformat()] += n
             mdl = m.get("model") or ""
@@ -124,7 +129,7 @@ for f in fichiers:
         sessions.append((sorted(ts), sub, cwd))
 
 if not sessions:
-    sys.exit(f"Aucun transcript de {A.annee} dans {A.projets}.")
+    sys.exit(L(f"Aucun transcript de {A.annee} dans {A.projets}.", f"No {A.annee} transcript in {A.projets}."))
 for w in writes:
     exts[os.path.splitext(w)[1].lower() or "(aucune)"] += 1
 
@@ -175,8 +180,10 @@ best = cur = 1; fin = jours[0]
 for a, b in zip(jours, jours[1:]):
     cur = cur + 1 if (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days == 1 else 1
     if cur > best: best, fin = cur, b
-fmt = lambda iso: f"{int(iso[8:10])} {MOIS[int(iso[5:7]) - 1]}"
-fr = lambda n: f"{n:,.0f}".replace(",", " ")
+fmt = lambda iso: L(f"{int(iso[8:10])} {MOIS[int(iso[5:7]) - 1]}", f"{MOIS[int(iso[5:7]) - 1]} {int(iso[8:10])}")
+fr = lambda n: f"{n:,.0f}" if EN else f"{n:,.0f}".replace(",", " ")
+# « 9 pm », « 12 am » : l'heure à l'anglaise ; « 21 h » en français
+heure_txt = lambda h: L(f"{h} h", f"{h % 12 or 12} {'am' if h < 12 else 'pm'}")
 jour_pic = max(par_jour, key=par_jour.get)
 heure_pic = max(par_heure, key=par_heure.get)
 jour_tok = max(tok_jour, key=tok_jour.get)
@@ -209,11 +216,22 @@ CONSEILS = {
     "batisseur": ("Bâtir, ici, veut dire laisser Claude écrire et lancer le code lui-même.", "Laisse Claude écrire et exécuter un petit chantier, avec un test qui vérifie le résultat.", "Montre-moi comment te laisser écrire et exécuter du code en sécurité dans Claude Code : quelles permissions accorder, comment vérifier par des tests, et un premier petit chantier pour essayer."),
     "connecte": ("Un serveur MCP est une prise sur laquelle Claude branche ton navigateur, tes notes ou tes données.", "Branche un premier serveur MCP utile à ton projet principal, le navigateur ou tes notes.", "Explique-moi ce qu'est un serveur MCP dans Claude Code, liste ceux qui me seraient utiles d'après mes projets, et guide-moi pour en brancher un seul, le plus utile, avec une vérification à la fin."),
 }
+CONSEILS_EN = {
+    "orchestrateur": ("A subagent is a coworker you hand a whole task to without cluttering your conversation.", "Hand your next long task to a subagent, and pick a specialized agent when one exists.", "Explain to me in plain words what a subagent and a skill change in Claude Code, list my available agents and skills (the .claude/agents and .claude/skills folders, plus the global ones), and for each one the exact situation to call it in. Suggest a three-step plan with a checkable “Done when:”, then wait for my go-ahead."),
+    "planificateur": ("Plan mode is the sketch you make before the masonry.", "Open plan mode before your next project that takes more than an hour, and get your “Done when:” approved before the first line of code.", "Explain to me in plain words what Claude Code's plan mode changes compared with coding right away. Pick my next project that takes more than an hour, enter plan mode, write the plan in short steps with a checkable “Done when:”, and wait for my approval before touching the code."),
+    "automatise": ("A loop works like a kitchen timer that reminds you while you do something else.", "Hand the task you restart by hand most often to /loop or /schedule.", "Explain to me in plain words the difference between /loop and /schedule in Claude Code. List the three things I redo by hand most often according to my recent sessions, say which of the two mechanisms fits each one, with the risk if it runs without me, and set up only the first one after my go-ahead."),
+    "parallele": ("A worktree is a second copy of the project in a separate room, so two sessions move forward without stepping on each other.", "Run claude --worktree as soon as a second session touches the same repository.", "I want to learn to work with worktrees in Claude Code. Explain to me in plain words what a Git worktree is, what the claude --worktree option changes, and the pitfalls (branches to merge, dependencies). Check git worktree list in my repository, suggest a ten-minute exercise in a throwaway folder with a checkable “Done when:”, then guide me when I say go."),
+    "explorateur": ("Exploring means having Claude read the map before it starts digging.", "Ask Claude to read the project and look for what already exists before writing.", "Before any project, ask me for the project's entry file, read it, then search the code for what already exists before writing a single line. Show me what you found and wait for my go-ahead."),
+    "batisseur": ("Building, here, means letting Claude write and run the code itself.", "Let Claude write and run a small project, with a test that checks the result.", "Show me how to safely let you write and run code in Claude Code: which permissions to grant, how to check with tests, and a first small project to try it on."),
+    "connecte": ("An MCP server is a plug Claude uses to connect your browser, your notes or your data.", "Connect a first MCP server that's useful for your main project, the browser or your notes.", "Explain to me what an MCP server is in Claude Code, list the ones that would be useful to me based on my projects, and guide me through connecting just one, the most useful, with a check at the end."),
+}
+if EN:
+    CONSEILS = CONSEILS_EN
 for f in fam:
     if not f["actif"]:
         e, g, pr = CONSEILS[f["id"]]
-        chiffre = (f"Dans tes sessions conservées, cette famille ne pèse que {fr(f['appels'])} appels d'outils sur {fr(appels)}."
-                   if f["appels"] else "Claude ne l'a jamais utilisée dans tes sessions conservées.")
+        chiffre = (L(f"Dans tes sessions conservées, cette famille ne pèse que {fr(f['appels'])} appels d'outils sur {fr(appels)}.", f"In your saved sessions, this family only accounts for {fr(f['appels'])} tool calls out of {fr(appels)}.")
+                   if f["appels"] else L("Claude ne l'a jamais utilisée dans tes sessions conservées.", "Claude never used it in your saved sessions."))
         f["conseil"] = {"enjeu": f"{e} {chiffre}", "geste": g, "prompt": pr}
 # le verdict décrit les deux familles les plus fortes, le niveau suivant nomme la famille en retrait la plus proche de son seuil
 # relu au skill humanizer (2026-12-04) : un geste concret par famille, sans paire de verbes plaquée, et les deux familles reliées par « et »
@@ -221,13 +239,19 @@ FAIT = {"batisseur": "laisses Claude écrire et lancer ton code", "explorateur":
         "connecte": "le branches sur tes outils avec des serveurs MCP", "orchestrateur": "lui confies des tâches entières",
         "planificateur": "prépares un plan avant d'agir", "automatise": "laisses des routines tourner sans toi",
         "parallele": "mènes plusieurs chantiers en même temps"}
+FAIT_EN = {"batisseur": "let Claude write and run your code", "explorateur": "have it read your project before it writes",
+           "connecte": "plug it into your tools with MCP servers", "orchestrateur": "hand it whole tasks",
+           "planificateur": "make a plan before acting", "automatise": "let routines run without you",
+           "parallele": "run several projects at the same time"}
 tri = sorted(actifs, key=lambda f: -f["appels"])
-verdict = ("Tu " + " et tu ".join(FAIT[f["id"]] for f in tri[:2]) + ".") if tri else ""
+verdict = (("You " + " and ".join(FAIT_EN[f["id"]] for f in tri[:2]) + ".") if EN else ("Tu " + " et tu ".join(FAIT[f["id"]] for f in tri[:2]) + ".")) if tri else ""
 retrait = sorted((f for f in fam if not f["actif"]), key=lambda f: -f["appels"])
-niveau_5 = (f"Pour passer au niveau {niveau + 1}, il te faut une famille active de plus, et la famille {retrait[0]['nom']} "
-            f"est la plus proche, à {fr(retrait[0]['appels'])} appels sur les {fr(seuil)} qu'il lui faut."
-            if niveau < 5 and retrait else "Tu es au niveau 5, le plus haut du wrap.")
-titre_profil = "-".join(f["nom"] for f in tri[:2]) or "Curieux"
+niveau_5 = (L(f"Pour passer au niveau {niveau + 1}, il te faut une famille active de plus, et la famille {retrait[0]['nom']} "
+              f"est la plus proche, à {fr(retrait[0]['appels'])} appels sur les {fr(seuil)} qu'il lui faut.",
+              f"To reach level {niveau + 1}, you need one more active family, and {retrait[0]['nom']} "
+              f"is the closest, at {fr(retrait[0]['appels'])} calls out of the {fr(seuil)} it needs.")
+            if niveau < 5 and retrait else L("Tu es au niveau 5, le plus haut du wrap.", "You're at level 5, the highest in the wrap."))
+titre_profil = "-".join(f["nom"] for f in tri[:2]) or L("Curieux", "Curious")
 second = tri[2]["nom"] if len(tri) > 2 else None
 
 # conseils pour passer au niveau supérieur : des sujets pris dans la liste fermée de prompt-wrap.md (les clés de api/conseils-liens.js du site),
@@ -242,19 +266,19 @@ def a_un_claude_md(d):
 sans_claude_md = [d for d in dossiers if not a_un_claude_md(d)]
 pistes = []
 if not skills:
-    pistes.append(("skills-claude-code", "Aucune skill n'apparaît dans tes sessions conservées, alors qu'une skill transformerait une procédure que tu répètes en commande que Claude suit seul."))
+    pistes.append(("skills-claude-code", L("Aucune skill n'apparaît dans tes sessions conservées, alors qu'une skill transformerait une procédure que tu répètes en commande que Claude suit seul.", "No skill shows up in your saved sessions, while a skill would turn a procedure you repeat into a command Claude follows on its own.")))
 if not mcp:
-    pistes.append(("mcp", f"Aucun serveur MCP ne sert dans tes {fr(prompts)} prompts conservés, si bien que Claude ne va jamais chercher l'information lui-même dans tes outils."))
+    pistes.append(("mcp", L(f"Aucun serveur MCP ne sert dans tes {fr(prompts)} prompts conservés, si bien que Claude ne va jamais chercher l'information lui-même dans tes outils.", f"No MCP server is used in your {fr(prompts)} saved prompts, so Claude never fetches information from your tools by itself.")))
 if not sum(tools[x] for x in ("EnterPlanMode", "ExitPlanMode")):
-    pistes.append(("mode-plan", "Tu n'as jamais ouvert le mode plan dans tes sessions conservées, alors qu'il te laisserait corriger la démarche de Claude avant qu'il touche à tes fichiers."))
+    pistes.append(("mode-plan", L("Tu n'as jamais ouvert le mode plan dans tes sessions conservées, alors qu'il te laisserait corriger la démarche de Claude avant qu'il touche à tes fichiers.", "You never opened plan mode in your saved sessions, while it would let you correct Claude's approach before it touches your files.")))
 if not agents:
-    pistes.append(("sous-agents", "Aucun sous-agent ne travaille dans tes sessions conservées, alors qu'il explorerait pour toi sans encombrer ta conversation principale."))
+    pistes.append(("sous-agents", L("Aucun sous-agent ne travaille dans tes sessions conservées, alors qu'il explorerait pour toi sans encombrer ta conversation principale.", "No subagent works in your saved sessions, while one would explore for you without cluttering your main conversation.")))
 if sans_claude_md:
-    pistes.append(("claude-md", f"{len(sans_claude_md)} de tes dossiers de travail n'ont pas de fichier CLAUDE.md, si bien que Claude y redécouvre tes règles à chaque session."))
+    pistes.append(("claude-md", L(f"{len(sans_claude_md)} de tes dossiers de travail n'ont pas de fichier CLAUDE.md, si bien que Claude y redécouvre tes règles à chaque session.", f"{len(sans_claude_md)} of your working folders have no CLAUDE.md file, so Claude rediscovers your rules there every session.")))
 if not sum(tools[x] for x in ("EnterWorktree", "ExitWorktree")) and len(dossiers) > 1:
-    pistes.append(("worktrees", f"Tu travailles dans {len(dossiers)} dossiers sans aucun worktree, alors que chaque session aurait sa propre copie et ne marcherait plus sur l'autre."))
-for sujet, pourquoi in (("bonnes-pratiques-claude-code", f"Tes {fr(prompts)} prompts de l'année passent par Claude Code, et quelques habitudes, comme lui donner un test à lancer, t'épargneraient des allers-retours."),
-                        ("hooks", "Les hooks ne laissent aucune trace dans tes transcripts, alors vérifie s'il te manque un geste automatique, comme formater après chaque modification.")):
+    pistes.append(("worktrees", L(f"Tu travailles dans {len(dossiers)} dossiers sans aucun worktree, alors que chaque session aurait sa propre copie et ne marcherait plus sur l'autre.", f"You work in {len(dossiers)} folders without a single worktree, while each session could have its own copy and stop stepping on the other.")))
+for sujet, pourquoi in (("bonnes-pratiques-claude-code", L(f"Tes {fr(prompts)} prompts de l'année passent par Claude Code, et quelques habitudes, comme lui donner un test à lancer, t'épargneraient des allers-retours.", f"Your {fr(prompts)} prompts this year go through Claude Code, and a few habits, like giving it a test to run, would save you some back-and-forth.")),
+                        ("hooks", L("Les hooks ne laissent aucune trace dans tes transcripts, alors vérifie s'il te manque un geste automatique, comme formater après chaque modification.", "Hooks leave no trace in your transcripts, so check whether you're missing an automatic step, like formatting after each edit."))):
     if len(pistes) >= 3:
         break
     pistes.append((sujet, pourquoi))
@@ -276,9 +300,11 @@ for d in depots:
 
 n1 = top5[0] if top5 else ("(aucun)", 0)
 part1 = round(100 * n1[1] / total_tok) if total_tok else 0
-periode = f"{fmt(jours[0])} → {fmt(jours[-1])} {A.annee}"
-limite = "Claude Code efface les transcripts plus anciens que son réglage cleanupPeriodDays, 30 jours par défaut, si bien que ce wrap ne voit que ce qui reste sur le disque."
-pr_purge = "Mon réglage cleanupPeriodDays dans ~/.claude/settings.json purge mes transcripts Claude Code. Explique-moi en une phrase ce que je perds, ouvre le fichier, passe la valeur à 400 sans toucher au reste, montre-moi le diff avant d'écrire, et dis-moi comment vérifier dans quinze jours que les anciens transcripts sont toujours là."
+periode = L(f"{fmt(jours[0])} → {fmt(jours[-1])} {A.annee}", f"{fmt(jours[0])} → {fmt(jours[-1])}, {A.annee}")
+limite = L("Claude Code efface les transcripts plus anciens que son réglage cleanupPeriodDays, 30 jours par défaut, si bien que ce wrap ne voit que ce qui reste sur le disque.",
+           "Claude Code deletes transcripts older than its cleanupPeriodDays setting, 30 days by default, so this wrap only sees what's left on disk.")
+pr_purge = L("Mon réglage cleanupPeriodDays dans ~/.claude/settings.json purge mes transcripts Claude Code. Explique-moi en une phrase ce que je perds, ouvre le fichier, passe la valeur à 400 sans toucher au reste, montre-moi le diff avant d'écrire, et dis-moi comment vérifier dans quinze jours que les anciens transcripts sont toujours là.",
+             "My cleanupPeriodDays setting in ~/.claude/settings.json purges my Claude Code transcripts. Explain in one sentence what I'm losing, open the file, set the value to 400 without touching anything else, show me the diff before writing, and tell me how to check in two weeks that the old transcripts are still there.")
 # ce que fait chaque outil, en huit mots au plus : la description du front matter des skills et des agents installés
 # (~/.claude/skills/<nom>/SKILL.md, ~/.claude/agents/<nom>.md, puis les dossiers .claude des projets ouverts dans les sessions),
 # coupée à 70 caractères, sinon ce petit dictionnaire des outils connus, sinon rien
@@ -296,6 +322,21 @@ DESC = {
     "git": "garde l'historique de ton code", "gh": "gère GitHub depuis le terminal", "curl": "interroge une adresse web", "claude": "lance Claude Code en ligne de commande",
     "ffmpeg": "convertit et découpe tes vidéos", "docker": "fait tourner des conteneurs", "jq": "lit et filtre du JSON", "make": "enchaîne les étapes d'un build", "cargo": "compile et lance du Rust", "go": "compile et lance du Go",
 }
+if EN:
+    DESC.update({
+        "bash": "runs commands in your terminal", "read": "reads a file in your project", "edit": "edits an existing file", "multiedit": "edits several parts of a file",
+        "write": "creates or rewrites a file", "grep": "searches for a word in your files", "glob": "finds files by their name", "ls": "lists what's in a folder",
+        "webfetch": "reads a web page for you", "websearch": "searches the web", "agent": "hands a task to a subagent", "task": "hands a task to a subagent",
+        "skill": "loads know-how stored as a skill", "todowrite": "keeps your task list", "toolsearch": "finds the tool it needs", "notebookedit": "edits a Jupyter notebook",
+        "general-purpose": "Claude Code's all-purpose agent", "explore": "explores your code without changing it", "plan": "makes a plan before acting",
+        "playwright": "drives a browser to test your pages", "figma": "reads and edits your Figma designs", "github": "talks to your GitHub repositories", "notion": "reads and writes in Notion",
+        "airtable": "reads and fills your Airtable bases", "slack": "reads and sends Slack messages", "gmail": "reads and drafts your emails", "google drive": "opens your Google Drive files",
+        "linear": "tracks your Linear tickets", "supabase": "manages your Supabase database", "vercel": "deploys and monitors your Vercel sites", "context7": "fetches up-to-date docs",
+        "node": "runs JavaScript", "python3": "runs Python scripts", "python": "runs Python scripts", "pip": "installs Python packages", "npm": "installs and runs JavaScript packages",
+        "pnpm": "installs and runs JavaScript packages", "npx": "runs a JavaScript tool without installing it", "yarn": "installs and runs JavaScript packages", "bun": "runs and installs JavaScript",
+        "git": "keeps your code's history", "gh": "manages GitHub from the terminal", "curl": "queries a web address", "claude": "runs Claude Code from the command line",
+        "ffmpeg": "converts and cuts your videos", "docker": "runs containers", "jq": "reads and filters JSON", "make": "chains the steps of a build", "cargo": "builds and runs Rust", "go": "builds and runs Go",
+    })
 MCP_CONNUS = ["playwright", "figma", "github", "notion", "airtable", "slack", "gmail", "google drive", "linear", "supabase", "vercel", "context7"]
 RACINES = [os.path.expanduser("~/.claude")]
 for _, _, cwd in sessions:
@@ -357,8 +398,8 @@ def avec_desc(nom, n, d):
 
 # chaque bloc porte source (« compté » : tout ici vient des fichiers) et une limite d'une phrase qui dit comment le chiffre a été obtenu,
 # comme le demande prompt-wrap.md ; ce que le script ne sait pas mesurer est listé dans « manques » au lieu d'être écrit à 0
-C = "compté"
-virgule = lambda x: f"{x:.1f}".replace(".", ",")
+C = L("compté", "counted")
+virgule = lambda x: f"{x:.1f}" if EN else f"{x:.1f}".replace(".", ",")
 D = {
     "_lisezmoi": "Généré par claude-wrapped2026/scripts/analyse.py à partir des transcripts locaux. Corrige librement les textes ; les chiffres viennent des fichiers. Le bloc conseils propose des sujets d'après ce que tes transcripts ne montrent pas : gardes-en trois à cinq, pris tels quels dans la liste de site/prompt-wrap.md, et réécris chaque pourquoi en une phrase qui tutoie, sans aucune adresse web.",
     "interface": "Claude Code",
@@ -380,16 +421,39 @@ D = {
     "quiz": {"question": "Combien d'heures crois-tu avoir passées avec Claude ?", "choix": sorted({round(total_h / 2), round(total_h, 1), round(total_h * 2)}), "bonne": round(total_h, 1), "bravo": "Dans le mille.", "rate": f"Raté, c'est {virgule(total_h)} h, avec les sessions parallèles comptées une seule fois."},
     "manques": ["tes projets publiés, en pause ou archivés, parce qu'aucun registre ne les donne", "ton plus gros succès et ton projet en pause, que Claude complète d'après ta mémoire"],
 }
+# --lang en : les mêmes chiffres, les textes du bloc en anglais (les clés et les identifiants ne bougent pas)
+if EN:
+    duree = plus_long[1] - plus_long[0]
+    D["_lisezmoi"] = "Generated by claude-wrapped2026/scripts/analyse.py from your local transcripts. Edit the texts freely; the numbers come from the files. The conseils block suggests topics based on what your transcripts don't show: keep three to five of them, taken exactly from the list in site/prompt-wrap-en.md, and rewrite each pourquoi as one sentence addressed to you, with no web address."
+    D["voit"] = "the transcripts still on disk" + (" and your prompt history" if hist_jours else "")
+    D["heures"]["limite"] = "Parallel sessions and subagents count only once, and a pause of more than ten minutes ends a session."
+    D["profil"]["limite"] = "Hooks, memory and non-interactive mode leave no reliable trace in a transcript, and the level is 1, plus one per family above 10% of the strongest one, up to 5."
+    D["projets"]["limite"] = "Ranked by the tokens of each working folder, because hours per project can't be measured when several projects share a session."
+    D["projets"]["prompt"] = f"My number one project, {n1[0]}, accounts for {part1}% of my Claude tokens this year. Read its project memory and tell me what visible deliverable it produced; suggest what should take its place if the answer is “none”."
+    D["mois"]["limite"] = "Ranked by tokens, since there are no hours per month."
+    D["skills"]["limite"] = "Skills and agents counted in your saved transcripts."
+    D["connexions"]["limite"] = "Counted in your saved transcripts from the name of each tool and the first word of each command, and only the commands the script knows are ranked."
+    D["rythme"].update({"heure_pic": {"heure": heure_txt(heure_pic), "note": f"with {virgule(par_heure[heure_pic])}h in total"}, "plus_longue": {"duree": f"{int(duree.total_seconds() // 3600)}h {int(duree.total_seconds() % 3600 // 60):02d}m", "quand": f"on {fmt(plus_long[0].astimezone(TZ).date().isoformat())}"}, "limite": "Measured on your saved transcripts, in local time."})
+    D["titre_annee"] = {"titre": f"the year of {n1[0]}", "legende": f"{n1[0]} took {part1}% of your tokens, more than any other project.", "fiche": ([{"champ": "Main stack", "valeur": ", ".join(f"{k} ({v})" for k, v in exts.most_common(3))}] if exts else []) + [{"champ": "Files written", "valeur": str(len(writes))}], "source": C, "limite": "Calculated from tokens per folder and files written."}
+    D["conclusion"] = {"mettre_en_place": [{"titre": "Keep your transcripts", "texte": "Set `cleanupPeriodDays` to 400 in `~/.claude/settings.json`, or next year's wrap will be as short as this one.", "prompt": pr_purge}], "objectifs_fixes": [], "objectifs_a_definir": [{"nom": n, "prompt": f"The {n} project is active in my sessions. Sum up in three lines where it stands based on its files, then suggest a one-sentence goal with a deadline, or putting it on pause with the reason."} for n, _ in top5[:3]], "a_definir_note": "No log gives your goals, so here are your three most active projects to frame.", "recommandations": [{"titre": "Show what you build", "texte": "Next year's wrap will count what's online and shown to someone, so check what your three most active projects already show.", "prompt": "For each of my three most active projects, tell me what's visible to someone other than me today, and the smallest step to make it visible if it isn't."}], "limite": "Suggested from your Claude Code transcripts."}
+    D["compteurs"].update({"titre": "What your sessions count", "lignes": [["skills used", len(skills)], ["files written", len(writes)]], "limite": "Commits counted by git in the repositories opened during your sessions, since January."})
+    D["calendrier"]["limite"] = "Days seen in your transcripts" + (" and in your prompt history." if hist_jours else ".")
+    D["quiz"].update({"question": "How many hours do you think you spent with Claude?", "bravo": "Spot on.", "rate": f"Missed, it's {virgule(total_h)}h, with parallel sessions counted once."})
+    D["manques"] = ["your published, paused or archived projects, because no log gives them", "your biggest win and your paused project, which Claude fills in from its memory"]
 if premier:
     D["premier_prompt"] = {"date": f"{fmt(premier[0].astimezone(TZ).date().isoformat())} {A.annee}, {premier[0].astimezone(TZ).strftime('%H h %M')}", "texte": premier[1], "contexte": f"dans {os.path.basename((premier[2] or '').rstrip('/')) or 'un dossier inconnu'}", "source": C, "limite": "Premier message du plus ancien transcript conservé ou de l'historique de tes prompts, pas forcément ton tout premier de l'année."}
+    if EN:
+        t1 = premier[0].astimezone(TZ)
+        D["premier_prompt"].update({"date": f"{fmt(t1.date().isoformat())}, {A.annee}, {t1.hour % 12 or 12}:{t1.minute:02d} {'am' if t1.hour < 12 else 'pm'}", "contexte": f"in {os.path.basename((premier[2] or '').rstrip('/')) or 'an unknown folder'}", "limite": "First message of the oldest saved transcript or of your prompt history, not necessarily your very first one of the year."})
 os.makedirs(os.path.dirname(A.sortie), exist_ok=True)
 tot_mod = sum(mod_msg.values()) or 1
-D["modeles"] = {"top": [{"nom": k, "messages": v, "tokens_milliards": round(mod_tok[k] / 1e9, 2), "part": round(100 * v / tot_mod)} for k, v in mod_msg.most_common(4)], "source": C, "limite": "Lu dans le champ model des réponses de Claude."}
+D["modeles"] = {"top": [{"nom": k, "messages": v, "tokens_milliards": round(mod_tok[k] / 1e9, 2), "part": round(100 * v / tot_mod)} for k, v in mod_msg.most_common(4)], "source": C, "limite": L("Lu dans le champ model des réponses de Claude.", "Read from the model field of Claude's answers.")}
 D["recus"] = {k: recus.get(k, 0) for k in ("merci", "stp", "desole", "raison", "questions", "interruptions", "jurons")}
-D["recus"].update({"source": C, "limite": "Mots cherchés dans tes prompts et dans les réponses de Claude, en français et en anglais."})
-D["ecriture"] = {"mots_claude": mots_claude, "mots_toi": mots_toi, "lignes": lignes, "fichiers": len(touches), "source": C, "limite": "Compté dans le texte des réponses, de tes prompts et des fichiers écrits."}
+D["recus"].update({"source": C, "limite": L("Mots cherchés dans tes prompts et dans les réponses de Claude, en français et en anglais.", "Words searched for in your prompts and in Claude's answers, in French and in English.")})
+D["ecriture"] = {"mots_claude": mots_claude, "mots_toi": mots_toi, "lignes": lignes, "fichiers": len(touches), "source": C, "limite": L("Compté dans le texte des réponses, de tes prompts et des fichiers écrits.", "Counted in the text of the answers, of your prompts and of the files written.")}
 hp = heure_pic
-D["rythme"]["horaire"] = "plutôt la nuit" if hp < 5 or hp >= 23 else "plutôt tôt le matin" if hp < 9 else "plutôt le matin" if hp < 12 else "plutôt l'après-midi" if hp < 18 else "plutôt le soir"
+D["rythme"]["horaire"] = (("mostly at night" if hp < 5 or hp >= 23 else "mostly early in the morning" if hp < 9 else "mostly in the morning" if hp < 12 else "mostly in the afternoon" if hp < 18 else "mostly in the evening") if EN
+                          else "plutôt la nuit" if hp < 5 or hp >= 23 else "plutôt tôt le matin" if hp < 9 else "plutôt le matin" if hp < 12 else "plutôt l'après-midi" if hp < 18 else "plutôt le soir")
 D["conseils"] = conseils
 bloc = json.dumps(D, ensure_ascii=False, indent=2)
 with open(A.sortie, "w", encoding="utf-8") as f:
@@ -404,7 +468,6 @@ for cmd, octets in ((["pbcopy"], bloc.encode("utf-8")), (["clip"], ("\ufeff" + b
             break
         except Exception:
             pass
-print(f"OK : {A.sortie} · {len(fichiers)} transcripts · {total_h:.1f} h · {len(jours)} jours · projet n° 1 {n1[0]}")
-print(f"Ton bloc est copié : colle-le dans la page avec Cmd+V (ou Ctrl+V). Il est aussi dans {A.sortie}." if copie
-      else f"Ton bloc est dans {A.sortie} : importe ce fichier dans la page avec « Importer wrap.json ».")
-
+print(L(f"OK : {A.sortie} · {len(fichiers)} transcripts · {total_h:.1f} h · {len(jours)} jours · projet n° 1 {n1[0]}", f"OK: {A.sortie} · {len(fichiers)} transcripts · {total_h:.1f} h · {len(jours)} days · project no. 1 {n1[0]}"))
+print(L(f"Ton bloc est copié : colle-le dans la page avec Cmd+V (ou Ctrl+V). Il est aussi dans {A.sortie}.", f"Your block is copied: paste it into the page with Cmd+V (or Ctrl+V). It's also in {A.sortie}.") if copie
+      else L(f"Ton bloc est dans {A.sortie} : importe ce fichier dans la page avec « Importer wrap.json ».", f"Your block is in {A.sortie}: import this file into the page with “Import wrap.json”."))

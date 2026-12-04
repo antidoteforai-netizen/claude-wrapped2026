@@ -1,0 +1,302 @@
+{
+  "periode": {
+    "libelle": "March → December 2026"
+  },
+  "limite_generale": "Numbers recalled from memory and estimated with Claude.",
+  "heures": {
+    "total": 312,
+    "jours_actifs": 164,
+    "methode": "Counted at one hour per working day since March, plus the late evenings before deadlines.",
+    "limite": "An estimate you approved."
+  },
+  "profil": {
+    "titre": "Builder-Explorer",
+    "niveau": 4,
+    "sur": 5,
+    "second": "Planner",
+    "verdict": "You write almost everything with Claude and reread each text before sending it.",
+    "limite": "Profile declared with Claude.",
+    "niveau_5": "For level 5 you need a fourth active family, and Connector is the closest.",
+    "types": [
+      {
+        "id": "batisseur",
+        "nom": "Builder",
+        "outils": "newsletter, report, applications, posts",
+        "appels": 70,
+        "actif": true
+      },
+      {
+        "id": "explorateur",
+        "nom": "Explorer",
+        "outils": "what other nonprofits do, the meaning of words in applications",
+        "appels": 25,
+        "actif": true
+      },
+      {
+        "id": "planificateur",
+        "nom": "Planner",
+        "outils": "report outline, newsletter template",
+        "appels": 20,
+        "actif": true
+      },
+      {
+        "id": "connecte",
+        "nom": "Connector",
+        "outils": "PDFs attached two or three times",
+        "appels": 6,
+        "actif": false,
+        "conseil": {
+          "enjeu": "You often copy chunks of an application into the conversation, while attaching the whole file would spare you the gaps and the retyping.",
+          "geste": "For your next application review, attach the whole PDF.",
+          "prompt": "Here is the grant application as an attachment. Read it in full, point out the passages where the link between our work and the funder's criteria isn't clear, and suggest a rewrite for each one."
+        }
+      },
+      {
+        "id": "orchestrateur",
+        "nom": "Orchestrator",
+        "outils": "delegated tasks",
+        "appels": 3,
+        "actif": false,
+        "conseil": {
+          "enjeu": "You ask for one paragraph at a time, while handing over the whole issue, from outline to final text, would save you the back-and-forth.",
+          "geste": "For the next newsletter, give your raw notes and ask for the complete issue in one go.",
+          "prompt": "Here are my messy notes for this month's newsletter. Prepare the complete issue: editorial, three news items, the calendar and a call for volunteers, in the tone of the previous issues I'm attaching. Ask me your questions before you start if anything is missing."
+        }
+      },
+      {
+        "id": "parallele",
+        "nom": "Multitasker",
+        "outils": "several projects at once",
+        "appels": 0,
+        "actif": false,
+        "verrouille": true,
+        "conseil": {
+          "enjeu": "You move one topic at a time, which suits you, except at deadline time, when the newsletter and an application overlap and you lose the thread between two conversations.",
+          "geste": "Open one conversation per project and give it a title, so you can come back without explaining everything again.",
+          "prompt": "I'm running two projects this month: the November newsletter and the regional grant application. Help me take stock of each one, with what's done, what's left and the next thing to do."
+        }
+      },
+      {
+        "id": "automatise",
+        "nom": "Automator",
+        "outils": "routines",
+        "appels": 0,
+        "actif": false,
+        "conseil": {
+          "enjeu": "Every month you start the same newsletter from a blank page, while a ready template would take the first step for you.",
+          "geste": "Write your newsletter template once and keep it at hand to restart it at the beginning of each month.",
+          "prompt": "Here is the template of my monthly newsletter. From today, when I give you my notes for the month, apply this template without me describing it again, and flag the sections I gave you nothing for."
+        },
+        "verrouille": true
+      }
+    ]
+  },
+  "projets": {
+    "top5": [
+      {
+        "nom": "Monthly newsletter",
+        "role": "your bulletin",
+        "heures": 96,
+        "jours": 36
+      },
+      {
+        "nom": "2025 annual report",
+        "role": "your report",
+        "heures": 78,
+        "jours": 20
+      },
+      {
+        "nom": "Grant applications",
+        "role": "your applications",
+        "heures": 62,
+        "jours": 18
+      },
+      {
+        "nom": "Planning the weeks",
+        "role": "your calendar",
+        "heures": 46,
+        "jours": 24
+      },
+      {
+        "nom": "Nonprofit Facebook posts",
+        "role": "your social media",
+        "heures": 30,
+        "jours": 12
+      }
+    ],
+    "limite": "Hours and days declared per project, spread by estimate to add up to the total."
+  },
+  "mois": {
+    "classement": [
+      {
+        "rang": 1,
+        "mois": "April 2026",
+        "heures": 52,
+        "jours": 21
+      },
+      {
+        "rang": 2,
+        "mois": "October 2026",
+        "heures": 44,
+        "jours": 20
+      },
+      {
+        "rang": 3,
+        "mois": "September 2026",
+        "heures": 38,
+        "jours": 19
+      }
+    ],
+    "limite": "Ranked from memory, estimated numbers."
+  },
+  "aboutis": {
+    "total": 6,
+    "categories": [
+      {
+        "id": "publie",
+        "nom": "Published",
+        "n": 2,
+        "projets": "Monthly newsletter (nine issues), 2025 annual report"
+      },
+      {
+        "id": "en-cours",
+        "nom": "In progress",
+        "n": 2,
+        "projets": "2027 grant applications, 2027 communication plan"
+      },
+      {
+        "id": "pause",
+        "nom": "On pause",
+        "n": 1,
+        "projets": "Redesign of the nonprofit's website"
+      },
+      {
+        "id": "archive",
+        "nom": "Archived",
+        "n": 1,
+        "projets": "The nonprofit's podcast"
+      }
+    ],
+    "limite": "Statuses as declared."
+  },
+  "rythme": {
+    "jour_semaine": "Tuesday",
+    "heure_pic": {
+      "heure": "9:30 am",
+      "note": "when you get to the office, before meetings"
+    },
+    "jour_pic": {
+      "date": "late April",
+      "heures": 7
+    },
+    "plus_longue": {
+      "duree": "4h 30m",
+      "quand": "late April, while wrapping up the annual report"
+    },
+    "serie": {
+      "jours": 12,
+      "sur_jours_actifs": 164
+    },
+    "limite": "From memory, approximate dates.",
+    "horaire": "mostly in the morning"
+  },
+  "calendrier": {
+    "n": 164,
+    "serie_max": 12,
+    "jours_actifs": []
+  },
+  "premier_prompt": {
+    "date": "mid-March 2026",
+    "texte": "Can you reread my newsletter editorial and make it warmer?"
+  },
+  "quiz": {
+    "choix": [
+      150,
+      312,
+      620
+    ],
+    "bonne": 312,
+    "bravo": "Spot on.",
+    "rate": "Missed, it's about 312 hours, estimated with Claude."
+  },
+  "succes": {
+    "titre": "Your biggest win",
+    "projet": "2025 annual report",
+    "quoi": "report delivered on time",
+    "texte": "Approved by the board and presented at the general meeting on May 21."
+  },
+  "flop": {
+    "n": 1,
+    "court": "the website redesign, planned for June, never started.",
+    "conseil": "Give it a restart date or archive it."
+  },
+  "titre_annee": {
+    "titre": "writing without losing my evenings",
+    "legende": "The newsletter and the report used to spill over into your evenings. This year you wrote them at the office, on Tuesday mornings, and handed them in on time.",
+    "fiche": [
+      {
+        "champ": "Status",
+        "valeur": "in progress"
+      },
+      {
+        "champ": "Next step",
+        "valeur": "set the newsletter template so you stop starting from scratch every month"
+      }
+    ],
+    "source": "your story"
+  },
+  "conclusion": {
+    "mettre_en_place": [
+      {
+        "titre": "A grant calendar",
+        "texte": "The applications all land in the fall and you discover them at the last minute, while a calendar set up in January would spread the work out.",
+        "prompt": "Here is the list of our funders and last year's submission dates. Build me a 2027 calendar of grant applications, with the submission date for each one, the date to start and the documents to gather."
+      },
+      {
+        "titre": "The 2027 communication plan",
+        "texte": "It moves forward without a skeleton, and a one-page plan approved by the board would frame the rest of the year.",
+        "prompt": "Help me write the nonprofit's 2027 communication plan on one page: three goals, the audiences, the channels (newsletter, Facebook, website) and a calendar by quarter. Ask me the questions you need first."
+      }
+    ],
+    "source": "your answers"
+  },
+  "exemple": true,
+  "_lisezmoi": "Example with made-up numbers (an imaginary communications officer): it serves as a demo until someone pastes their own wrap. Replace it with yours using the “Make my wrap” button or with scripts/analyse.py --lang en.",
+  "modeles": {
+    "top": [
+      {
+        "nom": "claude-sonnet-5-5",
+        "messages": 3100,
+        "part": 61
+      },
+      {
+        "nom": "claude-opus-5-5",
+        "messages": 1580,
+        "part": 31
+      },
+      {
+        "nom": "claude-haiku-5-5",
+        "messages": 410,
+        "part": 8
+      }
+    ],
+    "source": "made-up example"
+  },
+  "recus": {
+    "merci": 214,
+    "stp": 96,
+    "desole": 12,
+    "raison": 38,
+    "questions": 640,
+    "interruptions": 9,
+    "jurons": 0,
+    "source": "made-up example"
+  },
+  "ecriture": {
+    "mots_claude": 412000,
+    "mots_toi": 58000,
+    "lignes": 0,
+    "fichiers": 0,
+    "source": "made-up example"
+  }
+}
