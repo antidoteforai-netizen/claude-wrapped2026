@@ -1468,14 +1468,16 @@ function cartesDe(D) {
       if (!RE_MAIL.test(email)) { direE(email ? "Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point." : "Il me manque juste ton e-mail, et ton wrap s'affiche aussitôt.", champ); return; }
       direE("");
       const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
-      const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.resultats.checked };
+      /* deux cases (retouche du 2026-12-04) : l'étude, puis les ressources d'Opaline, dont les résultats de l'étude ; la seconde vaut aussi pour « resultats »,
+         si bien que le serveur garde la même forme de corps */
+      const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.ressources.checked };
       const libelle = b.textContent; attendre(b, "Je prépare tes cartes…");
       /* la planche part avec l'e-mail ; si elle échoue ou reste trop lourde, l'envoi part sans elle */
       const resultat = resultatDe(d), jpeg = await plancheDe(d);
       if (jpeg) { try { resultat.cartes = { contenu: await asData(jpeg) }; } catch {} }
       attendre(b, "Un instant…");
       let r = null, rep = {};
-      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04", source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.2", source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
       const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
       if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direE(messageServeur(rep, "L'envoi n'a pas abouti, réessaie dans un instant."), champ); return; }
       if (!recu && ++echecs < 2) { rendreMain(b, libelle); direE("Rien de grave, l'envoi n'a pas abouti : réessaie dans un instant, ton wrap t'attend."); return; }
@@ -1758,7 +1760,7 @@ void main(){
   acc = tache(acc, w, q, vec2(L * (.25 + .2 * cos(a * .45 + 3.)), l * (1.05 + .1 * sin(a))), c2 * .9, s * .8);
   acc = tache(acc, w, q, vec2(L * (.75 + .2 * sin(a * .4 + 2.4)), l * (-.05 + .1 * cos(a * 1.1))), c0, s * .8);
   vec3 col = acc / max(w, 1e-4);
-  col += (h(gl_FragCoord.xy + fract(t * 7.) * 91.) - .5) * .09;
+  col += (h(floor(gl_FragCoord.xy)) - .5) * .07;
   gl_FragColor = vec4(col, 1.);
 }`;
   let prog = null, U = {};
@@ -1784,14 +1786,16 @@ void main(){
   const mesurer = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     LW = liste.clientWidth; LH = liste.clientHeight;
+    /* une taille de canvas réécrite à l'identique l'efface quand même : on ne la touche que si elle change */
+    const taille = (cv, l, h) => { if (cv.width !== l) cv.width = l; if (cv.height !== h) cv.height = h; };
     T.forEach((t) => {
       t.ox = t.li.offsetLeft + t.tr.offsetLeft; t.oy = t.li.offsetTop + t.tr.offsetTop; t.w = t.tr.clientWidth; t.h = t.tr.clientHeight;
-      t.cv.width = Math.max(1, Math.round(t.w * dpr)); t.cv.height = Math.max(1, Math.round(t.h * dpr));
+      taille(t.cv, Math.max(1, Math.round(t.w * dpr)), Math.max(1, Math.round(t.h * dpr)));
     });
     pile = T.length > 1 && T.every((t) => Math.abs(t.ox - T[0].ox) < 2);
     /* le champ se calcule à la résolution de l'écran, plafonnée, et chaque carte en recopie son rectangle */
     ECH = Math.min(dpr, 1.5, 2400 / Math.max(1, LW), 2400 / Math.max(1, LH));
-    gl_cv.width = Math.max(1, Math.round(LW * ECH)); gl_cv.height = Math.max(1, Math.round(LH * ECH));
+    taille(gl_cv, Math.max(1, Math.round(LW * ECH)), Math.max(1, Math.round(LH * ECH)));
     /* les cartes de la quatrième étape occupent les trois quarts de la hauteur de leur trame */
     const pose4 = arrivee && arrivee.querySelector(".gc-pose");
     if (pose4 && pose4.offsetHeight) arrivee.style.setProperty("--kc", (arrivee.clientHeight * .74 / pose4.offsetHeight).toFixed(3));
@@ -1803,15 +1807,17 @@ void main(){
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     T.forEach((t) => { t.ctx.drawImage(gl_cv, t.ox * ECH, t.oy * ECH, t.w * ECH, t.h * ECH, 0, 0, t.cv.width, t.cv.height); });
   };
-  const t0 = performance.now(), maintenant = () => (performance.now() - t0) / 1000 + FIGE;
+  /* l'horloge de la dérive n'avance que pendant que la boucle tourne : quand la section suivante recouvre la liste puis la découvre, le fond reprend là
+     où il s'était arrêté, au lieu de sauter d'un coup au temps réel écoulé (c'était le clignotement vu en remontant) */
+  let raf = 0, dernier = 0, rafV = 0, horloge = FIGE, depuis = 0;
+  const maintenant = () => horloge + (depuis ? (performance.now() - depuis) / 1000 : 0);
   mesurer(); dessiner(FIGE);
   new ResizeObserver(() => { mesurer(); dessiner(reduce ? FIGE : maintenant()); }).observe(liste);
   if (reduce || !prog) return;
   /* trente images par seconde au plus, et seulement quand un bout de la liste se voit vraiment : la section suivante, collante, finit par la recouvrir */
-  let raf = 0, dernier = 0, rafV = 0;
   const boucle = (now) => { raf = requestAnimationFrame(boucle); if (now - dernier < 33) return; dernier = now; dessiner(maintenant(), false); };
-  const lancer = () => { if (!raf) raf = requestAnimationFrame(boucle); };
-  const arreter = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+  const lancer = () => { if (!raf) { depuis = performance.now(); raf = requestAnimationFrame(boucle); } };
+  const arreter = () => { if (raf) { horloge = maintenant(); depuis = 0; cancelAnimationFrame(raf); } raf = 0; };
   const section = liste.closest("section");
   const dessus = () => { let s = section && section.nextElementSibling; while (s && !s.getClientRects().length) s = s.nextElementSibling; return s; };
   const regarde = () => {

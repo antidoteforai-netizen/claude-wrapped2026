@@ -1568,3 +1568,6 @@ svg.logo-x { fill: currentColor; stroke: none; }
   .cartes .export .actions { width: 100%; }
   .cartes .export .actions .btn { flex: 1 1 100%; }
 }
+/* les miniatures posées sur la trame animée (la zone de collage de l'étape 3, penchée) ont leur propre calque : le fond redessiné trente fois par seconde
+   ne les fait plus repeindre, si bien que leur texte penché ne scintille plus */
+.geste-objet { will-change: transform; }
