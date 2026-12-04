@@ -97,7 +97,7 @@
     "un guide": "a guide",
     "des modèles de prompts": "prompt templates",
     "un atelier": "a workshop",
-    "quelqu'un qui le fait avec moi": "someone who does it with me",
+    "un accompagnement": "some guidance",
     "Autre chose à me dire ?": "Anything else you'd like to tell me?",
     "Envoyer mes réponses": "Send my answers",
     "Ton Wrapped se <em>trompe</em>&nbsp;?": "Is your Wrapped <em>wrong</em>?",

@@ -523,20 +523,21 @@
             <p class="note" id="partage-etat" role="status" aria-live="polite"></p>
           </div>
         </div>
+        <!-- l'usage et l'objectif acceptent plusieurs réponses (cases à cocher, demande d'Opaline du 2026-12-04), le frein et la préférence une seule -->
         <form class="questions" id="questions" hidden novalidate aria-labelledby="questions-titre">
           <h3 class="h3" id="questions-titre" tabindex="-1">Cinq questions pour la suite, si tu veux</h3>
           <fieldset><legend>Tu utilises surtout Claude pour</legend><div class="choix">
-            <label><input type="radio" name="usage" value="travail"><span>mon travail</span></label>
-            <label><input type="radio" name="usage" value="etudes"><span>mes études</span></label>
-            <label><input type="radio" name="usage" value="projet-perso"><span>un projet perso</span></label>
-            <label><input type="radio" name="usage" value="creation"><span>de la création</span></label>
-            <label><input type="radio" name="usage" value="autre"><span>autre chose</span></label>
+            <label><input type="checkbox" name="usage" value="travail"><span>mon travail</span></label>
+            <label><input type="checkbox" name="usage" value="etudes"><span>mes études</span></label>
+            <label><input type="checkbox" name="usage" value="projet-perso"><span>un projet perso</span></label>
+            <label><input type="checkbox" name="usage" value="creation"><span>de la création</span></label>
+            <label><input type="checkbox" name="usage" value="autre"><span>autre chose</span></label>
           </div></fieldset>
           <fieldset><legend>D'ici trois mois, tu voudrais mieux</legend><div class="choix">
-            <label><input type="radio" name="objectif" value="ecrire-demandes"><span>écrire mes demandes</span></label>
-            <label><input type="radio" name="objectif" value="automatiser"><span>automatiser des tâches</span></label>
-            <label><input type="radio" name="objectif" value="construire-outil"><span>construire un outil ou un site</span></label>
-            <label><input type="radio" name="objectif" value="organiser-travail"><span>organiser mon travail</span></label>
+            <label><input type="checkbox" name="objectif" value="ecrire-demandes"><span>écrire mes demandes</span></label>
+            <label><input type="checkbox" name="objectif" value="automatiser"><span>automatiser des tâches</span></label>
+            <label><input type="checkbox" name="objectif" value="construire-outil"><span>construire un outil ou un site</span></label>
+            <label><input type="checkbox" name="objectif" value="organiser-travail"><span>organiser mon travail</span></label>
           </div></fieldset>
           <fieldset><legend>Ce qui te freine le plus</legend><div class="choix">
             <label><input type="radio" name="frein" value="temps"><span>le temps</span></label>
@@ -548,7 +549,7 @@
             <label><input type="radio" name="preference" value="guide"><span>un guide</span></label>
             <label><input type="radio" name="preference" value="modeles-prompts"><span>des modèles de prompts</span></label>
             <label><input type="radio" name="preference" value="atelier"><span>un atelier</span></label>
-            <label><input type="radio" name="preference" value="accompagnement"><span>quelqu'un qui le fait avec moi</span></label>
+            <label><input type="radio" name="preference" value="accompagnement"><span>un accompagnement</span></label>
           </div></fieldset>
           <label for="q-libre">Autre chose à me dire ?</label>
           <textarea id="q-libre" name="libre" rows="3" maxlength="600"></textarea>
@@ -997,8 +998,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=53"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

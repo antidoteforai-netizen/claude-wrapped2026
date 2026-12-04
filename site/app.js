@@ -1643,7 +1643,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     e.preventDefault();
     const f = new FormData(qForm), reponses = {}, etatQ = $("#questions-etat"), b = qForm.querySelector("button[type=submit]");
     if (b.getAttribute("aria-disabled") === "true") return;
-    for (const k of ["usage", "objectif", "frein", "preference", "libre"]) { const v = String(f.get(k) || "").trim(); if (v) reponses[k] = v.slice(0, 600); }
+    /* l'usage et l'objectif sont des cases à cocher et partent en liste, le frein, la préférence et le mot libre en une seule valeur */
+    for (const k of ["usage", "objectif"]) { const l = f.getAll(k).map((v) => String(v).trim()).filter(Boolean); if (l.length) reponses[k] = l; }
+    for (const k of ["frein", "preference", "libre"]) { const v = String(f.get(k) || "").trim(); if (v) reponses[k] = v.slice(0, 600); }
     if (!Object.keys(reponses).length) { etatQ.textContent = $t("Coche au moins une réponse avant d'envoyer, et le reste est facultatif."); Ret.son("erreur"); return; }
     const libelle = b.textContent; attendre(b, $t("Envoi…")); etatQ.textContent = "";
     let r = null, d = {};
