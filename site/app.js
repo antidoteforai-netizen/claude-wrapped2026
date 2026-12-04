@@ -173,8 +173,9 @@ function parallax() {
   run();
 }
 
-/* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page */
-const copyBtn = (prompt, nom, label = $t("Copier le prompt"), cls = "") => prompt ? `<span class="copie"><button class="btn outline copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
+/* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page ; la classe plein en fait le bouton principal (fond jaune
+   au lieu du contour), et toast remplace le message habituel de la copie */
+const copyBtn = (prompt, nom, label = $t("Copier le prompt"), cls = "", toast = "") => prompt ? `<span class="copie"><button class="btn ${/\bplein\b/.test(cls) ? "" : "outline "}copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"${toast ? ` data-toast="${esc(toast)}"` : ""}><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
 /* Bouton « copier le prompt » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
 const fondu = (b, texte) => new Promise((res) => { const l = b.querySelector(".lbl"); if (reduce) { l.textContent = texte; return res(); } b.classList.add("fondu"); setTimeout(() => { l.textContent = texte; b.classList.remove("fondu"); res(); }, 350); });
 document.addEventListener("click", async (e) => {
@@ -184,7 +185,7 @@ document.addEventListener("click", async (e) => {
   try {
     await navigator.clipboard.writeText(b.dataset.prompt);
     b.dataset.busy = "1"; b.classList.add("balaye"); etat.textContent = "";
-    Ret.toast({ texte: $t("Prompt « {nom} » copié : colle-le dans Claude.", { nom: b.dataset.nom }), son: "copie" });
+    Ret.toast({ texte: b.dataset.toast || $t("Prompt « {nom} » copié : colle-le dans Claude.", { nom: b.dataset.nom }), son: "copie" });
     await fondu(b, $t("Copié"));
     setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
   }
@@ -261,6 +262,9 @@ const MANQUES = {
 };
 if (EN && I18N.tables.MANQUES) Object.assign(MANQUES, I18N.tables.MANQUES);
 const promptManque = (id) => $t("Dans mon bloc « Claude Wrapped 2026 », la section « {section} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : {cles}), que je recollerai tel quel dans la page.", { section: MANQUES[id][0], cles: MANQUES[id][1] });
+/* toutes les sections manquantes d'un coup : un seul prompt, qui liste chaque section avec ses clés et demande UN SEUL bloc JSON qui les porte toutes,
+   parce que la page ne lit que le premier bloc recollé (extraireBloc) et range ses clés de premier niveau dans le Wrapped gardé */
+const promptManques = (ids) => $t("Dans mon bloc « Claude Wrapped 2026 », ces sections manquent ou n'ont pas de chiffres :{liste}\n\nPose-moi les questions nécessaires pour les remplir, une section après l'autre et par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi toutes ces sections ensemble, en un seul et unique bloc de code JSON dont les clés de premier niveau sont celles de mon bloc indiquées dans la liste, et aucune autre, que je recollerai tel quel dans la page.", { liste: ids.map((id) => `\n- ${MANQUES[id][0]}${EN ? ":" : " :"} ${MANQUES[id][1]}`).join("") });
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
 /* les sources et les limites se lisent comme des phrases, sans étiquette en gras devant : chaque morceau finit par un point, avec une majuscule de début de phrase */
@@ -1901,6 +1905,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       const tout = $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : {cles}).", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}`;
       $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(tout, $t("Tout compléter"), $t("Copier mon bloc mesuré avec la demande de complément"))}</div>`);
       $("#manques .note").textContent = $t("Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis recolle le bloc complet qu'il te rend avec le bouton « Recoller ma réponse », juste en dessous, ou fais-le section par section avec les prompts de la liste.");
+    } else if (ids.length >= 2) {
+      /* deux sections ou plus : un bouton principal copie un seul prompt pour toutes, à la place de l'export qui a déjà le sien ; une seule section garde son bouton */
+      const libelle = $t("Copier tous les prompts");
+      $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(promptManques(ids), libelle, libelle, "plein", $t("Tous les prompts sont copiés en un seul : colle-le dans Claude, puis recolle sa réponse ici."))}</div>`);
+      $("#manques .note").textContent = $t("Ces sections restent masquées tant que leurs chiffres manquent, alors copie tous leurs prompts d'un coup, ou celui d'une seule section, puis colle-le dans Claude et recolle sa réponse avec le bouton sous la liste.");
     }
     $("#manques").hidden = false;
   }
