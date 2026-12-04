@@ -29,7 +29,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 <!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
 <script type="application/ld+json">
 {
@@ -668,8 +668,9 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     </div>
   </section>
 
-  <!-- le mot doux, dans sa propre section sous « Derrière le Wrapped » : la carte postale déplie le formulaire, envoyé à la fonction
-       de la meta lead-endpoint avec objet "mot" ; sans point d'entrée, la section disparaît comme tout ce qui porte si-lead -->
+  <!-- le mot doux, dans sa propre section sous « Derrière le Wrapped » : on écrit directement sur les lignes de la carte postale, dessinées
+       dans le fond du champ, et le formulaire part à la fonction de la meta lead-endpoint avec objet "mot" ; sans point d'entrée, la section
+       disparaît comme tout ce qui porte si-lead -->
   <section class="mot-doux si-lead" id="mot-doux" aria-labelledby="mot-titre">
     <div class="wrap mot-doux-grid">
       <div class="mot-doux-texte">
@@ -678,10 +679,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       </div>
       <div class="mot reveal" id="mot">
         <svg class="mot-timbre" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>
-        <span class="mot-lignes" aria-hidden="true"><i></i><i></i><i></i></span>
-        <button class="btn mot-ouvrir" id="mot-ouvrir" type="button" aria-expanded="false" aria-controls="mot-form">Je te laisse un mot doux<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
-        <form class="mot-form" id="mot-form" hidden novalidate aria-labelledby="mot-titre">
-          <label for="mot-message">Ton mot</label>
+        <form class="mot-form" id="mot-form" novalidate aria-labelledby="mot-titre">
+          <label class="sr-only" for="mot-message">Ton mot</label>
           <textarea id="mot-message" name="message" rows="5" maxlength="1500" required aria-describedby="mot-compte mot-erreur"></textarea>
           <p class="mot-compte" id="mot-compte" hidden></p>
           <label for="mot-email">Ton e-mail <span class="opt">si tu veux que je te réponde</span></label>
@@ -689,7 +688,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label class="kit-consent" id="mot-accord" hidden><input type="checkbox" name="consentement"><span>J'accepte aussi qu'Opaline garde mon e-mail chez Brevo pour m'envoyer ses prochaines ressources, et un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a> suffit pour le retirer.</span></label>
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
           <p class="mot-erreur" id="mot-erreur" role="alert"></p>
-          <button class="btn mot-envoyer" type="submit">Envoyer mon mot</button>
+          <button class="btn mot-envoyer" type="submit">Envoyer un mot doux</button>
         </form>
         <div class="mot-merci" id="mot-merci" hidden tabindex="-1">
           <p class="mot-merci-titre"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Bien reçu, et tu viens de me faire sourire !</p>
@@ -939,8 +938,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=38"></script>
+<script src="i18n.js?v=39"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>

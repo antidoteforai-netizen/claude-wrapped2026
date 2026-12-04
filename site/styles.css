@@ -1076,16 +1076,18 @@ body.perso #faq { display: none; }
 /* le mot doux, dans « derrière le wrap » (bloc du chantier D) */
 .mot { display: grid; gap: var(--sp-12); justify-items: start; width: 100%; max-width: 36rem; margin-top: var(--sp-16); }
 .mot-question { margin: 0; font-family: var(--police-grotesque); font-weight: 700; font-size: 1.125rem; line-height: 1.3; color: var(--encre); text-wrap: balance; }
-.mot-ouvrir svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate var(--d-350) var(--courbe-expo); }
-.mot-ouvrir[aria-expanded="true"] svg { rotate: 180deg; }
-.mot-form { display: grid; gap: var(--sp-8); width: 100%; margin-top: var(--sp-4); }
-.mot-form > label:not(.kit-consent) { margin-top: var(--sp-8); font-size: .875rem; font-weight: 700; color: var(--encre); }
+/* on écrit sur les lignes de la carte : le champ du message est le papier lui-même, sans boîte, et ses lignes sont dessinées dans son fond, une par
+   hauteur de ligne (--ligne), le trait posé 2 px sous la ligne de base de la fonte (--trait : à 17/34 px, Overused Grotesk a sa ligne de base à 22 px),
+   si bien que le texte s'assoit sur les lignes, que background-attachment: local fait défiler avec lui ; l'e-mail reprend une seule de ces lignes,
+   et le trait en --gris-400 garde 3,5:1 sur le papier pour qu'on voie où écrire (WCAG 1.4.11) ; un champ en erreur passe ses lignes en rouge, plus épaisses */
+.mot-form { --ligne: 2.125rem; --trait: 1.5rem; --pad: 4px; display: grid; gap: var(--sp-8); width: 100%; }
+.mot-form > label:not(.kit-consent) { margin-top: var(--sp-12); font-size: .875rem; font-weight: 700; color: var(--encre); }
 .mot-form .opt { font-weight: 400; color: var(--gris); }
-.mot-form textarea, .mot-form input[type="email"] { box-sizing: border-box; width: 100%; padding: 12px 16px; font: inherit; color: var(--encre); background: var(--papier); border: 1px solid var(--encre); border-radius: var(--br-8); }
-.mot-form textarea { min-height: 8.5rem; resize: vertical; line-height: 1.5; }
-.mot-form input[type="email"] { min-height: 48px; }
-.mot-form textarea:focus-visible, .mot-form input:focus-visible { outline: 3px solid var(--anneau, var(--encre)); outline-offset: 2px; }
-.mot-form [aria-invalid="true"] { border: 2px solid var(--erreur); }
+.mot-form textarea, .mot-form input[type="email"] { --regle-couleur: var(--gris-400); --regle-epaisseur: 1px; box-sizing: border-box; width: 100%; margin: 0; font: 400 1.0625rem/var(--ligne) var(--police-grotesque); color: var(--encre); background: linear-gradient(transparent var(--trait), var(--regle-couleur) var(--trait), var(--regle-couleur) calc(var(--trait) + var(--regle-epaisseur)), transparent calc(var(--trait) + var(--regle-epaisseur))) 0 var(--pad) / 100% var(--ligne) transparent; border: 0; border-radius: var(--br-8); appearance: none; }
+.mot-form textarea { display: block; height: calc(var(--ligne) * 5 + var(--pad)); min-height: calc(var(--ligne) * 2 + var(--pad)); padding: var(--pad) 2px 0; resize: vertical; background-attachment: local; }
+.mot-form input[type="email"] { min-height: 48px; padding: var(--pad) 2px max(0px, calc(48px - var(--ligne) - var(--pad))); background-repeat: no-repeat; }
+.mot-form textarea:focus-visible, .mot-form input[type="email"]:focus-visible { outline: 3px solid var(--anneau, var(--encre)); outline-offset: 4px; }
+.mot-form textarea[aria-invalid="true"], .mot-form input[aria-invalid="true"] { --regle-couleur: var(--erreur); --regle-epaisseur: 2px; }
 .mot-compte { margin: 0; font-size: .875rem; color: var(--gris); }
 .mot-erreur { margin: 0; font-weight: 700; color: var(--erreur); text-wrap: pretty; }
 .mot-erreur:empty { display: none; }
@@ -1096,7 +1098,6 @@ body.perso #faq { display: none; }
 .mot-merci-titre svg { flex: none; width: 26px; height: 26px; fill: var(--jaune); stroke: var(--encre); stroke-width: 1.6; stroke-linejoin: round; }
 .mot-merci-texte { margin: 0; color: var(--gris); text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
-  .mot-form:not([hidden]) { animation: mot-ouvre var(--d-350) var(--courbe-expo) both; }
   .mot-merci:not([hidden]) svg { animation: mot-bat var(--d-900) var(--ressort) both; }
 }
 @keyframes mot-ouvre { from { opacity: 0; translate: 0 -8px; } to { opacity: 1; translate: none; } }
@@ -1856,7 +1857,7 @@ main > section#partage-entourage { padding-block: clamp(112px, 12vw, 176px); }
   .lien-apercu { width: min(100%, 24rem); rotate: 1.5deg; }
 }
 
-/* le mot doux : sa propre section sur le bleu, le titre à gauche et une carte postale à droite qui déplie le formulaire ; une colonne sur téléphone */
+/* le mot doux : sa propre section sur le bleu, le titre à gauche et une carte postale à droite sur laquelle on écrit directement ; une colonne sur téléphone */
 main > section#mot-doux { background: var(--degrade-bleu); padding-block: clamp(104px, 11vw, 160px); }
 #mot-doux { --anneau: #fff; --gris: #fff; --survol-fond: #fff; --survol-texte: var(--encre); color: #fff; }
 #mot-doux .h2 { color: #fff; max-width: 13ch; }
@@ -1864,11 +1865,6 @@ main > section#mot-doux { background: var(--degrade-bleu); padding-block: clamp(
 .mot-doux-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 96px); }
 #mot-doux .mot { position: relative; justify-self: center; justify-items: start; gap: var(--sp-16); width: 100%; max-width: 30rem; margin: 0; padding: 40px 32px 32px; box-sizing: border-box; border-radius: 20px; background: var(--papier); color: var(--encre); --anneau: var(--encre); --gris: var(--gris-fonce); box-shadow: 0 40px 60px -36px rgb(16 19 27 / .6); rotate: -2deg; }
 .mot-timbre { position: absolute; top: -20px; right: 24px; width: 64px; height: 64px; padding: 16px; box-sizing: border-box; border-radius: 8px; background: var(--jaune); outline: 2px dashed var(--encre); outline-offset: -6px; rotate: 6deg; fill: var(--papier); stroke: var(--encre); stroke-width: 1.6; stroke-linejoin: round; }
-.mot-lignes { display: grid; gap: 30px; width: 100%; padding: 8px 0 12px; }
-.mot-lignes i { display: block; height: 1px; background: rgb(21 29 43 / .18); }
-.mot-lignes i:last-child { width: 62%; }
-#mot-doux .mot:has(.mot-form:not([hidden])) .mot-lignes, #mot-doux .mot:has(.mot-merci:not([hidden])) .mot-lignes { display: none; }
-#mot-doux .mot-form textarea, #mot-doux .mot-form input[type="email"] { background: #fff; }
 @media (max-width: 860px) {
   .mot-doux-grid { grid-template-columns: minmax(0, 1fr); }
   #mot-doux .mot { rotate: -1deg; padding: 36px 22px 26px; }

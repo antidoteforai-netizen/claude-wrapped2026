@@ -1936,6 +1936,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const piles = [...document.querySelectorAll("main > section")];
   const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
+  /* une section qui grandit après coup (la case d'accord ou l'erreur du mot doux, une réponse de la FAQ) recale aussitôt son top, sans quoi
+     le bas qu'elle vient de gagner resterait sous la section suivante, et le bouton « Envoyer un mot doux » avec lui sur téléphone */
+  if ("ResizeObserver" in window) { const suivi = new ResizeObserver(cale); piles.forEach((s) => suivi.observe(s)); }
   /* le fond de la page et les sections recouvertes, au rythme du défilement : la couleur de la page reprend celle de la section du dessus au milieu de l'écran,
      et une section entièrement cachée sous une section plus haute qui couvre tout l'écran passe en opacité nulle. WebKit peint les grandes sections collantes
      par tuiles, si bien qu'un défilement rapide découvre parfois une bande pas encore peinte : on y voyait la section du dessous (le jaune du rythme sous les
@@ -2279,25 +2282,25 @@ void main(){
   addEventListener("resize", regarde); document.addEventListener("visibilitychange", regarde);
   regarde();
 }
-/* le mot doux (bloc du chantier D, dans « derrière le Wrapped ») : un message de 1 500 caractères au plus et un e-mail facultatif, envoyés à la fonction
-   de la meta lead-endpoint (objet "mot"), qui les fait suivre à bonjour@opaline.design par Brevo ; sans point d'entrée, le bloc disparaît, comme tout ce qui porte si-lead */
+/* le mot doux (bloc du chantier D, dans « derrière le Wrapped ») : un message de 1 500 caractères au plus, écrit directement sur les lignes de la carte,
+   et un e-mail facultatif, envoyés à la fonction de la meta lead-endpoint (objet "mot"), qui les fait suivre à bonjour@opaline.design par Brevo ;
+   le formulaire est visible d'emblée, sans bouton pour le déplier, et sans point d'entrée le bloc disparaît, comme tout ce qui porte si-lead */
 (() => {
   const bloc = document.getElementById("mot");
   if (!bloc) return;
   const url = (document.querySelector('meta[name="lead-endpoint"]') || {}).content;
   if (!url) { bloc.remove(); return; }
   const $m = (s) => bloc.querySelector(s);
-  const ouvrir = $m("#mot-ouvrir"), form = $m("#mot-form"), merci = $m("#mot-merci"), question = $m("#mot-question");
+  const form = $m("#mot-form"), merci = $m("#mot-merci"), question = $m("#mot-question");
+  if (!form || !form.elements.message || !form.elements.email) return;
   const champ = form.elements.message, mail = form.elements.email, accord = $m("#mot-accord"), erreur = $m("#mot-erreur"), compte = $m("#mot-compte"), envoyer = $m(".mot-envoyer");
+  if (!accord || !erreur || !compte || !envoyer) return;
   const MAX = 1500, RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i, LIBELLE = envoyer.textContent;
   const dire = (texte, fautif) => {
     erreur.textContent = texte;
     [champ, mail].forEach((c) => (c === fautif ? c.setAttribute("aria-invalid", "true") : c.removeAttribute("aria-invalid")));
     if (fautif) fautif.focus();
   };
-  const basculer = (ouvert) => { ouvrir.setAttribute("aria-expanded", String(ouvert)); form.hidden = !ouvert; if (ouvert) champ.focus(); };
-  ouvrir.addEventListener("click", () => basculer(ouvrir.getAttribute("aria-expanded") !== "true"));
-  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { basculer(false); ouvrir.focus(); } });
   champ.addEventListener("input", () => {
     const reste = MAX - champ.value.length;
     compte.hidden = reste > 300;
@@ -2323,7 +2326,9 @@ void main(){
     envoyer.removeAttribute("aria-disabled"); form.removeAttribute("aria-busy"); envoyer.textContent = LIBELLE;
     if (r && r.ok && d.ok) {
       $m("#mot-merci-texte").textContent = email ? $t("Je le lis tranquillement et je te réponds très vite, promis.") : $t("Je le lis tranquillement, et merci d'avoir pris le temps de me l'écrire.");
-      if (question) question.hidden = true; ouvrir.hidden = true; form.hidden = true; merci.hidden = false; merci.focus();
+      if (question) question.hidden = true;
+      form.hidden = true;
+      if (merci) { merci.hidden = false; merci.focus(); }
       compter("wrap-mot", { email: email ? "oui" : "non" });
       return;
     }
