@@ -560,9 +560,17 @@ const BORNES = { heures: 9000, jours_actifs: 366, serie_max: 366, mois: 12, proj
    des entiers bornés, parce qu'une échelle de 1e9 figeait le navigateur en dessinant autant de barres */
 const nombreOu = (v) => (v == null || v === "" || typeof v === "boolean" || Array.isArray(v) || (typeof v === "object") ? null : Number.isFinite(+v) ? +v : null);
 const entierBorne = (v, min, max) => { const n = nombreOu(v); return n == null ? null : Math.round(n) >= min && Math.round(n) <= max ? Math.round(n) : null; };
+/* un compte négatif ou impossible (plus d'heures que l'année n'en compte, plus de 366 jours) ne s'affiche pas, au lieu de « -40 heures » ou de
+   « 98 milliards d'heures » : la valeur passe à null et sa carte ou sa section se masque, comme une donnée absente */
+const borne = (o, k, max) => { if (o && typeof o === "object" && !Array.isArray(o) && o[k] != null) { const n = nombreOu(o[k]); o[k] = n != null && n >= 0 && n <= max ? n : null; } };
 const normaliser = (D) => {
   const p = D && D.profil;
   if (p && typeof p === "object" && !Array.isArray(p)) { const sur = entierBorne(p.sur, 2, 10) || 5; p.sur = sur; p.niveau = entierBorne(p.niveau, 1, sur); }
+  const h = D && D.heures;
+  if (h && typeof h === "object") { borne(h, "total", 8784); borne(h, "jours_actifs", 366); if (h.estimation && typeof h.estimation === "object") ["retenue", "basse", "haute"].forEach((k) => borne(h.estimation, k, 8784)); }
+  if (D && D.calendrier) { borne(D.calendrier, "n", 366); borne(D.calendrier, "serie_max", 366); }
+  if (D && D.recus) ["merci", "stp", "desole", "raison", "questions", "interruptions", "jurons"].forEach((k) => borne(D.recus, k, 1e7));
+  if (D && D.flop) borne(D.flop, "n", 1000);
   return D;
 };
 const aboutisDe = (D) => {
