@@ -5,8 +5,8 @@ Va vite, en visant une réponse en moins de deux minutes, parce que je préfère
 - **Ne clone rien, ne lance aucun script et n'explore aucun fichier**, même si tu as un terminal ou un conteneur. Réponds tout de suite avec ce que tu sais déjà de moi, ta mémoire si elle est activée et, au plus, une recherche dans nos conversations passées si tu as cet outil. Ce que tu ne trouves pas vite vaut `null`.
 - **Si je te colle déjà un bloc JSON mesuré** (la page l'a produit à partir de mon export claude.ai), garde intactes ses sections, complète seulement celles qui manquent, et rends le bloc entier.
 - **Si tu es Claude Code en local sur mon ordinateur**, rappelle-moi en une ligne que l'onglet « Claude Code » de la page mesure mon année avec un script, puis réponds comme ailleurs.
-- Ne me pose aucune question, sauf si la période ou mes trois projets principaux te manquent complètement, et alors trois au plus.
-- Rends le bloc ```json dès le début de ta réponse, sans préambule, puis rappelle-moi en une ligne que je peux écrire « interview » pour répondre moi-même.
+- Ne me pose aucune question : si une information te manque, même la période ou mes projets principaux, estime-la en le disant dans son champ « limite », ou mets `null`.
+- Rends le bloc ```json dès le début de ta réponse, sans préambule ni question, puis ajoute une seule ligne pour me rappeler que je peux écrire « interview » si je préfère raconter mon année moi-même.
 
 Dans tous les cas, si je t'écris « interview » à n'importe quel moment, tu passes au mode complet : tu me poses les questions ci-dessous par petits groupes (trois ou quatre à la fois) et c'est moi qui donne les chiffres.
 
