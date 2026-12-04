@@ -183,6 +183,11 @@ function parallax() {
   run();
 }
 
+/* au doigt, sans clavier ni survol, un texte dont la copie est refusée se copie par un appui long, si bien que l'aide le dit au lieu de parler du clavier
+   (recette des freins du 2026-12-04, navigateurs intégrés et permission refusée) */
+const auDoigtSeul = matchMedia("(hover: none) and (pointer: coarse)").matches;
+/* le navigateur intégré d'une app (Instagram, Facebook, LinkedIn, TikTok…) et celui de DuckDuckGo, où la copie et le retour depuis l'app Claude calent le plus souvent */
+const APP_INTEGREE = /Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|DuckDuckGo/i.test(navigator.userAgent);
 /* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page ; la classe plein en fait le bouton principal (fond jaune
    au lieu du contour), et toast remplace le message habituel de la copie */
 const copyBtn = (prompt, nom, label = $t("Copier le prompt"), cls = "", toast = "") => prompt ? `<span class="copie"><button class="btn ${/\bplein\b/.test(cls) ? "" : "outline "}copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"${toast ? ` data-toast="${esc(toast)}"` : ""}><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
@@ -199,7 +204,12 @@ document.addEventListener("click", async (e) => {
     await fondu(b, $t("Copié"));
     setTimeout(async () => { await fondu(b, b.dataset.label); b.classList.remove("balaye"); delete b.dataset.busy; }, 1800);
   }
-  catch { Ret.son("erreur"); etat.textContent = $t("Copie refusée par ton navigateur, mais pas de panique : sélectionne le texte ci-dessous et copie-le."); etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`); }
+  catch {
+    Ret.son("erreur");
+    etat.textContent = auDoigtSeul ? $t("Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte ci-dessous, puis Tout sélectionner et Copier.") : $t("Copie refusée par ton navigateur, mais pas de panique : sélectionne le texte ci-dessous et copie-le.");
+    /* un second refus ne pose pas un second exemplaire du prompt */
+    if (!(etat.nextElementSibling && etat.nextElementSibling.matches("textarea[readonly]"))) etat.insertAdjacentHTML("afterend", `<textarea readonly rows="6">${esc(b.dataset.prompt)}</textarea>`);
+  }
 });
 
 /* Ce que fait un outil, en huit mots au plus : le champ desc du bloc d'abord, sinon ce petit dictionnaire des outils connus, sinon rien */
@@ -440,7 +450,7 @@ const AIDE_COLLAGE = {
   autre: $t("Rien de grave, ce bloc n'est pas celui du Wrapped, il vient sûrement d'une autre réponse : recopie celle que Claude t'a donnée juste après le prompt du Wrapped, puis recolle-la ici."),
   prompt: $t("Rien de grave, tu as recollé le prompt ici : colle-le d'abord dans une nouvelle conversation avec Claude, puis recolle la réponse qu'il te rend."),
   morceau: $t("Ce morceau complète un Wrapped déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début."),
-  maigre: $t("Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, puis recolle sa réponse ici.")
+  maigre: $t("Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, ou écris-lui « interview » et réponds à ses questions, puis recolle sa réponse ici.")
 };
 /* un bloc valide peut être incomplet : on compte les sections qui ont de quoi s'afficher, et un bloc qui n'en a aucune ne fait pas de Wrapped */
 const plein = (x) => x != null && x !== "" && !(Array.isArray(x) && !x.length) && !(typeof x === "object" && !Array.isArray(x) && !Object.keys(x).length);
@@ -1566,7 +1576,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   }
   /* dans le navigateur intégré d'une app (Instagram, Facebook, LinkedIn, TikTok…), les fichiers téléchargés perdent souvent leur nom ou ne s'enregistrent pas :
      une ligne sous l'export propose d'ouvrir la page dans le vrai navigateur */
-  if (/Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent) && $("#copie-etat")) {
+  if (APP_INTEGREE && $("#copie-etat")) {
     const n = document.createElement("p"); n.className = "note app-integree"; n.textContent = $t("Pour enregistrer tes cartes avec leur nom, ouvre cette page dans Safari ou Chrome depuis le menu de l'app.");
     $("#copie-etat").insertAdjacentElement("beforebegin", n);
   }
@@ -1741,6 +1751,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
      une seule zone où recoller un bloc complet ou une section, que la page range dans le Wrapped sans l'effacer. Dans les deux, l'aide pas à pas se déplie en bas. */
   const onglets = [...dlg.querySelectorAll('[role="tab"]')], aide = $("#aide"), message = $("#erreur-json"), cta = dlg.querySelector(".wd-cta");
   const choisirOnglet = (o) => { onglets.forEach((x) => { const on = x === o; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; }); dire(""); };
+  /* la zone où l'on colle (#json, #json-code ou #json-maj), jamais le prompt en lecture seule que l'étape 1 affiche quand le navigateur refuse la copie :
+     lu à sa place, un bloc valide était refusé comme un prompt recollé (recette des freins du 2026-12-04) */
+  const zoneDe = (panneau) => (panneau && panneau.querySelector("textarea:not([readonly])")) || $("#json-code");
   /* le message d'aide : jamais une cause technique, toujours ce qu'on fait maintenant, avec le lien vers le pas à pas quand ça coince */
   const dire = (texte, champ = null, avecAide = false) => {
     message.replaceChildren();
@@ -1789,7 +1802,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* copier un texte affiché en clair (commandes, plan B) : la page garde le texte sous les yeux, et si le navigateur refuse, elle le sélectionne pour un copier à la main */
   const copierTexte = async (source, etatEl, bravo) => {
     try { await navigator.clipboard.writeText(source.textContent); etatEl.textContent = ""; Ret.toast({ texte: bravo, son: "copie" }); return true; }
-    catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(source); s.removeAllRanges(); s.addRange(r); etatEl.textContent = $t("Ton navigateur a bloqué la copie, alors le texte est sélectionné : copie-le avec ton clavier."); Ret.son("erreur"); return false; }
+    catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents(source); s.removeAllRanges(); s.addRange(r); etatEl.textContent = auDoigtSeul ? $t("Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte, puis Tout sélectionner et Copier.") : $t("Ton navigateur a bloqué la copie, alors le texte est sélectionné : copie-le avec ton clavier."); Ret.son("erreur"); return false; }
   };
   $("#copier-commandes").addEventListener("click", async () => { if (await copierTexte($("#commandes"), $("#etat-commandes"), $t("Copié, et la dernière commande copiera ton bloc à son tour."))) compter("wrap-debut", { chemin: "claude-code" }); });
   $("#copier-planb").addEventListener("click", async () => { if (await copierTexte($("#planb"), $("#etat-planb"), $t("Copié : colle-le dans une nouvelle conversation, puis recolle ici le bloc que Claude te rend."))) compter("wrap-planb"); });
@@ -1807,21 +1820,44 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   ["#effacer", "#recommencer"].forEach((s) => { const b = $(s); if (b) b.addEventListener("click", demanderSuppression); });
   let promptTexte = null;
   /* le prompt de la langue de la page : prompt-wrap-en.md en anglais */
-  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md?v=50" : "prompt-wrap.md?v=50"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
+  const chargerPrompt = async () => { if (promptTexte) return promptTexte; const r = await fetch(EN ? "prompt-wrap-en.md?v=54" : "prompt-wrap.md?v=54"); if (!r.ok) throw new Error("prompt"); return (promptTexte = await r.text()); };
+  /* le prompt copié est retenu deux heures dans ce navigateur : un téléphone recharge souvent la page au retour de l'app Claude, surtout dans le navigateur
+     d'une app, et la boîte se rouvre alors sur l'étape du collage au lieu de tout reprendre ; un collage réussi l'oublie (recette des freins du 2026-12-04) */
+  const CLE_COPIE = "wrap-prompt-copie", DUREE_COPIE = 2 * 36e5;
+  const retenirCopie = () => { try { localStorage.setItem(CLE_COPIE, String(Date.now())); } catch {} };
+  const oublierCopie = () => { try { localStorage.removeItem(CLE_COPIE); } catch {} const l = $("#retour-prompt"); if (l && !l.hidden) { l.hidden = true; $("#json").setAttribute("aria-describedby", "erreur-json confid"); } };
+  const copieRecente = () => { let t = 0; try { t = +localStorage.getItem(CLE_COPIE) || 0; } catch {} if (t && Date.now() - t < DUREE_COPIE) return true; if (t) oublierCopie(); return false; };
   /* le prompt ne se charge pas (réseau) : le plan B de l'aide fait le même travail ; la copie est refusée : le prompt s'affiche, sélectionné, pour un copier à la main */
   $("#copier-interview").addEventListener("click", async () => {
     compter("wrap-debut", { chemin: "prompt" });
     const b = $("#copier-interview"), e = $("#etat-interview");
     let texte = promptTexte;
     if (!texte) { enCours(e, $t("Le prompt arrive…")); try { texte = await chargerPrompt(); } catch { e.textContent = ""; dire($t("Le prompt ne s'est pas chargé, sûrement une connexion qui a calé : réessaie dans un instant, ou prends le prompt du plan B dans l'aide, qui fait le même travail."), null, true); return; } }
-    try { await navigator.clipboard.writeText(texte); e.textContent = ""; Ret.toast({ texte: $t("Prompt copié : colle-le dans une nouvelle conversation avec Claude, puis reviens coller sa réponse ici."), son: "copie" }); b.classList.add("fait"); }
+    try { await navigator.clipboard.writeText(texte); e.textContent = ""; retenirCopie(); Ret.toast({ texte: $t("Prompt copié : colle-le dans une nouvelle conversation avec Claude, puis reviens coller sa réponse ici."), son: "copie" }); b.classList.add("fait"); }
     catch {
-      e.textContent = $t("Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier."); Ret.son("erreur");
+      e.textContent = auDoigtSeul ? $t("Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte juste en dessous, puis Tout sélectionner et Copier.") : $t("Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier."); Ret.son("erreur");
       let t = $("#prompt-a-copier");
-      if (!t) { t = document.createElement("textarea"); t.id = "prompt-a-copier"; t.className = "wd-zone"; t.readOnly = true; t.rows = 6; t.setAttribute("aria-label", $t("Le prompt, à copier")); e.insertAdjacentElement("afterend", t); }
+      /* le prompt à copier à la main est en lecture seule, et sa copie compte comme celle du bouton pour le retour depuis l'app Claude */
+      if (!t) { t = document.createElement("textarea"); t.id = "prompt-a-copier"; t.className = "wd-zone"; t.readOnly = true; t.rows = 6; t.setAttribute("aria-label", $t("Le prompt, à copier")); t.addEventListener("copy", retenirCopie); e.insertAdjacentElement("afterend", t); }
       t.value = texte; t.focus(); t.select();
     }
   });
+  /* dans le navigateur d'une app, la copie et le retour depuis l'app Claude calent souvent : l'étape 1 propose d'ouvrir la page dans le vrai navigateur */
+  if (APP_INTEGREE) {
+    const n = document.createElement("p"); n.className = "wd-info-texte"; n.id = "note-app";
+    n.textContent = $t("Pour copier le prompt et retrouver cette page au retour, ouvre-la dans Safari ou Chrome depuis le menu de l'app.");
+    $("#copier-interview").insertAdjacentElement("beforebegin", n);
+  }
+  /* le retour depuis l'app Claude : le prompt copié il y a moins de deux heures et aucun Wrapped affiché, la page rechargée rouvre la boîte sur l'étape
+     du collage avec une ligne qui le dit ; au doigt, le focus reste sur le titre de la boîte, pour ne pas faire surgir le clavier ni zoomer la page */
+  if (!stock && copieRecente()) {
+    compter("wrap-cta", { mode: "retour" });
+    ouvrirBoite(false); choisirOnglet($("#onglet-prompt"));
+    const ligne = $("#retour-prompt"), zoneP = $("#json"), corps = $("#coller .wd-corps"), etape = zoneP.closest("li");
+    ligne.hidden = false; zoneP.setAttribute("aria-describedby", "retour-prompt erreur-json confid");
+    if (corps && etape) corps.scrollTop += etape.getBoundingClientRect().top - corps.getBoundingClientRect().top - 12;
+    if (!auDoigtSeul) zoneP.focus({ preventScroll: true });
+  }
   /* Import d'un export claude.ai (Réglages → Confidentialité → Exporter les données) : conversations.json, seul ou dans le zip reçu par e-mail, lu et mesuré dans le navigateur. C'est le chemin mesuré de celles et ceux qui n'ont pas Claude Code : app, site, mobile, Claude dans Chrome. Rien ne part : le fichier est lu en mémoire, le bloc produit va dans le stockage local. */
   const extraireDuZip = async (file, nom) => {
     const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), td = new TextDecoder();
@@ -1901,6 +1937,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         /* un export importé est un nouveau Wrapped, qui suit le même parcours que le prompt et Claude Code (2026-12-04) : sur opaline.design, l'écran
            « Ton Wrapped est prêt ! » d'abord, avec les mêmes cases et le même repli si le serveur ne répond pas ; sans serveur, le Wrapped s'affiche
            aussitôt, et dans les deux cas afficherWrap efface l'accord du Wrapped précédent quand il n'y en a pas de nouveau */
+        oublierCopie();
         if (!leadUrl) { setTimeout(() => afficherWrap(d, "import", false), reduce ? 0 : 450); return; }
         attente = { d, chemin: "import" };
         setTimeout(() => { etatExport.textContent = ""; fichier.value = ""; ouvrirEcranEmail("wrap"); }, reduce ? 0 : 450);
@@ -1973,10 +2010,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const maj = dlg.classList.contains("maj");
     const panneau = maj ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
     if (!panneau || panneau.id === "panneau-export") { dire($t("Choisis ton fichier, et ton Wrapped s'affiche tout seul."), $("#btn-export")); return; }
-    const zone = panneau.querySelector("textarea"), sp = sansPrompt(zone.value), r = extraireBloc(sp.texte);
+    const zone = zoneDe(panneau), sp = sansPrompt(zone.value), r = extraireBloc(sp.texte);
     if (!r.bloc && sp.prompt) { compter("wrap-refus", { chemin: "collage", raison: "prompt" }); dire(AIDE_COLLAGE.prompt, zone, true); return; }
     if (!r.bloc) {
       if (r.raison !== "vide" && SORTIE_TERMINAL.test(zone.value)) { compter("wrap-refus", { chemin: "collage", raison: "terminal" }); direTerminal(zone); return; }
+      if (r.raison !== "vide" && panneau.id !== "panneau-code" && !sp.texte.includes("{")) { compter("wrap-refus", { chemin: "collage", raison: "sans-bloc" }); direSansBloc(zone); return; }
       if (r.raison !== "vide") compter("wrap-refus", { chemin: "collage", raison: r.raison });
       dire(r.raison === "vide" ? (maj ? $t("Colle d'abord ce que Claude t'a rendu juste au-dessus, et ton Wrapped se met à jour aussitôt.") : $t("Colle d'abord la réponse de Claude juste au-dessus, et ton Wrapped s'affiche aussitôt.")) : AIDE_COLLAGE[r.raison], zone, r.raison !== "vide");
       return;
@@ -1987,6 +2025,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       d = Object.assign({}, stock, d); meme = true;
     } else if (maj && memeWrap(stock, d)) { d = Object.assign({}, stock, d); meme = true; }
     if (!sectionsUtiles(d)) { compter("wrap-refus", { chemin: "collage", raison: "maigre" }); dire(AIDE_COLLAGE.maigre, zone, true); return; }
+    oublierCopie();
     const chemin = maj ? "mise-a-jour" : panneau.id === "panneau-code" ? "claude-code" : "collage";
     if (maj) compter("wrap-maj", { morceau: r.morceau ? "oui" : "non" });
     dire(""); Ret.son("collage"); cta.setAttribute("aria-disabled", "true"); enCours(cta, maj ? $t("Bien reçu, ton Wrapped se met à jour…") : $t("Bien reçu, ton année arrive…"));
@@ -2008,12 +2047,31 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     bi.addEventListener("click", () => fichierWrap.click());
     actions.append(bc, bi); message.append(pre, actions, etatC);
   };
+  /* Claude a répondu sans aucun bloc (un tableau de questions, un refus faute d'accès à vos conversations, ou le bloc posé dans un artefact) : l'aide donne
+     la phrase à lui renvoyer, prête à copier, et dit où trouver le bloc quand Claude l'a mis dans le panneau de droite (recette des freins du 2026-12-04) */
+  const direSansBloc = (zone) => {
+    dire($t("Rien de grave, Claude ne t'a pas encore rendu son bloc : envoie-lui cette phrase, puis recolle sa réponse ici."), zone);
+    const pre = document.createElement("pre"), code = document.createElement("code"), actions = document.createElement("div"), etatC = document.createElement("span"), panneauDroit = document.createElement("p");
+    pre.className = "wd-code"; code.textContent = $t("Ne me pose pas de questions : estime ce qui manque et rends-moi le bloc json maintenant, dans ta réponse et pas dans un artefact."); pre.appendChild(code);
+    actions.className = "wd-aide-actions"; etatC.className = "wd-etat"; etatC.setAttribute("role", "status");
+    const bc = document.createElement("button"); bc.type = "button"; bc.className = "btn outline"; bc.id = "copier-relance"; bc.textContent = $t("Copier la phrase");
+    bc.addEventListener("click", () => copierTexte(code, etatC, $t("Copié : envoie-la à Claude, puis recolle sa réponse ici.")));
+    actions.append(bc);
+    panneauDroit.textContent = $t("Si Claude a ouvert un panneau à droite, copie le bloc depuis ce panneau.");
+    message.append(pre, actions, etatC, panneauDroit);
+    /* au téléphone, l'aide tombe sous le champ, hors de l'écran : la boîte défile juste assez pour la montrer, sans perdre son début de vue ; d'un coup,
+       parce que Safari annule un défilement doux lancé juste après le toucher */
+    requestAnimationFrame(() => {
+      const c = $("#coller .wd-corps"), m = message.getBoundingClientRect(), r = c.getBoundingClientRect(), bas = m.bottom - r.bottom + 48, haut = m.top - r.top - 12;
+      if (bas > 0) c.scrollTop += Math.min(bas, haut);
+    });
+  };
   /* importer wrap.json : le fichier va dans la zone de l'onglet ouvert, puis suit le même chemin qu'un collage */
   const fichierWrap = $("#fichier-wrap");
   const importerWrap = async (f) => {
     let t = ""; try { t = await f.text(); } catch {}
     const panneau = dlg.classList.contains("maj") ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
-    const zone = (panneau && panneau.querySelector("textarea")) || $("#json-code");
+    const zone = zoneDe(panneau);
     zone.value = t; compter("wrap-debut", { chemin: "fichier-wrap" });
     $("#coller").requestSubmit();
   };
@@ -2023,6 +2081,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* ancre : « debut » (le hero) par défaut, « resultat » après l'écran de l'e-mail, pour arriver directement au début du résultat */
   const afficherWrap = (d, chemin, garde, ancre = "debut", envoye = false) => {
     if (garde) garderAccord(d, envoye); else oublierAccord();
+    oublierCopie();
     localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", chemin);
     location.hash = "#" + ancre; location.reload();
   };
@@ -2270,8 +2329,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const viaExport = D.source === "export claude.ai";
     const tout = viaExport ? $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les tout de suite, sans me poser de question, à partir de ce que tu sais de moi et de nos échanges, et remplis tous les champs que tu peux : dès que tu as une base, estime le chiffre au lieu de l'omettre en l'écrivant comme une estimation dans le champ « limite » de sa section, et n'omets que ce sur quoi tu n'as aucune base, sans rien inventer. Garde intactes les sections déjà mesurées. Réponds uniquement par UN SEUL bloc de code JSON complet, au même schéma (clés manquantes : {cles}), sans aucun texte avant ou après.", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}` : promptManques(ids);
     $("#manques-copie").innerHTML = copyBtn(tout, $t("Le prompt"), $t("Copier le prompt"), "plein", $t("Prompt copié : colle-le dans Claude, puis colle sa réponse juste en dessous."));
-    $("#manques-note").textContent = viaExport ? $t("Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse.")
-      : ids.length > 1 ? $t("Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes.", { n: ids.length }) : $t("Claude peut retrouver cette section en une seule réponse, en deux gestes.");
+    $("#manques-note").textContent = viaExport ? $t("Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse ou, si sa mémoire est coupée, en te posant ses questions quand tu lui écris « interview ».")
+      : ids.length > 1 ? $t("Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.", { n: ids.length }) : $t("Claude peut retrouver cette section en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.");
     $("#manques").hidden = false;
   }
 
@@ -2368,7 +2427,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
   if (!reduce && empile) {
     let rafP = 0;
-    const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
+    /* la part recouverte se compte depuis le bas de la section, et non depuis le bas de l'écran : sur un grand écran, une section plus basse que la fenêtre
+       (le mot doux, 722 px sous 1 300) restait assombrie tant que la suivante pointait sous elle, si bien que la carte postale gardait en permanence un filtre
+       posé sur toute la section collante, son papier mesuré à 213 au lieu de 247 (retour d'Opaline du 2026-12-04, écran de 2 600 px) ; une section plus haute
+       que l'écran, collée par son bas, garde exactement le même voile qu'avant */
+    const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1], r = s.getBoundingClientRect(); const p = n ? Math.min(1, Math.max(0, (r.bottom - n.getBoundingClientRect().top) / Math.min(vh, r.height || vh))) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
   }
   /* le bandeau prend la couleur de la section qu'il recouvre : il lit la section collée sous lui et reprend la tranche exacte de son dégradé

@@ -783,6 +783,9 @@ body.perso #faq { display: none; }
 .wd-etape .erreur { margin: 0; min-height: 0; }
 .wd-etape .erreur:empty { display: none; }
 #copier-interview.fait { background: var(--encre); color: var(--creme); box-shadow: none; }
+/* « Ouvrir Claude » sous le bouton de copie, et la ligne du retour depuis l'app Claude, sur le ciel comme les messages de la boîte */
+.wd-etape > .lien { display: inline-flex; align-items: center; font-weight: 700; color: var(--encre); }
+.wd-retour { background: var(--ciel); color: var(--encre); }
 .wd-depot { display: grid; justify-items: center; gap: 12px; padding: 36px 20px; border: 1.5px dashed rgb(21 29 43 / .35); border-radius: 20px; text-align: center; transition: background-color 250ms cubic-bezier(.2, 0, 0, 1), border-color 250ms cubic-bezier(.2, 0, 0, 1); }
 .wd-depot.survol { background: rgb(255 224 104 / .45); border-color: var(--encre); }
 .wd-ico-xl svg { width: 36px; height: 36px; }
@@ -1738,9 +1741,11 @@ svg.logo-x { fill: currentColor; stroke: none; }
 .toast.change .toast-ico { animation: toast-ico 260ms var(--courbe-expo); }
 @keyframes toast-ico { from { opacity: 0; scale: .6; } }
 .toast-texte { margin: 0; min-width: 0; font: 500 .9375rem/1.4 var(--police-texte); letter-spacing: 0; text-wrap: pretty; }
-/* sur un téléphone, la pile laisse libre la colonne des boutons du coin, à droite */
+/* sur un téléphone, la pile laisse libre la colonne des boutons du coin, à droite, et passe sous le bandeau quand elle couvrirait un bouton marqué
+   data-evite-toast, comme l'envoi du mot doux (retours.js, recette des freins du 2026-12-04) */
 @media (max-width: 600px) {
   .toasts { left: max(16px, env(safe-area-inset-left)); right: calc(max(16px, env(safe-area-inset-right)) + 60px); width: auto; translate: none; }
+  .toasts.haut { top: calc(56px + var(--sp-12)); bottom: auto; }
 }
 /* sous mouvement réduit, le toast apparaît et part sans aucun mouvement ni flou */
 @media (prefers-reduced-motion: reduce) {

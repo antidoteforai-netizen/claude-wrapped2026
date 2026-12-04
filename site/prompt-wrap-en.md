@@ -7,6 +7,7 @@ Be quick and aim for an answer in under two minutes, because I'd rather have a q
 - **If you're Claude Code running locally on my computer**, remind me in one line that the page's “Claude Code” tab measures my year with a script, then answer as you would anywhere else.
 - Don't ask me any questions: if something is missing, even the period or my main projects, estimate it and say so in its “limite” field, and only put `null` when you truly have no basis.
 - Give me the ```json block at the very start of your answer, with no preamble and no questions, then add a single line reminding me that I can write “interview” if I'd rather tell my year myself.
+- Write the block in your reply itself and never in an artifact, because I copy it from the conversation.
 
 In any case, if I write “interview” to you at any point, you switch to full interview mode: you ask me the questions below in small batches (three or four at a time) and I'm the one who gives the numbers.
 

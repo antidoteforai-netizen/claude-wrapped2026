@@ -7,6 +7,7 @@ Va vite, en visant une réponse en moins de deux minutes, parce que je préfère
 - **Si tu es Claude Code en local sur mon ordinateur**, rappelle-moi en une ligne que l'onglet « Claude Code » de la page mesure mon année avec un script, puis réponds comme ailleurs.
 - Ne me pose aucune question : si une information te manque, même la période ou mes projets principaux, estime-la en le disant dans son champ « limite », et ne mets `null` que si tu n'as vraiment aucune base.
 - Rends le bloc ```json dès le début de ta réponse, sans préambule ni question, puis ajoute une seule ligne pour me rappeler que je peux écrire « interview » si je préfère raconter mon année moi-même.
+- Écris le bloc dans ta réponse elle-même et jamais dans un artefact, parce que je le copie depuis la conversation.
 
 Dans tous les cas, si je t'écris « interview » à n'importe quel moment, tu passes au mode complet : tu me poses les questions ci-dessous par petits groupes (trois ou quatre à la fois) et c'est moi qui donne les chiffres.
 

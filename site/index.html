@@ -29,7 +29,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=54">
 <!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
 <script type="application/ld+json">
 {
@@ -242,7 +242,9 @@
         <a class="btn outline vitrine-only" href="#exemple">Voir l'exemple d'abord ↓</a>
       </div>
       <p class="mode exemple mesure-only">Tu regardes l'année d'Opaline, et la tienne t'attend juste là.</p>
-      <p class="mode vitrine-only">Gratuit, sans aucun lien avec Anthropic.</p>
+      <!-- sur opaline.design, la ligne dit aussi que le résultat arrive par e-mail, pour que l'écran de l'e-mail ne surprenne personne (recette des freins du 2026-12-04) -->
+      <p class="mode vitrine-only si-lead">Gratuit et sans aucun lien avec Anthropic, ton résultat arrive par e-mail.</p>
+      <p class="mode vitrine-only sans-lead">Gratuit, sans aucun lien avec Anthropic.</p>
       <p class="mode perso">Ton Wrapped reste dans ce navigateur. <button class="lien" id="effacer" type="button">Effacer mon Wrapped</button></p>
     </div>
   </section>
@@ -583,7 +585,7 @@
     <div class="wrap manques-grille">
       <div class="manques-corps">
         <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
-        <p class="note" id="manques-note">Claude peut les retrouver en une seule réponse, en deux gestes.</p>
+        <p class="note" id="manques-note">Claude peut les retrouver en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.</p>
         <ul class="manques-puces" id="manques-liste" aria-label="Sections à compléter"></ul>
         <ol class="manques-etapes">
           <li class="manques-etape">
@@ -711,7 +713,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <label class="kit-consent" id="mot-accord" hidden><input type="checkbox" name="consentement"><span>J'accepte aussi qu'Opaline garde mon e-mail chez Brevo pour m'envoyer ses prochaines ressources, et un mot à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a> suffit pour le retirer.</span></label>
           <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
           <p class="mot-erreur" id="mot-erreur" role="alert"></p>
-          <button class="btn mot-envoyer" type="submit">Envoyer un mot doux</button>
+          <button class="btn mot-envoyer" type="submit" data-evite-toast>Envoyer un mot doux</button>
         </form>
         <div class="mot-merci" id="mot-merci" hidden tabindex="-1">
           <p class="mot-merci-titre"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Bien reçu, et tu viens de me faire sourire !</p>
@@ -780,6 +782,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
             <div class="wd-etape">
               <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></span><b>Copie le prompt</b></div>
               <button class="btn outline" id="copier-interview" type="button" aria-describedby="resume-prompt">Copier le prompt</button>
+              <a class="lien" id="ouvrir-claude" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude<span class="sr-only"> (nouvel onglet)</span></a>
               <span class="wd-etat" id="etat-interview" role="status" aria-live="polite"></span>
               <!-- ce que le prompt demande à Claude, en une phrase tirée du prompt lui-même (retour d'un testeur, 2026-12-04) -->
               <p class="wd-info-texte" id="resume-prompt">Claude y retrouve tes heures, tes projets, tes outils, ton rythme et tes modèles, et tes conversations ne passent jamais par cette page.</p>
@@ -816,6 +819,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
             <span class="wd-num" aria-hidden="true">3</span>
             <div class="wd-etape">
               <div class="wd-ligne"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/></svg></span><label for="json"><b>Colle sa réponse ici</b></label></div>
+              <!-- le retour depuis l'app Claude, quand la page s'est rechargée : app.js la montre et la relie au champ -->
+              <p class="wd-info-texte wd-retour" id="retour-prompt" hidden>Ton prompt est copié : colle ici la réponse de Claude.</p>
               <textarea id="json" rows="5" spellcheck="false" placeholder="Toute sa réponse, même avec du texte autour" aria-describedby="erreur-json confid"></textarea>
             </div>
           </li>
@@ -998,8 +1003,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=53"></script>
-<script src="retours.js?v=36"></script>
-<script src="app.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
+<script src="retours.js?v=54"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>

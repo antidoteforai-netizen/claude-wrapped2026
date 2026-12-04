@@ -131,7 +131,31 @@
     zone.style.setProperty("--h0", `${pile[0] ? pile[0].el.scrollHeight : 0}px`);
     zone.style.setProperty("--ht", `${Math.max(0, y - ECART)}px`);
     zone.style.setProperty("--n", String(Math.min(pile.length, LIMITE)));
+    eviterBientot();
   };
+  /* au téléphone, la pile ne couvre jamais un bouton marqué data-evite-toast (l'envoi du mot doux) ni le champ où l'on écrit : quand elle tomberait dessus
+     en bas de l'écran, elle passe en haut, sous le bandeau (.toasts.haut), et redescend dès que la voie est libre ; dans une boîte ouverte, rien ne change
+     (recette des freins du 2026-12-04, le toast « Ton Wrapped est prêt » posé sur le bouton du mot doux à 390 px) */
+  const etroit = matchMedia("(max-width: 600px)");
+  let rafE = 0, ecartBas = 16;
+  const eviter = () => {
+    rafE = 0;
+    if (!zone) return;
+    let haut = false;
+    if (pile.length && zone.parentElement === document.body && etroit.matches) {
+      /* la hauteur visée de la pile, et non celle de la zone, qui s'anime encore quand un toast vient d'arriver */
+      const zr = zone.getBoundingClientRect(), h = pile[0].el.offsetHeight + (Math.min(pile.length, LIMITE) - 1) * 10;
+      /* l'écart réel au bas de l'écran (zone de sécurité comprise) se mesure quand la pile est en bas, et sert ensuite à savoir si elle peut y revenir */
+      if (!zone.classList.contains("haut")) ecartBas = innerHeight - zr.bottom;
+      const basB = innerHeight - ecartBas, basH = basB - h - ECART, hautH = 56 + 12, hautB = hautH + h + ECART;
+      const cibles = [...document.querySelectorAll("[data-evite-toast]")], actif = document.activeElement;
+      if (actif && actif.matches("input, textarea, select") && !zone.contains(actif)) cibles.push(actif);
+      const couvre = (a, b) => cibles.some((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > a && r.top < b && r.right > zr.left && r.left < zr.right; });
+      haut = couvre(basH, basB) && !couvre(hautH, hautB);
+    }
+    zone.classList.toggle("haut", haut);
+  };
+  const eviterBientot = () => { if (!rafE) rafE = requestAnimationFrame(eviter); };
   const remplir = (t, o) => {
     if (o.etat) t.etat = o.etat;
     t.el.dataset.etat = t.etat;
@@ -202,6 +226,8 @@
     zone.addEventListener("focusout", (e) => { if (!zone.contains(e.relatedTarget)) deplier(false); });
     document.addEventListener("visibilitychange", () => pile.forEach(document.hidden ? suspendre : demarrer));
     addEventListener("resize", ranger);
+    addEventListener("scroll", () => { if (pile.length) eviterBientot(); }, { passive: true });
+    document.addEventListener("focusin", eviterBientot); document.addEventListener("focusout", eviterBientot);
   }
 
   window.Retours = { toast, fermer, son, celebrer, sons: SONS, volume: VOLUME, $t };

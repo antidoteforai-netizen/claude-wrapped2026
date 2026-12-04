@@ -105,15 +105,15 @@
     "Des sections attendent tes chiffres": "Some sections are waiting for your numbers",
     "Ces sections restent masquées tant que leurs chiffres manquent, alors copie le prompt d'une section, colle-le dans Claude et recolle sa réponse avec le bouton juste en dessous.": "These sections stay hidden until their numbers come in, so copy a section's prompt, paste it into Claude and paste its answer back with the button just below.",
     "Recoller ma réponse": "Paste my answer back",
-    "Claude peut les retrouver en une seule réponse, en deux gestes.": "Claude can fill them in with a single answer, in two steps.",
+    "Claude peut les retrouver en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.": "Claude can fill them in with a single answer, in two steps, and if its memory is turned off, write “interview” to it and answer its questions.",
     "Sections à compléter": "Sections to fill in",
     "Copie le prompt": "Copy the prompt",
     "Colle-le dans Claude, là où tu lui parles le plus : il te rend un seul bloc de code, sans te poser de questions.": "Paste it into Claude, wherever you talk to it most: it returns a single code block, without asking you any questions.",
     "Compléter mon Wrapped": "Complete my Wrapped",
     "Prompt copié : colle-le dans Claude, puis colle sa réponse juste en dessous.": "Prompt copied: paste it into Claude, then paste its answer right below.",
-    "Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse.": "Your export gave the hours, the months, the rhythm and your first request, and Claude can fill in the rest with a single answer.",
-    "Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes.": "Claude can fill in these {n} sections with a single answer, in two steps.",
-    "Claude peut retrouver cette section en une seule réponse, en deux gestes.": "Claude can fill in this section with a single answer, in two steps.",
+    "Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse ou, si sa mémoire est coupée, en te posant ses questions quand tu lui écris « interview ».": "Your export gave the hours, the months, the rhythm and your first request, and Claude can fill in the rest with a single answer or, if its memory is turned off, by asking you its questions when you write “interview” to it.",
+    "Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.": "Claude can fill in these {n} sections with a single answer, in two steps, and if its memory is turned off, write “interview” to it and answer its questions.",
+    "Claude peut retrouver cette section en une seule réponse, en deux gestes, et si sa mémoire est coupée, écris-lui « interview » et réponds à ses questions.": "Claude can fill in this section with a single answer, in two steps, and if its memory is turned off, write “interview” to it and answer its questions.",
     "Colle d'abord la réponse de Claude dans ce cadre.": "Paste Claude's answer into this box first.",
     ", sans lien avec Anthropic, qui édite Claude.": ", not affiliated with Anthropic, the maker of Claude.",
     "On revoit ton <em>année</em> ?": "Ready to look back on your <em>year</em>?",
@@ -529,7 +529,7 @@
     "Rien de grave, le bloc s'arrête avant la fin, ce qui arrive quand la réponse de Claude est longue : écris-lui « continue » ou « redonne le bloc en entier », puis recolle toute sa réponse ici.": "No big deal, the block stops before the end, which happens when Claude's answer is long: write “continue” or “give me the whole block again”, then paste its full answer back here.",
     "Rien de grave, le bloc est presque bon mais un caractère le gêne : écris à Claude « redonne le bloc en entier », puis recolle sa réponse ici.": "No big deal, the block is almost right but one character trips it up: write “give me the whole block again” to Claude, then paste its answer back here.",
     "Rien de grave, ce bloc n'est pas celui du Wrapped, il vient sûrement d'une autre réponse : recopie celle que Claude t'a donnée juste après le prompt du Wrapped, puis recolle-la ici.": "No big deal, this isn't the Wrapped's block, it probably comes from another answer: copy the one Claude gave you right after the Wrapped prompt, then paste it back here.",
-    "Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, puis recolle sa réponse ici.": "No big deal, your block made it here but it's almost empty: Claude didn't find enough memories of your year. Run the prompt again where you talk to Claude the most, with memory turned on, then paste its answer back here.",
+    "Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, ou écris-lui « interview » et réponds à ses questions, puis recolle sa réponse ici.": "No big deal, your block made it here but it's almost empty: Claude didn't find enough memories of your year. Run the prompt again where you talk to Claude the most, with memory turned on, or write “interview” to it and answer its questions, then paste its answer back here.",
     "Ton Wrapped est prêt avec {n} sections sur {total}, et la dernière t'attend plus bas avec son prompt.": "Your Wrapped is ready with {n} sections out of {total}, and the last one is waiting further down with its prompt.",
     "Ton Wrapped est prêt avec {n} sections sur {total}, et les {m} autres t'attendent plus bas avec leurs prompts.": "Your Wrapped is ready with {n} sections out of {total}, and the other {m} are waiting further down with their prompts.",
     "Ton e-mail, pour recevoir ton résultat": "Your email, to receive your results",
@@ -1136,6 +1136,22 @@
     "Tes {n} cartes sont enregistrées avec leur nom.": "Your {n} cards are saved with their names.",
     "Ton PDF de {n} pages est enregistré avec son nom.": "Your {n}-page PDF is saved with its name.",
     "Pour enregistrer tes cartes avec leur nom, ouvre cette page dans Safari ou Chrome depuis le menu de l'app.": "To save your cards with their names, open this page in Safari or Chrome from the app's menu."
+  });
+  /* recette des freins du 2026-12-04 : la copie refusée au doigt, la réponse de Claude sans bloc, le navigateur d'une app et le retour depuis l'app Claude,
+     ajoutés à part pour ne pas toucher aux entrées existantes */
+  Object.assign(EN, {
+    "Gratuit et sans aucun lien avec Anthropic, ton résultat arrive par e-mail.": "Free and not affiliated with Anthropic in any way, with your result sent to you by e-mail.",
+    "Ouvrir Claude<span class=\"sr-only\"> (nouvel onglet)</span>": "Open Claude<span class=\"sr-only\"> (new tab)</span>",
+    "Ton prompt est copié : colle ici la réponse de Claude.": "Your prompt is copied: paste Claude's answer here.",
+    "Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte ci-dessous, puis Tout sélectionner et Copier.": "Your browser blocked the copy: press and hold the text below, then tap Select All and Copy.",
+    "Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte, puis Tout sélectionner et Copier.": "Your browser blocked the copy: press and hold the text, then tap Select All and Copy.",
+    "Ton navigateur a bloqué la copie : garde le doigt appuyé sur le texte juste en dessous, puis Tout sélectionner et Copier.": "Your browser blocked the copy: press and hold the text just below, then tap Select All and Copy.",
+    "Pour copier le prompt et retrouver cette page au retour, ouvre-la dans Safari ou Chrome depuis le menu de l'app.": "To copy the prompt and find this page again when you come back, open it in Safari or Chrome from the app's menu.",
+    "Rien de grave, Claude ne t'a pas encore rendu son bloc : envoie-lui cette phrase, puis recolle sa réponse ici.": "No big deal, Claude hasn't given you its block yet: send it this sentence, then paste its answer here.",
+    "Ne me pose pas de questions : estime ce qui manque et rends-moi le bloc json maintenant, dans ta réponse et pas dans un artefact.": "Don't ask me any questions: estimate whatever is missing and give me the json block now, in your reply and not in an artifact.",
+    "Copier la phrase": "Copy the sentence",
+    "Copié : envoie-la à Claude, puis recolle sa réponse ici.": "Copied: send it to Claude, then paste its answer here.",
+    "Si Claude a ouvert un panneau à droite, copie le bloc depuis ce panneau.": "If Claude opened a panel on the right, copy the block from that panel."
   });
   Object.assign(TABLES.MANQUES, {
     "favoris": ["Your favorite messages", "messages_favoris.top (texte: a message of three words or fewer, in lowercase; n: how many times it was sent), five at most, and messages_favoris.source"],
