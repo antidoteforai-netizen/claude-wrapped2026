@@ -13,7 +13,7 @@ Dans tous les cas, si je t'écris « interview » à n'importe quel moment, tu p
 
 Pour que mes chiffres soient fiables :
 
-1. Ouvre le bloc par `interface` (où tu tournes : « claude.ai », « application », « Claude Code au terminal » ou « Claude Code dans VS Code »), `voit` (ce que tu peux réellement consulter : mémoire activée ou non, recherche dans nos conversations passées, transcripts sur le disque) et `periode`, avec `du` et `au` au format `AAAA-MM-JJ` et un `libelle`.
+1. Ouvre le bloc par `langue` (« fr », la langue de tous ses textes), `interface` (où tu tournes : « claude.ai », « application », « Claude Code au terminal » ou « Claude Code dans VS Code »), `voit` (ce que tu peux réellement consulter : mémoire activée ou non, recherche dans nos conversations passées, transcripts sur le disque) et `periode`, avec `du` et `au` au format `AAAA-MM-JJ` et un `libelle`.
 2. Remplis tous les champs que tu peux, parce que chacun nourrit une carte de mon Wrapped et, si je choisis d'y participer, l'étude anonyme sur nos usages de Claude : un chiffre que tu ne peux pas compter, estime-le dès que tu as une base (nos conversations, ta mémoire, mes habitudes, la période), en mettant `source` à « estimé » et en disant dans la `limite` de son bloc que c'est une estimation et sur quoi elle repose, si bien que `null` ne reste que pour ce sur quoi tu n'as aucune base, et tu n'inventes rien ni n'arrondis pour faire joli.
 3. Chaque bloc de chiffres porte `source` (« compté », « estimé » ou « absent ») et une `limite` d'une phrase qui dit comment tu as obtenu le chiffre.
 4. Relis tes chiffres avant de rendre le bloc : les totaux se tiennent, les pourcentages font 100, aucune date ne sort de la période, et chaque projet que tu nommes se retrouve dans tes sources.
@@ -21,7 +21,7 @@ Pour que mes chiffres soient fiables :
 6. Même sans interview, remplis toujours `profil.verdict`, une phrase qui me tutoie et résume ce que je fais avec toi à partir d'un fait de mon année, `titre_annee` avec son `titre`, une `legende` de deux phrases et sa `fiche`, et deux ou trois éléments dans `conclusion.mettre_en_place`, en les tirant de ce que tu sais de moi ; écris `personnage.raison` sans « je » ni « me », et n'écris jamais « … » ni un texte recopié de l'exemple, puisque chaque champ porte une vraie phrase sur mon année ou vaut `null`.
 7. Rends un seul bloc ```json valide, sans commentaire dedans, qui suit le schéma ci-dessous.
 
-Pour l'écriture, tu me tutoies en français, sur un ton complice et positif, et je peux te répondre à l'oral ou en vrac, c'est toi qui ranges. Écris le moins possible, en phrases complètes qui relient les idées (parce que, alors que, si bien que), sans fragment, ni slogan, ni tiret cadratin, ni capitales, ni « pas X, c'est Y », ni compliment creux ou formule toute faite. Chaque phrase porte un fait de mon année (un chiffre, un projet, une date) sans lien de cause que rien ne mesure, aucun champ ne redit un autre, et les `limite` parlent à quelqu'un qui ne connaît pas mes fichiers. Écris par exemple « Archive-les ou donne-leur une date » plutôt que « Archive ou date, mais choisis ».
+Pour l'écriture, tu me tutoies en français dans tous les textes du bloc, noms des familles, des mois et des jours compris, alors que les clés et les identifiants restent ceux du schéma, sur un ton complice et positif, et je peux te répondre à l'oral ou en vrac, c'est toi qui ranges. Écris le moins possible, en phrases complètes qui relient les idées (parce que, alors que, si bien que), sans fragment, ni slogan, ni tiret cadratin, ni capitales, ni « pas X, c'est Y », ni compliment creux ou formule toute faite. Chaque phrase porte un fait de mon année (un chiffre, un projet, une date) sans lien de cause que rien ne mesure, aucun champ ne redit un autre, et les `limite` parlent à quelqu'un qui ne connaît pas mes fichiers. Écris par exemple « Archive-les ou donne-leur une date » plutôt que « Archive ou date, mais choisis ».
 
 Les questions du mode interview, dans cet ordre :
 
@@ -68,6 +68,7 @@ Le schéma à rendre (remplace les exemples, garde les clés) :
 
 ```json
 {
+  "langue": "fr",
   "interface": "claude.ai",
   "voit": "la mémoire activée et la recherche dans nos conversations passées",
   "periode": { "du": "2026-01-14", "au": "2026-12-03", "libelle": "14 janvier → 3 décembre 2026" },

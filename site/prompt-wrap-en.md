@@ -13,7 +13,7 @@ In any case, if I write “interview” to you at any point, you switch to full 
 
 To keep my numbers reliable:
 
-1. Start the block with `interface` (where you're running: “claude.ai”, “app”, “Claude Code in the terminal” or “Claude Code in VS Code”), `voit` (what you can actually look at: memory on or off, search through our past conversations, transcripts on disk) and `periode`, with `du` and `au` in `YYYY-MM-DD` format and a `libelle`.
+1. Start the block with `langue` (“en”, the language of all its texts), `interface` (where you're running: “claude.ai”, “app”, “Claude Code in the terminal” or “Claude Code in VS Code”), `voit` (what you can actually look at: memory on or off, search through our past conversations, transcripts on disk) and `periode`, with `du` and `au` in `YYYY-MM-DD` format and a `libelle`.
 2. Fill in every field you can, because each one feeds a card of my Wrapped and, if I choose to take part, the anonymous study on how we use Claude: a number you can't count, estimate it as soon as you have any basis (our conversations, your memory, my habits, the period), setting `source` to “estimated” and saying in its block's `limite` that it's an estimate and what it rests on, so that `null` is only left for what you have no basis for, and you don't invent anything or round to make it look nice.
 3. Every block of numbers carries `source` (“counted”, “estimated” or “missing”) and a one-sentence `limite` that says how you got the number.
 4. Reread your numbers before giving back the block: the totals add up, the percentages make 100, no date falls outside the period, and every project you name can be found in your sources.
@@ -23,7 +23,7 @@ To keep my numbers reliable:
 
 The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips, the `type` and `secteur` of the projects, the weekday keys of `rythme.heures_par_jour`). Everything else, the text I'll read, is written in English.
 
-For the writing, address me as “you”, in English, with a playful, upbeat tone, and I may answer out loud or all in a jumble, so it's up to you to sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
+For the writing, address me as “you”, in English in every text of the block, family, month and day names included, while the keys and ids stay as the schema gives them, with a playful, upbeat tone, and I may answer out loud or all in a jumble, so it's up to you to sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
 
 The interview questions, in this order:
 
@@ -70,6 +70,7 @@ The schema to give back (replace the examples, keep the keys):
 
 ```json
 {
+  "langue": "en",
   "interface": "claude.ai",
   "voit": "its memory and your past conversations, through search",
   "periode": { "du": "2026-01-14", "au": "2026-12-03", "libelle": "January 14 → December 3, 2026" },

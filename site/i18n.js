@@ -6,7 +6,8 @@
    - ce fichier passe avant app.js : il traduit le texte fixe de la page (texte, attributs, balises meta) et donne à app.js la fonction $t,
      qui rend l'anglais d'une phrase française par sa clé (comme le useT du portfolio) et retombe sur le français quand la clé manque ;
    - changer de langue recharge la page, parce que tout le Wrapped se dessine au chargement d'après le bloc.
-   Les données collées par la personne ne sont jamais traduites : son bloc reste dans sa langue. */
+   Le bloc collé par la personne reste dans sa langue dans son navigateur, et app.js (localiser) en dit les valeurs connues (familles, mois, jours,
+   statuts) dans la langue de la page, alors que le texte libre écrit dans l'autre langue y laisse la place à un texte de la page. */
 (() => {
   const CLE = "reco-lang";
   const LANG = (() => {
