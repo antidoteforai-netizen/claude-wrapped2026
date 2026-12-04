@@ -263,10 +263,9 @@ const MANQUES = {
   personnage: ["Ton personnage de l'année", "personnage.titre (Oui-Oui, Le Perfectionniste, L'Enquêteur, Le Diplomate ou Le Volcan), personnage.raison (une phrase avec son chiffre), personnage.source, captures.n (images collées dans mes messages)"],
 };
 if (EN && I18N.tables.MANQUES) Object.assign(MANQUES, I18N.tables.MANQUES);
-const promptManque = (id) => $t("Dans mon bloc « Claude Wrapped 2026 », la section « {section} » manque ou n'a pas de chiffres. Pose-moi les questions nécessaires pour la remplir, par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi uniquement cette section, en un seul bloc de code JSON dont les clés de premier niveau sont celles de mon bloc (ici : {cles}), que je recollerai tel quel dans la page.", { section: MANQUES[id][0], cles: MANQUES[id][1] });
-/* toutes les sections manquantes d'un coup : un seul prompt, qui liste chaque section avec ses clés et demande UN SEUL bloc JSON qui les porte toutes,
-   parce que la page ne lit que le premier bloc recollé (extraireBloc) et range ses clés de premier niveau dans le Wrapped gardé */
-const promptManques = (ids) => $t("Dans mon bloc « Claude Wrapped 2026 », ces sections manquent ou n'ont pas de chiffres :{liste}\n\nPose-moi les questions nécessaires pour les remplir, une section après l'autre et par petits groupes, sans inventer : ce que je ne sais pas reste absent ou est annoncé comme une estimation. Puis rends-moi toutes ces sections ensemble, en un seul et unique bloc de code JSON dont les clés de premier niveau sont celles de mon bloc indiquées dans la liste, et aucune autre, que je recollerai tel quel dans la page.", { liste: ids.map((id) => `\n- ${MANQUES[id][0]}${EN ? ":" : " :"} ${MANQUES[id][1]}`).join("") });
+/* les sections manquantes, une ou plusieurs : un seul prompt qui liste chaque section avec ses clés et demande UN SEUL bloc JSON qui les porte toutes,
+   parce que la page ne lit que le premier bloc recollé (extraireBloc) ; il interdit les questions, sinon Claude interviewe avant de rendre le bloc */
+const promptManques = (ids) => $t("Dans mon bloc « Claude Wrapped 2026 », ces sections manquent ou n'ont pas de chiffres :{liste}\n\nComplète-les tout de suite, sans me poser de question et sans rien modifier sur mon ordinateur. Pars de ce que tu sais de moi, c'est-à-dire ta mémoire, nos conversations passées et mes projets, et, si tu tournes dans Claude Code, des transcripts et réglages de cette machine. Chaque chiffre est compté ou estimé, et une estimation se signale dans le champ « limite » de sa section ; ce que tu ne peux ni compter ni estimer honnêtement, omets-le, comme toute section qui resterait vide.\n\nRéponds uniquement par un seul bloc de code JSON, sans tableau, sans explication et sans aucun texte avant ou après. Ses clés de premier niveau sont celles de la liste, et aucune autre, et je le recollerai tel quel dans la page.", { liste: ids.map((id) => `\n- ${MANQUES[id][0]}${EN ? ":" : " :"} ${MANQUES[id][1]}`).join("") });
 const essaie = (id, fn) => { try { fn(); } catch (e) { console.warn(`section ${id} masquée :`, e.message); cacher(id); } };
 const txt = (s, d = "") => (s == null ? d : String(s));
 /* les sources et les limites se lisent comme des phrases, sans étiquette en gras devant : chaque morceau finit par un point, avec une majuscule de début de phrase */
@@ -1651,6 +1650,19 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   };
   document.querySelectorAll("[data-ouvrir-creer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta"); ouvrirBoite(false); }));
   document.querySelectorAll("[data-completer]").forEach((b) => b.addEventListener("click", () => { compter("wrap-cta", { mode: "completer" }); ouvrirBoite(true); }));
+  /* la section des chiffres manquants a sa propre zone de collage, visible juste sous le prompt : son texte passe dans la zone de mise à jour de la boîte
+     et suit le même chemin, si bien que le tri du bloc, la fusion dans le Wrapped et les messages d'aide restent ceux de la boîte */
+  const formManques = $("#manques-form");
+  if (formManques) formManques.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const zoneM = $("#manques-reponse"), errM = $("#manques-erreur");
+    if (!zoneM.value.trim()) { errM.textContent = $t("Colle d'abord la réponse de Claude dans ce cadre."); zoneM.setAttribute("aria-invalid", "true"); zoneM.focus(); Ret.son("erreur"); return; }
+    errM.textContent = ""; zoneM.removeAttribute("aria-invalid");
+    compter("wrap-cta", { mode: "manques" });
+    ouvrirBoite(true);
+    $("#json-maj").value = zoneM.value;
+    $("#coller").requestSubmit();
+  });
   $("#json").addEventListener("input", () => compter("wrap-debut", { chemin: "collage" }), { once: true });
   $("#creer-fermer").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
@@ -2040,18 +2052,14 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
   const ids = manques.filter((id) => MANQUES[id]);
   if (ids.length && !vitrine) {
-    $("#manques-liste").innerHTML = ids.map((id) => `<li><span>${esc(MANQUES[id][0])}</span>${copyBtn(promptManque(id), MANQUES[id][0], $t("Copier le prompt"), "sm")}</li>`).join("");
-    /* après un import d'export claude.ai : un seul prompt, qui emporte le bloc mesuré et demande à Claude de compléter le reste, pour recoller un bloc entier */
-    if (D.source === "export claude.ai") {
-      const tout = $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : {cles}).", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}`;
-      $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(tout, $t("Tout compléter"), $t("Copier mon bloc mesuré avec la demande de complément"))}</div>`);
-      $("#manques .note").textContent = $t("Ton export a donné les heures, les mois, le rythme et la première demande. Pour le reste, copie le prompt ci-dessous, colle-le dans Claude, puis recolle le bloc complet qu'il te rend avec le bouton « Recoller ma réponse », juste en dessous, ou fais-le section par section avec les prompts de la liste.");
-    } else if (ids.length >= 2) {
-      /* deux sections ou plus : un bouton principal copie un seul prompt pour toutes, à la place de l'export qui a déjà le sien ; une seule section garde son bouton */
-      const libelle = $t("Copier tous les prompts");
-      $("#manques-liste").insertAdjacentHTML("beforebegin", `<div class="complet">${copyBtn(promptManques(ids), libelle, libelle, "plein", $t("Tous les prompts sont copiés en un seul : colle-le dans Claude, puis recolle sa réponse ici."))}</div>`);
-      $("#manques .note").textContent = $t("Ces sections restent masquées tant que leurs chiffres manquent, alors copie tous leurs prompts d'un coup, ou celui d'une seule section, puis colle-le dans Claude et recolle sa réponse avec le bouton sous la liste.");
-    }
+    /* les sections qui attendent, en pastilles : leur nom seul, les clés restent dans le prompt */
+    $("#manques-liste").innerHTML = ids.map((id) => `<li>${esc(MANQUES[id][0])}</li>`).join("");
+    /* un seul prompt pour toutes ; après un import d'export claude.ai, il emporte aussi le bloc mesuré pour que Claude le complète sans rien perdre */
+    const viaExport = D.source === "export claude.ai";
+    const tout = viaExport ? $t("Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les tout de suite, sans me poser de question, à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Réponds uniquement par UN SEUL bloc de code JSON complet, au même schéma (clés manquantes : {cles}), sans aucun texte avant ou après.", { sections: ids.map((id) => EN ? `“${MANQUES[id][0]}”` : `« ${MANQUES[id][0]} »`).join(", "), cles: ids.map((id) => MANQUES[id][1]).join(" ; ") }) + `\n\n${JSON.stringify(D, null, 1)}` : promptManques(ids);
+    $("#manques-copie").innerHTML = copyBtn(tout, $t("Le prompt"), $t("Copier le prompt"), "plein", $t("Prompt copié : colle-le dans Claude, puis colle sa réponse juste en dessous."));
+    $("#manques-note").textContent = viaExport ? $t("Ton export a donné les heures, les mois, le rythme et ta première demande, et Claude peut retrouver le reste en une seule réponse.")
+      : ids.length > 1 ? $t("Claude peut retrouver ces {n} sections en une seule réponse, en deux gestes.", { n: ids.length }) : $t("Claude peut retrouver cette section en une seule réponse, en deux gestes.");
     $("#manques").hidden = false;
   }
 
