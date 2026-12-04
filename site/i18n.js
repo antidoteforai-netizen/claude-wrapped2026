@@ -1103,6 +1103,19 @@
     "compaction imminente": "compaction incoming",
     "Cette année, tu étais": "This year, you were"
   });
+  /* recette du 2026-12-04 : le prompt recollé, le résumé du prompt, les fichiers enregistrés par la feuille de partage, le navigateur intégré d'une app */
+  Object.assign(EN, {
+    "Rien de grave, tu as recollé le prompt ici : colle-le d'abord dans une nouvelle conversation avec Claude, puis recolle la réponse qu'il te rend.": "No big deal, you pasted the prompt itself here: paste it into a new conversation with Claude first, then paste back the answer it gives you.",
+    "Claude y retrouve tes heures, tes projets, tes outils, ton rythme et tes modèles, et tes conversations ne passent jamais par cette page.": "Claude finds your hours, projects, tools, rhythm and models, and your conversations never go through this page.",
+    "1 jour actif": "1 active day",
+    "heure avec Claude.": "hour with Claude.",
+    "1 heure avec Claude": "1 hour with Claude",
+    "Enregistrer le fichier": "Save the file",
+    "Enregistrer les cartes {a} à {b}": "Save cards {a} to {b}",
+    "Tes {n} cartes sont enregistrées avec leur nom.": "Your {n} cards are saved with their names.",
+    "Ton PDF de {n} pages est enregistré avec son nom.": "Your {n}-page PDF is saved with its name.",
+    "Pour enregistrer tes cartes avec leur nom, ouvre cette page dans Safari ou Chrome depuis le menu de l'app.": "To save your cards with their names, open this page in Safari or Chrome from the app's menu."
+  });
   Object.assign(TABLES.MANQUES, {
     "favoris": ["Your favorite messages", "messages_favoris.top (texte: a message of three words or fewer, in lowercase; n: how many times it was sent), five at most, and messages_favoris.source"],
     "contexte": ["Your context", "contexte.brules_milliards (all tokens consumed, in billions), contexte.relus_milliards (tokens read from the cache, in billions), contexte.remplissage_moyen (share of the context window filled at the end of a session, in %, on average), contexte.compactions (automatic compactions), contexte.fichier (name of the most-read file, no path), contexte.source"],

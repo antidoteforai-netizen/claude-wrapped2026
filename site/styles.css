@@ -94,6 +94,16 @@ main > section::before, .nav::before, .foot::before { content: ""; position: abs
 
 /* mesure d'un lien interne : l'empilement est coupé le temps d'une lecture, jamais peint ; !important pour battre le top posé en ligne par app.js */
 main.sans-pile > section { position: relative; top: auto !important; }
+/* au doigt, sur téléphone et petite tablette, pas d'empilement collant (recette du 2026-12-04, retour d'un testeur sur DuckDuckGo) : la barre d'adresse
+   qui se replie et le clavier du mot doux changent la hauteur de la fenêtre, si bien que les sections recollaient ailleurs en plein défilement et que la FAQ
+   passait sur le formulaire ; les sections se suivent simplement, avec les mêmes fonds, et le hero prend la petite hauteur d'écran, qui ne bouge pas */
+@media (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  main > section:not(.hero) { position: relative; top: auto !important; }
+  main > section.couverte { opacity: 1 !important; }
+  /* le hero garde la hauteur d'écran mesurée au chargement (app.js, --hero-h), parce qu'un navigateur intégré qui se redimensionne au clavier
+     réduisait aussi les unités d'écran et remontait toute la page de près de 300 px */
+  html body .hero, html body.vitrine .hero { min-height: var(--hero-h, 100svh); }
+}
 
 .note .copie { margin-top: var(--sp-16); }
 .reveal.in .bar i { transform: scaleX(var(--w)); }

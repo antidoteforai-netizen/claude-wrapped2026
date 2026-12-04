@@ -431,6 +431,7 @@ const AIDE_COLLAGE = {
   coupe: $t("Rien de grave, le bloc s'arrête avant la fin, ce qui arrive quand la réponse de Claude est longue : écris-lui « continue » ou « redonne le bloc en entier », puis recolle toute sa réponse ici."),
   abime: $t("Rien de grave, le bloc est presque bon mais un caractère le gêne : écris à Claude « redonne le bloc en entier », puis recolle sa réponse ici."),
   autre: $t("Rien de grave, ce bloc n'est pas celui du Wrapped, il vient sûrement d'une autre réponse : recopie celle que Claude t'a donnée juste après le prompt du Wrapped, puis recolle-la ici."),
+  prompt: $t("Rien de grave, tu as recollé le prompt ici : colle-le d'abord dans une nouvelle conversation avec Claude, puis recolle la réponse qu'il te rend."),
   morceau: $t("Ce morceau complète un Wrapped déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début."),
   maigre: $t("Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, puis recolle sa réponse ici.")
 };
@@ -521,6 +522,19 @@ MANQUES.niveau = [$t("Pour passer au niveau supérieur"), $t("conseils : trois �
 const sansAccent = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 /* la sortie du terminal collée à la place du bloc : la ligne « OK : …wrap.json » du script, ou les lignes de git */
 const SORTIE_TERMINAL = /OK ?: .*\.json|\d+ transcripts · |Receiving objects|Resolving deltas|Cloning into|Clonage dans|remote: (?:Enumerating|Counting)/;
+/* le prompt du Wrapped recollé dans la boîte, seul ou avec toute la conversation (recette du 2026-12-04) : son schéma d'exemple ressemble à un bloc
+   complet, si bien que la page en tirait un faux Wrapped ; on retire tout ce qui va jusqu'à sa dernière phrase (ou, sans elle, jusqu'à la fin de son schéma),
+   on lit la réponse de Claude qui suit, et s'il ne reste rien, la boîte dit que c'est le prompt qui a été collé */
+const DEBUT_PROMPT = /Tu vas produire mon «\s*Claude Wrapped 2026\s*»|You['’]re going to produce my [“"]Claude Wrapped 2026[”"]/;
+const FIN_PROMPT = /Commence tout de suite par le bloc, puisque tu as déjà tout ce qu['’]il te faut\.|Start right away with the block, since you already have everything you need\./g;
+const sansPrompt = (t) => {
+  const d = t.search(DEBUT_PROMPT);
+  if (d < 0) return { texte: t, prompt: false };
+  let fin = -1;
+  for (const m of t.slice(d).matchAll(FIN_PROMPT)) fin = d + m.index + m[0].length;
+  if (fin < 0) { const sch = t.indexOf("```json", d), ferme = sch >= 0 ? t.indexOf("```", sch + 7) : -1; fin = ferme >= 0 ? ferme + 3 : t.length; }
+  return { texte: t.slice(0, d) + t.slice(fin), prompt: true };
+};
 /* une adresse web glissée dans le texte de Claude s'efface : la page ne montre que les liens de sa table */
 const sansAdresse = (t) => t.replace(/\s*\([^()]*(?:https?:\/\/|www\.)[^()]*\)/gi, "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/\(\s*\)/g, "").replace(/\s+([.,;:!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 /* les sujets du bloc, cinq au plus et sans doublon, seulement s'ils sont des clés de la table ; le « pourquoi » de Claude reste du texte, échappé à l'affichage */
@@ -541,11 +555,21 @@ const FAMILLES_WRAP = { batisseur: "Bâtisseur", explorateur: "Explorateur", con
 const ALIAS_FAMILLES = { builder: "batisseur", explorer: "explorateur", connector: "connecte", connected: "connecte", orchestrator: "orchestrateur", planner: "planificateur", automator: "automatise", automated: "automatise", multitasker: "parallele", parallel: "parallele" };
 const idFamille = (x) => { const s = sansAccent(x); return Object.hasOwn(FAMILLES_WRAP, s) ? s : Object.hasOwn(ALIAS_FAMILLES, s) ? ALIAS_FAMILLES[s] : null; };
 const BORNES = { heures: 9000, jours_actifs: 366, serie_max: 366, mois: 12, projets: 10000, aboutis: 10000, skills: 1000, connexions: 1000, questions: 1e6, mercis: 1e6 };
+/* garde-fous du bloc collé (recette du 2026-12-04) : un nombre du bloc peut arriver en texte, et la page en écrit certains dans son HTML, si bien qu'un
+   texte piégé s'y exécutait ; les nombres lus ici sont donc convertis, et ce qui n'est pas un nombre fini est écarté. Le niveau et son échelle deviennent
+   des entiers bornés, parce qu'une échelle de 1e9 figeait le navigateur en dessinant autant de barres */
+const nombreOu = (v) => (v == null || v === "" || typeof v === "boolean" || Array.isArray(v) || (typeof v === "object") ? null : Number.isFinite(+v) ? +v : null);
+const entierBorne = (v, min, max) => { const n = nombreOu(v); return n == null ? null : Math.round(n) >= min && Math.round(n) <= max ? Math.round(n) : null; };
+const normaliser = (D) => {
+  const p = D && D.profil;
+  if (p && typeof p === "object" && !Array.isArray(p)) { const sur = entierBorne(p.sur, 2, 10) || 5; p.sur = sur; p.niveau = entierBorne(p.niveau, 1, sur); }
+  return D;
+};
 const aboutisDe = (D) => {
   let A = D && D.aboutis;
-  if (A && Array.isArray(A.categories)) A = { ...A, categories: A.categories.filter((c) => c && c.n != null) };
+  if (A && Array.isArray(A.categories)) A = { ...A, categories: A.categories.filter((c) => c && typeof c.nom === "string" && c.nom.trim() && nombreOu(c.n) != null && +c.n > 0).map((c) => ({ ...c, n: +c.n })) };
   if (!A || !Array.isArray(A.categories) || !A.categories.length) return null;
-  if (A.total == null) A.total = A.categories.reduce((t, c) => t + c.n, 0);
+  A.total = nombreOu(A.total) != null && +A.total > 0 ? +A.total : A.categories.reduce((t, c) => t + c.n, 0);
   return A;
 };
 const profilDe = (p) => {
@@ -592,6 +616,7 @@ const idCarte = (cat) => String(cat).normalize("NFD").replace(/[\u0300-\u036f]/g
    alors que la page montre encore l'exemple ; seules les cartes dont la donnée existe sont gardées, et une carte dont le chiffre est nul, vide ou sans
    intérêt disparaît plutôt que d'afficher un 0 ou un conseil qui n'a plus de sens (règle d'Opaline du 2026-12-04) */
 function cartesDe(D) {
+  normaliser(D);
   const h = D.heures || {}, est = h.estimation && h.estimation.retenue, HH = est || h.total, p = D.profil || {}, P = D.projets || {}, A = aboutisDe(D), R = D.rythme || {};
   const parExport = D.source === "export claude.ai", top = (P.top5 || [])[0] || {}, hp = R.heure_pic && R.heure_pic.heure != null ? R.heure_pic : null;
   const K = D.calendrier, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
@@ -627,7 +652,7 @@ function cartesDe(D) {
   const defs = [
     () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">${"Claude<br>Wrapped<br>2026"}</p><p class="s">${$t("On regarde ton année ?")}</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">${EN ? `Your earliest request on record dates back to ${esc(PP.date.split(",")[0])}.` : `Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.`}</p><div class="term" aria-label="${esc($t("Premier prompt"))}"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
-    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">${$t("Tu as passé")}</p><p class="num">${HHtxt}</p><p class="t">${$t("heures avec Claude.")}</p>${est && +h.total > 0 ? `<p class="s">${$t("{n} h mesurées, le reste estimé.", { n: fr(h.total, 1) })}</p>` : ""}${dit(blague("heures", HH, { v: HHtxt }))}</div>${shape("disc")}` }),
+    () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">${$t("Tu as passé")}</p><p class="num">${HHtxt}</p><p class="t">${(EN ? +HH === 1 : +HH < 2) ? $t("heure avec Claude.") : $t("heures avec Claude.")}</p>${est && +h.total > 0 ? `<p class="s">${$t("{n} h mesurées, le reste estimé.", { n: fr(h.total, 1) })}</p>` : ""}${dit(blague("heures", HH, { v: HHtxt }))}</div>${shape("disc")}` }),
     () => (besoin(MO && MO.top && MO.top.length && MO.top[0].nom, "modèles"), { cat: "ton modèle", cls: "jaune", body: `<div class="body"><p class="t">${$t("Ton Claude de l'année :")}</p><p class="num" style="font-size:clamp(3rem,9vw,4.4rem)">${esc(nomModele(MO.top[0].nom))}</p>${+MO.top[0].part > 0 ? `<p class="s">${EN ? `${MO.top[0].part}% of your exchanges${MO.top[1] && MO.top[1].nom ? `, ahead of ${esc(nomModele(MO.top[1].nom))}` : ""}.` : `${MO.top[0].part} % de tes échanges${MO.top[1] && MO.top[1].nom ? `, devant ${esc(nomModele(MO.top[1].nom))}` : ""}.`}</p>` : ""}${dit(blague("modele", +MO.top[0].part > 0 ? MO.top[0].part : null, { nom: nomModele(MO.top[0].nom) }))}</div>${shape("ring")}` }),
     /* les romans gardent une décimale (138 777 mots font 1,7 roman, pas 2) ; les lignes de code restent dans la note, une idée par carte */
     () => (besoin(EC && EC.mots_claude, "mots"), { cat: "les mots", cls: "sky", body: `<div class="body"><p class="t">${$t("Claude t'a écrit")}</p><p class="num" style="font-size:clamp(2.8rem,8vw,4rem);white-space:nowrap">${fr(EC.mots_claude)}</p><p class="t">${$t("mots.")}</p><p class="s">${((r) => { const n = fr(r, r < 10 && Math.round(r * 10) % 10 ? 1 : 0), toi = EC.mots_toi ? fr(EC.mots_toi) : ""; if (EN) return r >= 1 ? `Enough to fill ${n} novel${n === "1" ? "" : "s"} of 80,000 words${toi ? `, and you wrote ${toi} back.` : "."}` : toi ? `And you wrote ${toi} back.` : ""; return r >= 1 ? `De quoi remplir ${n} roman${r >= 2 ? "s" : ""} de 80 000 mots${toi ? `, et toi, tu lui en as écrit ${toi}.` : "."}` : toi ? `Et toi, tu lui en as écrit ${toi}.` : ""; })(EC.mots_claude / 80000)}</p>${dit(blague("mots", EC.mots_claude))}</div>${shape("disc")}` }),
@@ -672,7 +697,7 @@ function cartesDe(D) {
     /* la carte ne vient qu'à partir de deux jours actifs, parce qu'« 1 jour ensemble » seul ferait une carte vide, et le record d'affilée
        seulement à partir de deux jours, pour la même raison */
     () => (besoin(K && Number(K.n) >= 2, "calendrier"), { cat: "tes jours", cls: "mineral", body: `<div class="body"><p class="t">${EN ? `<b>${K.n} day${Number(K.n) === 1 ? "" : "s"}</b> together.` : `<b>${K.n} jours</b> ensemble.`}</p>${K.jours_actifs && K.jours_actifs.length ? calendrier() : ""}${Number(K.serie_max) >= 2 ? `<p class="s">${$t("Ton record, c'est {n} jours d'affilée.", { n: K.serie_max })}</p>` : ""}${dit(blague("jours", K.n))}</div>` }),
-    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">${EN ? `You're ${/^[aeiou]/i.test(p.titre) ? "an" : "a"} ${esc(p.titre.toLowerCase())}.` : `Tu es ${esc(p.titre.toLowerCase())}.`}</p><p class="num">${p.niveau}<small>/${p.sur || 5}</small></p>${echelle(p.niveau)}${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
+    () => (besoin(p.titre && p.niveau, "profil"), { cat: "ton profil", cls: "dark", body: `<div class="body"><p class="t">${EN ? `You're ${/^[aeiou]/i.test(p.titre) ? "an" : "a"} ${esc(p.titre.toLowerCase())}.` : `Tu es ${esc(p.titre.toLowerCase())}.`}</p><p class="num">${esc(p.niveau)}<small>/${esc(p.sur || 5)}</small></p>${echelle(p.niveau)}${dit(blague("niveau", p.niveau, { sur: p.sur || 5 }))}</div>${shape("ring")}` }),
     /* ce que tu fais le mieux : la famille active la plus forte, avec son chiffre */
     () => {
       const { fort, outils } = forcesDe(D); besoin(fort, "point fort");
@@ -712,7 +737,7 @@ function cartesDe(D) {
     },
     /* le résumé : chaque case n'apparaît qu'avec un vrai chiffre (« 1 publié », « 2 publiés »), et sous deux cases la carte disparaît, parce qu'elle ne résumerait rien */
     () => {
-      const cases = [HH ? `<div><b>${heuresTxt(HHtxt)}</b><span>${$t("avec Claude")}</span></div>` : "", +h.tokens_milliards > 0 ? `<div><b>${fr(h.tokens_milliards, 1)} ${milliards}</b><span>tokens</span></div>` : "", Number(K && K.n) > 0 ? `<div><b>${K.n}</b><span>${Number(K.n) > 1 ? $t("jours actifs") : $t("jour actif")}</span></div>` : "", +pub > 0 ? `<div><b>${pub}</b><span>${+pub > 1 ? $t("publiés") : $t("publié")}</span></div>` : "", top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>${$t("n° 1")}</span></div>` : "", p.niveau && p.titre ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(String(p.titre).toLowerCase())}</span></div>` : ""].filter(Boolean);
+      const cases = [HH ? `<div><b>${heuresTxt(HHtxt)}</b><span>${$t("avec Claude")}</span></div>` : "", +h.tokens_milliards > 0 ? `<div><b>${fr(h.tokens_milliards, 1)} ${milliards}</b><span>tokens</span></div>` : "", Number(K && K.n) > 0 ? `<div><b>${K.n}</b><span>${Number(K.n) > 1 ? $t("jours actifs") : $t("jour actif")}</span></div>` : "", +pub > 0 ? `<div><b>${pub}</b><span>${+pub > 1 ? $t("publiés") : $t("publié")}</span></div>` : "", top.nom ? `<div class="mot"><b>${esc(top.nom)}</b><span>${$t("n° 1")}</span></div>` : "", p.niveau && p.titre ? `<div><b>${esc(p.niveau)}/${esc(p.sur || 5)}</b><span>${esc(String(p.titre).toLowerCase())}</span></div>` : ""].filter(Boolean);
       besoin(cases.length >= 2, "résumé");
       return { cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">${$t("Ton année avec Claude")}</p><div class="mini">${cases.join("")}</div></div>` };
     }
@@ -723,6 +748,7 @@ function cartesDe(D) {
 /* l'exemple d'Opaline (data.json marqué « exemple ») a sa version anglaise dans data.en.json ; le bloc d'une personne, lui, reste dans sa langue */
 const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (EN && d && d.exemple ? fetch("data.en.json").then((r) => (r.ok ? r.json() : d)).catch(() => d) : d));
 (stock ? Promise.resolve(stock) : lireExemple()).then((D) => {
+  normaliser(D);
   blague.reprendre();
   const cetteAnnee = $t("cette année"), lib = txt(D.periode && D.periode.libelle, cetteAnnee);
   const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
@@ -800,11 +826,11 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       fig.hidden = false; joursDits = true;
     } else if (h.jours_actifs != null && h.jours_actifs > 0 && h.jours_actifs <= 366) {
       const L = 2 * Math.PI * 88;
-      fig.innerHTML = `<svg class="anneau" viewBox="0 0 200 200" role="img" aria-label="${esc($t("{n} jours actifs sur 365", { n: h.jours_actifs }))}" focusable="false"><circle cx="100" cy="100" r="88" class="anneau-piste"/><circle cx="100" cy="100" r="88" class="anneau-plein" style="--l:${L.toFixed(1)};--p:${(h.jours_actifs / 365).toFixed(3)}" transform="rotate(-90 100 100)"/></svg><figcaption><b data-count="${h.jours_actifs}">0</b><span>${$t("jours actifs sur 365")}</span></figcaption>`;
+      fig.innerHTML = `<svg class="anneau" viewBox="0 0 200 200" role="img" aria-label="${esc($t("{n} jours actifs sur 365", { n: h.jours_actifs }))}" focusable="false"><circle cx="100" cy="100" r="88" class="anneau-piste"/><circle cx="100" cy="100" r="88" class="anneau-plein" style="--l:${L.toFixed(1)};--p:${(h.jours_actifs / 365).toFixed(3)}" transform="rotate(-90 100 100)"/></svg><figcaption><b data-count="${+h.jours_actifs}">0</b><span>${$t("jours actifs sur 365")}</span></figcaption>`;
       fig.classList.add("en-anneau");
       fig.hidden = false; joursDits = true;
     }
-    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [joursDits ? null : h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars || null, 0, "dollars au prix de l'API, estimés"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
+    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [joursDits ? null : h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars || null, 0, "dollars au prix de l'API, estimés"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].map(([n, d, l]) => [nombreOu(n), d, l]).filter((s) => s[0] != null && s[0] > 0);
     $("#stats-heures").innerHTML = stats.map(([n, d, l]) => `<div class="stat"><b data-count="${n}" data-dec="${d}">0</b><span>${$t(l)}</span></div>`).join("");
     /* la méthode ne se répète pas quand une limite parle déjà des pauses */
     $("#note-heures").innerHTML = `${phrases(D.limite_generale, h.limite, h.methode && !/pause/i.test(txt(h.limite) + txt(D.limite_generale)) ? h.methode : "", est && h.estimation.methode, est && h.estimation.limite)}${copyBtn(h.prompt, $t("Garder tes transcripts"), $t("Copier le prompt qui garde tes transcripts"), "sm")}`;
@@ -824,7 +850,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     rang.textContent = $t(p.niveau >= sur - 1 ? "Tu fais partie des profils experts !" : p.niveau >= sur - 2 ? "Tu as un usage solide, et une famille de plus te ferait passer chez les profils experts !" : "Tu débutes, et chaque nouvelle famille essayée te fera monter d'un niveau !");
     rang.hidden = false;
   }
-  if (p.niveau != null) $("#profil-niveau").innerHTML = `${p.niveau >= 1 ? MEDAILLE : ""}<span class="level-barres" aria-hidden="true">${Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("")}</span><span>${$t("niveau {n} sur {sur}", { n: p.niveau, sur: p.sur || 5 })}${second ? ` · ${$t("second profil")} ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  if (p.niveau != null) $("#profil-niveau").innerHTML = `${p.niveau >= 1 ? MEDAILLE : ""}<span class="level-barres" aria-hidden="true">${Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("")}</span><span>${$t("niveau {n} sur {sur}", { n: esc(p.niveau), sur: esc(p.sur || 5) })}${second ? ` · ${$t("second profil")} ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
   /* l'image du profil : l'emblème de la famille du titre, et celui de la seconde en médaillon quand le titre en nomme deux */
   const idsTitre = sansAccent(p.titre).split(/\s*-\s*/).map(idFamille).filter((x) => x && Object.hasOwn(EMBLEMES, x));
   const idsProfil = idsTitre.length ? idsTitre : p.types.filter((t) => t && t.actif && EMBLEMES[t.id]).sort((a, b) => (b.appels || 0) - (a.appels || 0)).map((t) => t.id);
@@ -844,7 +870,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3></div>
       <span class="statut ${t.actif ? "oui" : "non"}">${t.actif ? COCHE : CROIX}<span class="sr-only">${t.actif ? $t("famille active dans ton profil") : $t("famille pas encore active")}</span></span>
-      <span class="n">${t.appels != null ? `${fr(t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
+      <span class="n">${+t.appels > 0 ? `${fr(+t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
       ${desc || generique ? `<p class="type-desc${desc ? " perso" : ""}">${esc(desc || generique)}</p>` : ""}
       ${t.conseil ? `<div class="conseil">
         ${t.conseil.geste ? `<p class="geste">${esc(t.conseil.geste)}</p>` : ""}
@@ -852,7 +878,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         ${copyBtn(t.conseil.prompt, t.nom)}
       </div>` : ""}
     </li>`; }).join("");
-  $("#note-profil").innerHTML = p.prompts ? `${$t("<b>{prompts} prompts pour {appels} appels d'outils</b>, soit environ {ratio} appels par prompt.", { prompts: fr(p.prompts), appels: fr(p.appels_outils), ratio: p.ratio_outils_par_prompt })} ${phrases(p.limite)}` : phrases(p.limite);
+  $("#note-profil").innerHTML = p.prompts ? `${$t("<b>{prompts} prompts pour {appels} appels d'outils</b>, soit environ {ratio} appels par prompt.", { prompts: fr(p.prompts), appels: fr(p.appels_outils), ratio: esc(p.ratio_outils_par_prompt) })} ${phrases(p.limite)}` : phrases(p.limite);
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
   });
 
@@ -901,7 +927,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       $("#monter-titre").innerHTML = nv === 5 ? $t("Tu es <em>{nom}</em>, tout en haut", { nom: nom(4) }) : $t("Tu es <em>{nom}</em>, et ce n'est qu'un début", { nom: nom(nv - 1) });
       /* un fait vrai du Wrapped : ses heures, sinon ses projets, sinon sa famille la plus forte */
       const forte = (p.types || []).filter((t) => t && t.actif && t.nom).sort((a, b) => (b.appels || 0) - (a.appels || 0))[0];
-      const faitVrai = HH ? $t("{h} heures avec Claude", { h: fr(Math.round(HH)) }) : P.top5 && P.top5.length > 1 ? $t("{n} projets sur le feu", { n: P.top5.length }) : forte ? $t("une vraie force côté {famille}", { famille: String(forte.nom).toLowerCase() }) : "";
+      const hR = Math.round(+HH || 0), faitVrai = hR >= 2 ? $t("{h} heures avec Claude", { h: fr(hR) }) : hR === 1 ? $t("1 heure avec Claude") : P.top5 && P.top5.length > 1 ? $t("{n} projets sur le feu", { n: P.top5.length }) : forte ? $t("une vraie force côté {famille}", { famille: String(forte.nom).toLowerCase() }) : "";
       const conseils = conseilsDe(D).length > 0, boite = !!document.querySelector('meta[name="lead-endpoint"]') && emailParti(stock);
       const phrasesM = nv === 5 ? [
         faitVrai ? $t("Bravo, tu es tout en haut : {fait}, et pas une marche ne t'a résisté.", { fait: faitVrai }) : $t("Bravo, tu es tout en haut, et pas une marche ne t'a résisté."),
@@ -973,7 +999,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   $("#rank").innerHTML = P.top5.map((x, i) => `
     <li class="reveal" style="--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
-      <span class="role">${[x.role, x.jours != null ? $t("{n} jours actifs", { n: x.jours }) : "", x.dollars ? $t("{n} $ estimés", { n: fr(x.dollars) }) : ""].filter(Boolean).map(esc).join(" · ")}</span>
+      <span class="role">${[x.role, +x.jours > 0 ? (+x.jours === 1 ? $t("1 jour actif") : $t("{n} jours actifs", { n: fr(+x.jours) })) : "", x.dollars ? $t("{n} $ estimés", { n: fr(x.dollars) }) : ""].filter(Boolean).map(esc).join(" · ")}</span>
       <div class="bar" aria-hidden="true"><i></i></div></li>`).join("");
   const shots = P.top5.filter((x) => x.image).slice(0, 3);
   $("#shots").innerHTML = shots.map((x, i) => `
@@ -998,17 +1024,17 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       : `Tes ${nbMot} projets avancent au coude-à-coude, de ${poidsTxt(tn)} à ${poidsTxt(t0)} : il serait temps d'en booster un jusqu'au bout !`;
     if (poidsTxt(t0)) { $("#projets-relance").textContent = relance; $("#projets-relance").hidden = false; }
   }
-  $("#note-projets").innerHTML = `${P.part_atelier != null ? $t("{a} % de tes tokens vont à l'outillage{la} et {p} % au produit{lp}. ", { a: P.part_atelier, la: P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : "", p: P.part_portfolio, lp: P.libelle_produit ? ` (${esc(P.libelle_produit)})` : "" }) : ""}${phrases(P.limite)}${copyBtn(P.prompt, $t("Atelier et livrables"), $t("Copier le prompt qui trie l'atelier"), "sm")}`;
+  $("#note-projets").innerHTML = `${P.part_atelier != null ? $t("{a} % de tes tokens vont à l'outillage{la} et {p} % au produit{lp}. ", { a: esc(P.part_atelier), la: P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : "", p: esc(P.part_portfolio), lp: P.libelle_produit ? ` (${esc(P.libelle_produit)})` : "" }) : ""}${phrases(P.limite)}${copyBtn(P.prompt, $t("Atelier et livrables"), $t("Copier le prompt qui trie l'atelier"), "sm")}`;
   });
 
   /* mois */
   essaie("mois", () => {
-  M = ((D.mois && D.mois.classement) || []).filter((m) => m && m.mois && (m.tokens_milliards != null || m.heures != null));
+  M = ((D.mois && D.mois.classement) || []).filter((m) => m && typeof m.mois === "string" && m.mois.trim()).map((m) => ({ ...m, tokens_milliards: nombreOu(m.tokens_milliards), heures: nombreOu(m.heures), jours: nombreOu(m.jours) })).filter((m) => m.tokens_milliards != null || m.heures != null);
   if (M.length < 2) throw new Error("pas de mois chiffrés");
   $("#podium").innerHTML = M.slice(0, 3).map((m, i) => `
     <div class="step reveal"><h3>${esc(cap(m.mois.toLowerCase()))}</h3>
     <div class="v">${m.tokens_milliards != null ? `<span data-count="${m.tokens_milliards}" data-dec="${m.tokens_milliards < 1 ? 3 : 2}">0</span><small class="u">${EN ? "B tokens" : "Md tokens"}</small>` : `<span data-count="${m.heures || 0}" data-dec="${(m.heures || 0) % 1 ? 1 : 0}">0</span><small class="u">h</small>`}</div>
-    <span class="r">${m.jours != null ? $t("{n} jours actifs", { n: m.jours }) : ""}${m.dollars ? ` · ${$t("{n} $ estimés", { n: fr(m.dollars) })}` : ""}</span></div>`).join("");
+    <span class="r">${m.jours > 0 ? esc(m.jours === 1 ? $t("1 jour actif") : $t("{n} jours actifs", { n: fr(m.jours) })) : ""}${m.dollars ? ` · ${$t("{n} $ estimés", { n: fr(m.dollars) })}` : ""}</span></div>`).join("");
   const m1 = M[0].mois.split(" ")[0].toLowerCase(), m2 = M[1].mois.split(" ")[0].toLowerCase();
   /* en anglais, les mois gardent leur majuscule */
   $("#mois h2").innerHTML = EN ? `<em>${esc(cap(m1))}</em> takes gold, and ${esc(cap(m2))} silver` : `<em>${esc(cap(m1))}</em> décroche l'or, et ${esc(m2)} l'argent`;
@@ -1022,9 +1048,14 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   essaie("aboutis", () => {
   A = aboutisDe(D);
   if (!A) throw new Error("pas de statuts");
-  $("#aboutis-titre").innerHTML = EN ? `${esc(A.categories[0].n)} project${Number(A.categories[0].n) === 1 ? "" : "s"} <em>published</em> out of ${esc(A.total)} started` : `${esc(A.categories[0].n)} projet${A.categories[0].n > 1 ? "s" : ""} <em>publié${A.categories[0].n > 1 ? "s" : ""}</em> sur ${esc(A.total)} ouverts`;
+  /* le titre ne compte comme publiés que les projets du statut « publie », et sans aucun projet publié il ne dit que le nombre de projets ouverts,
+     plutôt qu'un « 0 projet publié » ou le chiffre d'un autre statut (recette du 2026-12-04) */
+  const nPubT = (A.categories.find((c) => c.id === "publie") || {}).n || 0, nTot = A.total;
+  $("#aboutis-titre").innerHTML = nPubT > 0
+    ? (EN ? `${fr(nPubT)} project${nPubT === 1 ? "" : "s"} <em>published</em> out of ${fr(nTot)} started` : `${fr(nPubT)} projet${nPubT > 1 ? "s" : ""} <em>publié${nPubT > 1 ? "s" : ""}</em> sur ${fr(nTot)} ouvert${nTot > 1 ? "s" : ""}`)
+    : (EN ? `${fr(nTot)} project${nTot === 1 ? "" : "s"} <em>started</em>` : `${fr(nTot)} projet${nTot > 1 ? "s" : ""} <em>ouvert${nTot > 1 ? "s" : ""}</em>`);
   $("#aboutis-viz").innerHTML = `
-    <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
+    <div class="mix" role="img" aria-label="${esc(A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", "))}">
       ${A.categories.map((c, i) => `<div class="${tonStatut(c, i)}" style="--p:${(c.n / A.total * 100).toFixed(2)}%">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
     <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><span class="cat-n ${tonStatut(c, i)}">${c.n}</span><div class="cat-txt"><h3>${esc(cap(c.nom.toLowerCase()))}</h3>${txt(c.projets).trim() ? `<p>${esc(txt(c.projets))}</p>` : ""}</div></div>`).join("")}</div>`;
   /* la phrase selon le cas, sur les vrais nombres : douze projets ouverts ou plus, c'est l'heure du tri ; cinq ou moins, on continue sur sa lancée ; entre les deux, on garde le cap */
@@ -1077,8 +1108,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* « Tuesday » devient « Tuesdays » ; un jour écrit en français reste tel quel */
   const jours = (j) => (/day$/i.test(j) ? `${cap(j)}s` : j);
   $("#rythme h2").innerHTML = EN ? `You mostly work on <em>${esc(jours(R.jour_semaine))}</em>${R.heure_pic ? `, around ${esc(R.heure_pic.heure)}` : ""}` : `Tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
-  const cartes = EN ? [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `your biggest day${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)}h of work` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `your busiest hour${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `your longest session, ${txt(R.plus_longue.quand)}`, 0], R.serie && R.serie.jours != null && ["serie", `${R.serie.jours} day${Number(R.serie.jours) === 1 ? "" : "s"}`, `in a row, your longest streak${R.serie.sur_jours_actifs ? ` out of ${R.serie.sur_jours_actifs} active days` : ""}`, 0]].filter(Boolean)
-    : [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `ton plus gros jour${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h de travail` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `ton heure la plus chargée${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `ta plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && R.serie.jours != null && ["serie", `${R.serie.jours} jours`, `d'affilée, ta plus longue série${R.serie.sur_jours_actifs ? ` sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
+  const cartes = EN ? [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `your biggest day${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)}h of work` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `your busiest hour${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `your longest session, ${txt(R.plus_longue.quand)}`, 0], R.serie && nombreOu(R.serie.jours) >= 2 && ["serie", `${fr(+R.serie.jours)} days`, `in a row, your longest streak${+R.serie.sur_jours_actifs > 1 ? ` out of ${fr(+R.serie.sur_jours_actifs)} active days` : ""}`, 0]].filter(Boolean)
+    : [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `ton plus gros jour${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h de travail` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `ton heure la plus chargée${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `ta plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && nombreOu(R.serie.jours) >= 2 && ["serie", `${fr(+R.serie.jours)} jours`, `d'affilée, ta plus longue série${+R.serie.sur_jours_actifs > 1 ? ` sur ${fr(+R.serie.sur_jours_actifs)} jours actifs` : ""}`, 0]].filter(Boolean);
   $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--i:${i}"><span class="rcard-ico">${ICONES[ic] || ""}</span><b>${esc(b)}</b><span class="rcard-txt">${esc(cap(s))}</span></div>`).join("");
   $("#rgrid").dataset.n = cartes.length;
   $("#note-rythme").innerHTML = `${phrases(R.limite)}${R.jour_record_tokens ? (EN ? ` On the token side, your record day is ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` ($${fr(R.jour_record_tokens.dollars)} estimated)` : ""}.` : ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.`) : ""}`;
@@ -1272,31 +1303,81 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     exportCss = faces.join("") + feuille;
     return exportCss;
   }
+  const TEXTE_EXPORT = ["font-size", "font-family", "font-weight", "font-style", "font-stretch", "font-variant-numeric", "font-feature-settings", "font-variation-settings", "font-kerning", "letter-spacing", "word-spacing", "line-height", "text-transform", "text-rendering", "-webkit-font-smoothing"];
   async function carteEnPng(card, echelle = SCALE, type = "image/png", qualite) {
+    /* fidélité à l'écran (retour d'un testeur au téléphone, 2026-12-04) : une carte affichée se rend à sa largeur d'écran (320 px sur un téléphone de 390),
+       avec les tailles de texte que le navigateur a calculées pour elle, puis s'agrandit jusqu'à 1080 px de large, si bien que l'image garde les retours
+       à la ligne et les proportions de la carte qu'on voit ; la largeur est celle du style calculé, avant le zoom du lecteur sur grand écran, comme les tailles
+       de texte. Une carte hors de la page (celles de l'e-mail d'un bloc qui vient d'être collé) garde la largeur de 360 px */
+    const largeur = card.isConnected ? parseFloat(getComputedStyle(card).width) : 0, affichee = largeur > 0;
+    const w0 = affichee ? largeur : W, h0 = (w0 * H) / W;
     const racine = document.createElementNS(XH, "div");
     racine.setAttribute("xmlns", XH);
-    racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:"Overused Grotesk",sans-serif`;
+    racine.style.cssText = `width:${w0}px;height:${h0}px;margin:0;font-family:"Overused Grotesk",sans-serif`;
     const style = document.createElementNS(XH, "style");
     style.textContent = await cssPourExport();
     const clone = card.cloneNode(true);
+    /* le filet de la carte devient transparent au lieu de disparaître, pour que le texte garde exactement la largeur qu'il a à l'écran ;
+       le texte de la carte hérite aussi de la page (chiffres tabulaires, interlettrage, graisse, interligne) : ces valeurs calculées sont recopiées sur
+       chaque élément, puisque l'image n'a pas les ancêtres de la carte */
+    if (affichee) { const dst = [clone, ...clone.querySelectorAll("*")]; [card, ...card.querySelectorAll("*")].forEach((e, i) => { const d = dst[i]; if (!d || !d.style) return; const cs = getComputedStyle(e); TEXTE_EXPORT.forEach((p) => d.style.setProperty(p, cs.getPropertyValue(p))); }); }
     /* parcours : le premier prompt s'écrit lettre à lettre quand on passe sur sa carte ; l'image le prend toujours en entier */
     clone.querySelectorAll(".type-in").forEach((t) => { t.textContent = t.dataset.text || t.textContent; });
-    clone.style.cssText = `width:${W}px;height:${H}px;aspect-ratio:auto;box-shadow:none;margin:0;border:0;border-radius:0`;
+    clone.style.cssText = `width:${w0}px;height:${h0}px;aspect-ratio:auto;box-shadow:none;margin:0;border-color:transparent;border-radius:0;transform:none;${affichee ? TEXTE_EXPORT.map((p) => `${p}:${clone.style.getPropertyValue(p)}`).join(";") : ""}`;
     racine.append(style, clone);
     const xml = new XMLSerializer().serializeToString(racine);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w0}" height="${h0}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
     /* data: plutôt que blob:, parce que Chrome marque le canvas comme souillé avec un blob SVG qui contient un foreignObject */
     const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     const img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("rendu SVG refusé")); img.src = url; });
+    /* Safari dessine parfois l'image avant d'avoir appliqué ses polices embarquées : on attend qu'elle soit décodée */
+    if (img.decode) await img.decode().catch(() => {});
     const c = document.createElement("canvas");
     c.width = Math.round(W * echelle); c.height = Math.round(H * echelle);
     const ctx = c.getContext("2d");
-    ctx.scale(echelle, echelle); ctx.drawImage(img, 0, 0);
+    const k = (W * echelle) / w0;
+    ctx.scale(k, k); ctx.drawImage(img, 0, 0);
     return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), type, qualite));
   }
-  const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  const nomCarte = (i) => `claude-wrapped-2026-${String(i + 1).padStart(2, "0")}.png`;
+  /* le téléchargement par lien : un fichier nommé, un lien posé dans la page le temps du clic, et une adresse gardée une minute, parce qu'un téléphone lent
+     la lisait parfois après qu'elle avait été rendue (le fichier prenait alors un nom illisible) */
+  const telecharger = (blob, nom) => {
+    const f = typeof File === "function" ? new File([blob], nom, { type: blob.type }) : blob, a = document.createElement("a");
+    a.href = URL.createObjectURL(f); a.download = nom; a.rel = "noopener"; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  /* le nom de chaque image : son rang et sa carte, dans la langue de la page, comme les pièces jointes de l'e-mail (api/_email-wrap.js, NOMS_CARTES) */
+  const NOMS_EN = { "le-debut": "the-start", "ta-premiere-trace": "your-first-prompt", "le-temps-passe": "time-spent", "ton-modele": "your-model", "les-mots": "the-words", "tes-manieres": "your-manners", "tes-messages": "your-messages", "ton-contexte": "your-context", "tes-jours": "your-days", "ton-profil": "your-profile", "ton-point-fort": "your-strong-suit", "ta-marge-de-progres": "your-room-to-grow", "le-plus-gros-succes": "your-biggest-win", "le-projet-n-1": "your-1-project", "ton-plus-gros-jour": "your-biggest-day", "ton-rythme": "your-rhythm", "ton-flop": "your-flop", "l-atelier-et-le-produit": "tooling-and-product", "ton-personnage": "your-character", "le-resume": "the-summary" };
+  const nomCarte = (i) => { const id = (items[i] && items[i].dataset.carte) || "", slug = Object.hasOwn(NOMS_EN, id) ? (EN ? NOMS_EN[id] : id) : ""; return `claude-wrapped-2026-${String(i + 1).padStart(2, "0")}${slug ? "-" + slug : ""}.png`; };
+  const NOM_PDF = "claude-wrapped-2026.pdf";
+  /* au téléphone, les fichiers passent par la feuille de partage du système quand elle sait prendre des fichiers (Safari sur iPhone, Chrome sur Android) :
+     « Enregistrer dans Fichiers » et « Enregistrer les images » y gardent le nom de chaque fichier, alors qu'un lien de téléchargement y donne souvent un
+     nom illisible (retour d'un testeur, 2026-12-04). Dix fichiers au plus par feuille, la limite de Chrome, et comme la feuille ne s'ouvre que sur un geste,
+     la suite (ou une feuille refusée parce que la fabrication a pris trop de temps) se donne par un bouton qu'on touche */
+  const auDoigtExport = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  const feuillePour = (files) => { try { return !!(auDoigtExport && navigator.share && navigator.canShare && navigator.canShare({ files })); } catch { return false; } };
+  const LOT_FEUILLE = 10;
+  const proposerFeuille = (files, texte) => new Promise((ok) => {
+    document.querySelectorAll(".feuille-suite").forEach((x) => x.remove());
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn outline feuille-suite"; b.textContent = texte;
+    b.addEventListener("click", async () => { try { await navigator.share({ files }); b.remove(); ok(true); } catch (e) { b.remove(); ok(e && e.name === "AbortError" ? null : false); } }, { once: true });
+    $("#copie-etat").insertAdjacentElement("beforebegin", b); b.focus();
+  });
+  /* rend true quand tout est parti, null quand la personne a refermé la feuille, false quand la feuille a échoué et que le lien prend le relais */
+  const versFeuille = async (files, id) => {
+    for (let k = 0; k < files.length; k += LOT_FEUILLE) {
+      const lot = files.slice(k, k + LOT_FEUILLE), texte = files.length === 1 ? $t("Enregistrer le fichier") : $t("Enregistrer les cartes {a} à {b}", { a: k + 1, b: k + lot.length });
+      let fait = null;
+      if (!k) { try { await navigator.share({ files: lot }); fait = true; } catch (e) { if (e && e.name === "AbortError") { Ret.fermer(id); return null; } } }
+      if (fait !== true) { Ret.fermer(id); id = 0; fait = await proposerFeuille(lot, texte); }
+      if (fait === null) return null;
+      if (fait === false) return false;
+    }
+    return true;
+  };
+  const enregistre = (t) => t && t.replace("sont dans tes téléchargements", "sont enregistrées").replace("are in your downloads", "are saved");
   /* parcours : jamais de cause technique à l'écran, seulement le geste qui marche à la place */
   const echec = (e) => { console.warn("export :", e && e.message); etat($t("L'image n'a pas pu se fabriquer dans ce navigateur, alors ouvre la page dans Chrome ou dans Safari à jour, et relance.")); return false; };
   /* chaque carte fabriquée reste en mémoire le temps de la visite : le partage qui suit un téléchargement part aussitôt, sans refaire l'image,
@@ -1314,7 +1395,15 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     "png-all": async (fin) => {
       let id = 0; etat("");
       try {
-        for (let i = 0; i < items.length; i++) { id = enAttente($t("Carte {i} sur {n}…", { i: i + 1, n: items.length }), id); telecharger(await rendre(i), nomCarte(i)); await pause(350); }
+        const blobs = [];
+        for (let i = 0; i < items.length; i++) { if (!pretes.has(i)) id = enAttente($t("Carte {i} sur {n}…", { i: i + 1, n: items.length }), id); blobs.push(await rendre(i)); }
+        const files = blobs.map((b, i) => new File([b], nomCarte(i), { type: "image/png" }));
+        if (feuillePour(files.slice(0, LOT_FEUILLE))) {
+          const r = await versFeuille(files, id);
+          if (r) { Ret.toast({ texte: enregistre(fin) || $t("Tes {n} cartes sont enregistrées avec leur nom.", { n: items.length }), etat: "succes", son: "telechargement" }); return true; }
+          if (r === null) return false;
+        }
+        for (let i = 0; i < blobs.length; i++) { id = enAttente($t("Carte {i} sur {n}…", { i: i + 1, n: items.length }), id); telecharger(blobs[i], nomCarte(i)); await pause(350); }
         Ret.toast({ texte: fin || $t("Tes {n} cartes sont dans tes téléchargements, et s'il en manque, autorise les téléchargements multiples puis relance.", { n: items.length }), etat: "succes", son: "telechargement" }, id);
         return true;
       } catch (e) { Ret.fermer(id); return echec(e); }
@@ -1326,7 +1415,13 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         const pages = [];
         for (let i = 0; i < items.length; i++) { id = enAttente($t("Page {i} sur {n}…", { i: i + 1, n: items.length }), id); pages.push(new Uint8Array(await (await carteEnPng(items[i], SCALE, "image/jpeg", 0.9)).arrayBuffer())); }
         id = enAttente($t("Assemblage du PDF…"), id);
-        telecharger(pdfDe(pages, Math.round(W * SCALE), Math.round(H * SCALE), W * 0.75 * SCALE, H * 0.75 * SCALE), "claude-wrapped-2026.pdf");
+        const pdf = pdfDe(pages, Math.round(W * SCALE), Math.round(H * SCALE), W * 0.75 * SCALE, H * 0.75 * SCALE), fichierPdf = new File([pdf], NOM_PDF, { type: "application/pdf" });
+        if (feuillePour([fichierPdf])) {
+          const r = await versFeuille([fichierPdf], id);
+          if (r) { Ret.toast({ texte: enregistre(fin) || $t("Ton PDF de {n} pages est enregistré avec son nom.", { n: items.length }), etat: "succes", son: "telechargement" }); return true; }
+          if (r === null) return false;
+        }
+        telecharger(pdf, NOM_PDF);
         Ret.toast({ texte: fin || $t("Ton PDF de {n} pages est dans tes téléchargements.", { n: items.length }), etat: "succes", son: "telechargement" }, id);
         return true;
       } catch (e) { Ret.fermer(id); return echec(e); }
@@ -1353,6 +1448,19 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   /* partage : la feuille de partage du téléphone avec l'image de la carte quand le navigateur sait partager un fichier, sinon le lien copié,
      propre et marqué utm_source=partage pour que la boucle se mesure ; sur ordinateur, la personne apprend que son ami verra un exemple */
   const partageImage = (() => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "x.png", { type: "image/png" })] })); } catch { return false; } })();
+  /* au téléphone qui partage des fichiers, les cartes se fabriquent en avance quand le bloc d'export approche, une à une quand le navigateur respire,
+     pour que la feuille de partage s'ouvre dès le premier toucher sur « Télécharger » */
+  if (partageImage && auDoigtExport && "IntersectionObserver" in window && $("#telecharger")) {
+    const souffle = (r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 120));
+    const ob = new IntersectionObserver(async (es) => { if (!es.some((e) => e.isIntersecting)) return; ob.disconnect(); for (let i = 0; i < items.length; i++) { await new Promise(souffle); await rendre(i).catch(() => {}); } }, { rootMargin: "600px 0px" });
+    ob.observe($("#telecharger"));
+  }
+  /* dans le navigateur intégré d'une app (Instagram, Facebook, LinkedIn, TikTok…), les fichiers téléchargés perdent souvent leur nom ou ne s'enregistrent pas :
+     une ligne sous l'export propose d'ouvrir la page dans le vrai navigateur */
+  if (/Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent) && $("#copie-etat")) {
+    const n = document.createElement("p"); n.className = "note app-integree"; n.textContent = $t("Pour enregistrer tes cartes avec leur nom, ouvre cette page dans Safari ou Chrome depuis le menu de l'app.");
+    $("#copie-etat").insertAdjacentElement("beforebegin", n);
+  }
   const lienPartage = () => `${location.origin}${location.pathname}?utm_source=partage&utm_medium=wrap${EN ? "&lang=en" : ""}`;
   /* rend true quand la carte ou le lien est parti, null quand la personne a refermé la feuille, false sinon ; sans repli, un échec de la feuille ne copie pas le lien */
   const partager = async (i, depuis, sortie, repli = true) => {
@@ -1420,7 +1528,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const messageServeur = (d, defaut) => (d && typeof d.erreur === "string" && d.erreur.length < 200 ? d.erreur : defaut);
   const RE_MAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i;
   document.querySelectorAll("[data-reseau]").forEach((l) => l.addEventListener("click", () => compter("wrap-suivre", { reseau: l.dataset.reseau })));
-  /* cinq questions facultatives, montrées juste après un e-mail bien reçu ; elles partent avec cet e-mail et rien d'autre */
+  /* cinq questions facultatives, montrées juste après un e-mail bien reçu ; elles partent avec cet e-mail et rien d'autre, sans valoir accord pour
+     les ressources : seule la case de l'écran de l'e-mail le donne (recette du 2026-12-04, le serveur n'ajoute plus ces réponses à aucune liste) */
   qForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(qForm), reponses = {}, etatQ = $("#questions-etat"), b = qForm.querySelector("button[type=submit]");
@@ -1429,7 +1538,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     if (!Object.keys(reponses).length) { etatQ.textContent = $t("Coche au moins une réponse avant d'envoyer, et le reste est facultatif."); Ret.son("erreur"); return; }
     const libelle = b.textContent; attendre(b, $t("Envoi…")); etatQ.textContent = "";
     let r = null, d = {};
-    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, consentement: true, site: "", source: origine(), objet: "questions", reponses, langue: I18N.LANG }) }); d = await r.json().catch(() => ({})); } catch {}
+    try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: dernierEmail, site: "", source: origine(), objet: "questions", reponses, langue: I18N.LANG }) }); d = await r.json().catch(() => ({})); } catch {}
     rendreMain(b, libelle);
     if (r && r.ok && d.ok) {
       const merci = document.createElement("p"); merci.className = "h3"; merci.tabIndex = -1; merci.textContent = $t("Merci, tes réponses m'aident à choisir la prochaine ressource.");
@@ -1598,7 +1707,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     /* le bloc mesuré s'écrit dans la langue de la page, et reste dans cette langue une fois gardé */
     const MOIS = EN ? MOIS_PAGE : ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], JOURS = EN ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] : ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     const msgs = [];
-    conv.forEach((c, ci) => (c.chat_messages || c.messages || []).forEach((m) => { const t = new Date(m.created_at || m.timestamp || 0); if (!isNaN(t)) msgs.push({ t, ci, humain: (m.sender || m.role) === "human" || (m.sender || m.role) === "user", texte: m.text || (Array.isArray(m.content) ? m.content.map((x) => x.text || "").join(" ") : "") }); }));
+    conv.forEach((c, ci) => (Array.isArray(c && (c.chat_messages || c.messages)) ? c.chat_messages || c.messages : []).forEach((m) => { const brut = m && (m.created_at || m.timestamp), t = new Date(brut); if (brut && !isNaN(t)) msgs.push({ t, ci, humain: (m.sender || m.role) === "human" || (m.sender || m.role) === "user", texte: m.text || (Array.isArray(m.content) ? m.content.map((x) => x.text || "").join(" ") : "") }); }));
     if (!msgs.length) throw new Error("sans-date");
     const annees = {}; msgs.forEach((m) => { annees[m.t.getFullYear()] = (annees[m.t.getFullYear()] || 0) + 1; });
     const annee = +Object.keys(annees).sort((a, b) => annees[b] - annees[a] || b - a)[0];
@@ -1723,7 +1832,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     const maj = dlg.classList.contains("maj");
     const panneau = maj ? $("#panneau-maj") : dlg.querySelector('[role="tabpanel"]:not([hidden])');
     if (!panneau || panneau.id === "panneau-export") { dire($t("Choisis ton fichier, et ton Wrapped s'affiche tout seul."), $("#btn-export")); return; }
-    const zone = panneau.querySelector("textarea"), r = extraireBloc(zone.value);
+    const zone = panneau.querySelector("textarea"), sp = sansPrompt(zone.value), r = extraireBloc(sp.texte);
+    if (!r.bloc && sp.prompt) { compter("wrap-refus", { chemin: "collage", raison: "prompt" }); dire(AIDE_COLLAGE.prompt, zone, true); return; }
     if (!r.bloc) {
       if (r.raison !== "vide" && SORTIE_TERMINAL.test(zone.value)) { compter("wrap-refus", { chemin: "collage", raison: "terminal" }); direTerminal(zone); return; }
       if (r.raison !== "vide") compter("wrap-refus", { chemin: "collage", raison: r.raison });
@@ -1966,7 +2076,12 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   }
   /* superposition des sections : chaque section colle quand son bas touche le bas de l'écran (top négatif pour les sections plus hautes que l'écran), la suivante passe dessus ; celle qui se fait recouvrir recule et s'assombrit, sauf sous mouvement réduit */
   const piles = [...document.querySelectorAll("main > section")];
-  const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = `${Math.min(0, innerHeight - s.offsetHeight)}px`; });
+  /* au doigt, sur téléphone et petite tablette, les sections ne s'empilent pas (styles.css, même requête) : la hauteur de la fenêtre y change avec la barre
+     d'adresse et le clavier, et chaque changement recollait les sections ailleurs (retour d'un testeur, 2026-12-04) */
+  const empile = !matchMedia("(hover: none) and (pointer: coarse) and (max-width: 1024px)").matches;
+  /* au doigt, la hauteur du hero ne suit que la rotation de l'écran (une nouvelle largeur), jamais la barre d'adresse ni le clavier */
+  if (!empile) { let largeurHero = 0; const poseHero = () => { if (innerWidth === largeurHero) return; largeurHero = innerWidth; document.documentElement.style.setProperty("--hero-h", `${innerHeight}px`); }; poseHero(); addEventListener("resize", poseHero); }
+  const cale = () => piles.forEach((s, i) => { s.style.zIndex = String(2 + i); if (i) s.style.top = empile ? `${Math.min(0, innerHeight - s.offsetHeight)}px` : ""; });
   cale(); addEventListener("resize", cale); addEventListener("load", cale); setTimeout(cale, 1200);
   /* une section qui grandit après coup (la case d'accord ou l'erreur du mot doux, une réponse de la FAQ) recale aussitôt son top, sans quoi
      le bas qu'elle vient de gagner resterait sous la section suivante, et le bouton « Envoyer un mot doux » avec lui sur téléphone */
@@ -1981,7 +2096,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
     rafF = 0; const vh = innerHeight, mi = vh / 2, vis = piles.filter((s) => s.offsetParent);
     let haut = -1, milieu = null;
     vis.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top <= 0.5 && r.bottom >= vh - 0.5) haut = i; if (r.top <= mi && r.bottom > mi) milieu = s; });
-    vis.forEach((s, i) => s.classList.toggle("couverte", i < haut));
+    vis.forEach((s, i) => s.classList.toggle("couverte", empile && i < haut));
     const hex = tonDe(milieu ? milieu.id : "debut").hex;
     if (hex !== fondCourant) { fondCourant = hex; document.documentElement.style.setProperty("--fond", hex); }
   };
@@ -2023,7 +2138,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   }
   /* une section qui grandit après coup (formulaire de téléchargement, cinq questions, carte qui s'ouvre) doit recaler son top, sinon son bas reste caché sous la suivante */
   if ("ResizeObserver" in window) { let rafC = 0; const ro = new ResizeObserver(() => { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; cale(); }); }); piles.forEach((s) => ro.observe(s)); }
-  if (!reduce) {
+  if (!reduce && empile) {
     let rafP = 0;
     const recule = () => { rafP = 0; const vh = innerHeight, vis = piles.filter((s) => s.offsetParent); vis.forEach((s, i) => { if (s.classList.contains("hero")) return; const n = vis[i + 1]; const p = n ? Math.min(1, Math.max(0, 1 - n.getBoundingClientRect().top / vh)) : 0; s.style.transform = ""; s.style.filter = p > 0.001 ? `brightness(${(1 - 0.3 * p).toFixed(3)})` : ""; }); };
     addEventListener("scroll", () => { if (!rafP) rafP = requestAnimationFrame(recule); }, { passive: true }); recule();
