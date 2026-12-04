@@ -57,6 +57,10 @@ USAGE = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_crea
 deja_compte = {}
 # messages favoris, contexte relu, fichier le plus lu, images collées et compactions automatiques (cartes du chantier M)
 courts, lus, images, cache_relu, compactions = collections.Counter(), collections.Counter(), 0, 0, 0
+# la fenêtre de contexte en fin de session (retouche du 2026-12-04) : pour chaque session principale, la taille du contexte envoyé au dernier tour
+# (input + cache relu + cache écrit, les valeurs entières du champ usage), rapportée à la fenêtre du modèle : un million de tokens si un tour de la
+# session l'a dépassé, sinon deux cent mille ; la moyenne de ces parts donne le remplissage moyen, et rien n'est inventé si aucune session n'en a
+remplissages = []
 # le personnage de l'année : les « oui » et les « vas-y » (messages courts), les demandes de correction (dans les douze premiers mots)
 OUI = {"oui", "ouais", "ouaip", "ok", "okay", "oki", "d'accord", "dac", "yes", "yep", "yeah", "ye", "yup", "sure", "parfait", "perfect", "super", "top", "nickel", "great",
        "cool", "valide", "validé", "go", "vas-y", "vasy", "continue", "continuer", "suite", "next", "push", "lance", "fonce", "proceed", "allez"}
@@ -65,6 +69,7 @@ oui_n, fix_n = 0, 0
 for f in fichiers:
     sub = "/subagents/" in f
     ts, cwd = [], None
+    ctx_fin, ctx_max = 0, 0
     for line in open(f, errors="ignore"):
         try:
             o = json.loads(line)
@@ -113,6 +118,9 @@ for f in fichiers:
                     premier = (t, txt.strip().split("\n")[0][:160], cwd)
         if o["type"] == "assistant":
             u = m.get("usage") or {}
+            ctx_tour = sum((u.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            if ctx_tour > 0 and not sub:
+                ctx_fin, ctx_max = ctx_tour, max(ctx_max, ctx_tour)
             mid = m.get("id") or o.get("uuid") or id(o)
             nouveau = mid not in deja_compte
             vu = deja_compte.setdefault(mid, {})
@@ -167,6 +175,8 @@ for f in fichiers:
                         cli[w[0]] += 1
     if ts:
         sessions.append((sorted(ts), sub, cwd))
+    if ctx_fin > 0 and not sub:
+        remplissages.append(min(1.0, ctx_fin / (1_000_000 if ctx_max > 200_000 else 200_000)))
 
 if not sessions:
     sys.exit(L(f"Aucun transcript de {A.annee} dans {A.projets}.", f"No {A.annee} transcript in {A.projets}."))
@@ -501,11 +511,12 @@ if len(favoris) >= 3:
     D["messages_favoris"] = {"top": favoris, "source": C, "limite": L("Messages de trois mots au plus, comptés dans tes prompts conservés, en minuscules et sans la ponctuation finale.", "Messages of three words or fewer, counted in your saved prompts, in lowercase and without the final punctuation.")}
 else:
     D["manques"].append(L("tes messages favoris, parce que trop peu de messages courts reviennent dans tes sessions conservées", "your favorite messages, because too few short messages come back in your saved sessions"))
-if cache_relu:
+if cache_relu or total_tok:
     fichier = lus.most_common(1)[0] if lus else None
-    D["contexte"] = {"relus_milliards": round(cache_relu / 1e9, 2), "fichier": fichier[0] if fichier else None, **({"lectures": fichier[1]} if fichier else {}), **({"compactions": compactions} if compactions else {}),
-                     "source": C, "limite": L("Tokens lus depuis le cache dans le champ usage de chaque réponse, comptés une fois par message, et fichier le plus ouvert par l'outil Read, d'après son seul nom.",
-                                              "Tokens read from the cache in the usage field of each answer, counted once per message, and the file most often opened by the Read tool, by its name only.")}
+    D["contexte"] = {"brules_milliards": round(total_tok / 1e9, 2), "relus_milliards": round(cache_relu / 1e9, 2), "fichier": fichier[0] if fichier else None, **({"lectures": fichier[1]} if fichier else {}), **({"compactions": compactions} if compactions else {}),
+                     **({"remplissage_moyen": round(100 * sum(remplissages) / len(remplissages)), "sessions_mesurees": len(remplissages)} if remplissages else {}),
+                     "source": C, "limite": L("Tokens brûlés : la somme des quatre compteurs du champ usage (entrée, sortie, cache relu, cache écrit), comptés une fois par message ; tokens relus : le seul cache relu ; remplissage : le contexte du dernier tour de chaque session principale rapporté à la fenêtre du modèle (un million si un tour l'a dépassé, sinon deux cent mille), en moyenne ; fichier le plus ouvert par l'outil Read, d'après son seul nom.",
+                                              "Tokens burned: the sum of the four usage counters (input, output, cache read, cache written), counted once per message; tokens re-read: the cache read alone; fill: the context of the last turn of each main session divided by the model's window (one million if a turn went past it, otherwise two hundred thousand), averaged; the file most often opened by the Read tool, by its name only.")}
 D["captures"] = {"n": images, "source": C, "limite": L("Images collées dans tes prompts, sans celles que renvoient les outils.", "Images pasted into your prompts, not counting the ones tools send back.")}
 # le personnage : la catégorie de messages la plus nombreuse, avec un ordre fixe en cas d'égalité ; la raison cite son chiffre et celui de la suivante
 CATS = [("oui-oui", oui_n, L("Oui-Oui", "The Rubber Stamp"), L("disent « oui » ou « vas-y »", "say “yes” or “go ahead”"), L("« oui »", "yeses")),

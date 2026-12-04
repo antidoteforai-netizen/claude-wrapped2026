@@ -325,7 +325,10 @@
     "source": "made-up example"
   },
   "contexte": {
-    "relus_milliards": 1.8,
+    "brules_milliards": 66.2,
+    "relus_milliards": 63.4,
+    "remplissage_moyen": 62,
+    "compactions": 9,
     "fichier": null,
     "source": "made-up example"
   },

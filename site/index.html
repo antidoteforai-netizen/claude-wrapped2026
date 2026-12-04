@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Wrapped 2026 : ton année avec Claude en cartes à partager</title>
-<meta name="description" content="Fais ton Claude Wrapped 2026, le récapitulatif de ton année avec Claude, et reçois des conseils pour passer au niveau supérieur. Gratuit, sans aucun lien avec Anthropic.">
+<meta name="description" content="Fais ton Claude Wrapped 2026, ton année avec Claude en cartes à partager, et reçois des conseils pour progresser. Gratuit, sans lien avec Anthropic.">
 <link rel="canonical" href="https://opaline.design/ressources/claudewrapped/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -20,10 +20,186 @@
 <meta name="twitter:title" content="Claude Wrapped 2026 : ton année avec Claude">
 <meta name="twitter:description" content="Fais ton Claude Wrapped 2026 et reçois les conseils qui te feront passer au niveau supérieur.">
 <meta name="twitter:image" content="https://opaline.design/ressources/claudewrapped/img/og.png">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:image:alt" content="Le hero du Claude Wrapped 2026 : ton année avec Claude, sur fond bleu, avec une carte d'exemple.">
+<meta name="twitter:site" content="@opalinedesign">
+<meta name="twitter:creator" content="@opalinedesign">
+<meta name="robots" content="max-image-preview:large">
+<meta name="author" content="Opaline Mustière">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
+<!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://opaline.design/ressources/claudewrapped/#app",
+   "name": "Claude Wrapped 2026",
+   "url": "https://opaline.design/ressources/claudewrapped/",
+   "description": "Outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager (heures, projets, outils, rythme, profil), à partir d'un prompt à coller dans Claude, de ton export claude.ai ou d'un script pour Claude Code, avec des conseils pour passer au niveau supérieur. Projet personnel en code ouvert, sans aucun lien avec Anthropic.",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Navigateur web",
+   "browserRequirements": "JavaScript",
+   "inLanguage": [
+    "fr",
+    "en"
+   ],
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
+   "image": "https://opaline.design/ressources/claudewrapped/img/og.png",
+   "featureList": [
+    "Cartes à télécharger en PNG ou en PDF",
+    "Mesure des heures, des mois et du rythme depuis l'export claude.ai, dans le navigateur",
+    "Script local pour Claude Code",
+    "Conseils pour passer au niveau supérieur, envoyés par e-mail"
+   ],
+   "author": {
+    "@type": "Person",
+    "@id": "https://opaline.design/#opaline",
+    "name": "Opaline Mustière",
+    "url": "https://opaline.design/"
+   },
+   "creator": {
+    "@id": "https://opaline.design/#opaline"
+   },
+   "isBasedOn": {
+    "@type": "SoftwareSourceCode",
+    "codeRepository": "https://github.com/antidoteforai-netizen/claude-wrapped2026",
+    "license": "https://opensource.org/licenses/MIT"
+   },
+   "datePublished": "2026-12-04",
+   "dateModified": "2026-12-04"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://opaline.design/ressources/claudewrapped/#faq",
+   "url": "https://opaline.design/ressources/claudewrapped/",
+   "inLanguage": "fr",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "C'est quoi, le Claude Wrapped 2026 ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Le Claude Wrapped 2026 est un outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager : tes heures, tes projets, tes outils, ton rythme et ton profil. Tu colles un prompt dans Claude, tu déposes ton export claude.ai ou tu lances un script pour Claude Code, puis tu reçois des conseils pour passer au niveau supérieur. Opaline Mustière, product designer, l'a créé en code ouvert sous licence MIT, sans aucun lien avec Anthropic."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Où vont mes données ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations. Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés. Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau confidentialité."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Il faut un abonnement Claude ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Où je colle le prompt ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon Wrapped », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon Wrapped »."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Mon Wrapped se trompe, c'est normal ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Je n'ai pas Claude Code, je peux quand même mesurer ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, avec ton export de données : dans l'application ou sur le site, va dans Réglages, Confidentialité, Exporter les données, et tu reçois un zip par e-mail. Dépose-le dans « Je crée mon Wrapped » et la page mesure dans ton navigateur tes heures, tes mois, ton rythme et ta première demande, sans que le fichier quitte ton appareil. Claude complète ensuite ton profil et les textes avec un prompt que la page te prépare."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Et si j'utilise Claude Code ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Prends l'onglet « Claude Code » de « Je crée mon Wrapped » : deux commandes lancent le script du dépôt, qui lit tes transcripts en local et mesure tes heures, tes projets, tes outils et ton rythme au lieu de les estimer. Le script n'envoie rien, et il copie ton bloc pour que tu le colles dans la page. Comme Claude Code efface ses transcripts au bout de 30 jours par défaut, ta page te donne aussi un prompt pour garder les prochains."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Je dois répondre à des questions ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non, sauf si tu en as envie : par défaut, Claude fait une version clé en main et te pose au plus trois questions, si une information indispensable lui manque. Écris-lui « interview » pour raconter ton année toi-même, par petits groupes de questions."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Je peux corriger ce que Claude a écrit ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oui, le bloc est du texte : modifie-le avant de le coller et recolle-le autant de fois que tu veux, puisque les textes de Claude restent des brouillons."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "C'est un produit Anthropic ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Non, c'est un projet personnel d'Opaline Mustière, product designer, en code ouvert sous licence MIT, et « Claude » est une marque d'Anthropic, avec qui ce projet n'a aucun lien."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Et ChatGPT, Mistral, les autres ?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Pas pour l'instant, parce que le prompt et le script sont écrits pour Claude, et si l'outil s'ouvre un jour à d'autres assistants, il changera de nom."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Accueil",
+     "item": "https://opaline.design/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Ressources",
+     "item": "https://opaline.design/ressources"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Claude Wrapped 2026",
+     "item": "https://opaline.design/ressources/claudewrapped/"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -49,7 +225,8 @@
 
 <main id="contenu">
   <section class="hero" id="debut">
-    <a class="story" id="story" href="#cartes" aria-label="Voir les cartes"></a>
+    <!-- le nom du lien est son texte pour les lecteurs d'écran (sr-only), les cartes clonées par app.js restent inertes : plus d'aria-label qui contredirait le texte visible -->
+    <a class="story" id="story" href="#cartes"><span class="sr-only">Voir les cartes</span></a>
     <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:58%;top:93%;background:#FFE068"></i></div>
     <div class="wrap">
       <h1 class="display" id="h1">Ton année<br>avec <em>Claude</em></h1>
@@ -69,12 +246,34 @@
       <p class="mode perso">Ton Wrapped reste dans ce navigateur. <button class="lien" id="effacer" type="button">Effacer mon Wrapped</button></p>
     </div>
   </section>
+  <!-- le moment de l'e-mail parti, juste avant « Ton résultat » : app.js ne l'affiche qu'au retour d'un envoi que le serveur a confirmé (envoye: true),
+       jamais en vitrine, ni quand le serveur n'a pas répondu ou n'a pas pu envoyer l'e-mail ; l'enveloppe s'ouvre et les cartes en sortent, figée ouverte sous mouvement réduit -->
+  <section class="boite" id="boite" hidden aria-labelledby="boite-titre">
+    <div class="wrap boite-grille">
+      <div class="boite-visuel reveal" aria-hidden="true">
+        <svg class="enveloppe" viewBox="0 0 320 250" focusable="false">
+          <rect class="env-dos" x="24" y="96" width="272" height="142" rx="18"/>
+          <path class="env-rabat-ouvert" d="M24 104 L160 24 L296 104 Z"/>
+          <g class="env-carte env-carte-1"><rect x="78" y="58" width="86" height="140" rx="14"/><path d="M92 84h46M92 98h30M92 148h58M92 160h40"/></g>
+          <g class="env-carte env-carte-2"><rect x="156" y="50" width="86" height="140" rx="14"/><path d="M170 76h46M170 90h30M170 140h58M170 152h40"/></g>
+          <path class="env-face" d="M24 118 L160 196 L296 118 V224 A14 14 0 0 1 282 238 H38 A14 14 0 0 1 24 224 Z"/>
+          <path class="env-rabat-ferme" d="M24 104 L160 184 L296 104 Z"/>
+        </svg>
+        <span class="boite-pastille">1</span>
+      </div>
+      <h2 class="h2 reveal" id="boite-titre">C'est dans ta <em>boîte&nbsp;mail</em>&nbsp;!</h2>
+      <a class="btn outline boite-suite reveal" href="#resultat">Découvre ton résultat dès maintenant<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    </div>
+  </section>
   <section class="manifeste vitrine-only" id="manifeste" aria-labelledby="manifeste-titre">
     <div class="wrap">
       <h2 class="manifeste-txt" id="manifeste-titre">Retour sur ton année grâce à une rétrospective entièrement basée sur tes données Claude.</h2>
     </div>
     <!-- l'éventail : de vraies cartes clonées par app.js (gestes), inertes ; le texte alternatif reste sur la figure -->
     <figure class="vitrine-cadre" id="exemple" tabindex="-1" role="img" aria-label="Cinq cartes du Claude Wrapped 2026 en éventail : tes manières, ton modèle, le temps passé, les mots, ton profil."></figure>
+    <!-- le compteur des Wrapped générés (GET /api/partages?compteur=generes, sur opaline.design seulement) : posé en absolu sur le bas de la bande bleue,
+         si bien qu'il ne décale rien, et le texte n'apparaît, en fondu, qu'à partir de dix -->
+    <p class="generes si-lead" id="generes"></p>
   </section>
 
   <section class="comment vitrine-only" id="comment" aria-labelledby="comment-titre">
@@ -198,7 +397,7 @@
       <h2 class="h2 reveal">Tes projets les plus <em>avancés</em></h2>
       <div class="projets-grid">
         <ol class="rank" id="rank"></ol>
-        <div class="shots" id="shots" aria-label="Captures de tes projets"></div>
+        <div class="shots" id="shots" role="group" aria-label="Captures de tes projets"></div>
       </div>
       <p class="relance reveal" id="projets-relance" hidden></p>
       <p class="note reveal" id="note-projets"></p>
@@ -364,21 +563,35 @@
       <div class="trompe-pourquoi">
       <p class="lede reveal">Ça arrive, parce que Claude ne voit que ce que son interface lui montre : claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut.</p>
       </div>
-      <ol class="trompe-liste reveal">
-        <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon Wrapped », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
-        <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
-        <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
-      </ol>
+      <!-- l'encadré « Astuce » : un bloc papier avec sa pastille, qui porte les gestes concrets pour corriger le Wrapped -->
+      <div class="astuce reveal">
+        <p class="astuce-tag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Astuce</p>
+        <ol class="trompe-liste">
+          <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon Wrapped », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
+          <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
+          <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
+        </ol>
+      </div>
       </div>
     </div>
   </section>
 
   <section class="manques" id="manques" hidden aria-labelledby="manques-titre">
-    <div class="wrap">
+    <div class="wrap manques-grille">
+      <div class="manques-corps">
       <h2 class="h3" id="manques-titre">Des sections attendent tes chiffres</h2>
       <p class="note">Ces sections restent masquées tant que leurs chiffres manquent, alors copie le prompt d'une section, colle-le dans Claude et recolle sa réponse avec le bouton juste en dessous.</p>
       <ul class="manques-liste" id="manques-liste"></ul>
       <div class="actions"><button class="btn" type="button" data-completer>Recoller ma réponse</button></div>
+      </div>
+      <!-- le geste de la section en boucle lente, décoratif : le prompt copié, collé dans Claude, sa réponse recollée, puis la section qui apparaît ;
+           figé sur la dernière image (la section apparue) sous mouvement réduit, et masqué sur un écran étroit où la liste suffit -->
+      <div class="manques-anim" aria-hidden="true">
+        <div class="ma-etape ma-prompt"><div class="gc-ligne"><span class="gc-num">1</span><b>Le prompt</b></div><div class="gc-cta ma-copier">Copier</div></div>
+        <div class="ma-etape ma-claude"><div class="gc-bulle gc-moi">Tu vas produire mon « Claude Wrapped 2026 »…</div><div class="gc-bulle gc-claude"><b>Claude</b><span class="gc-code">{ "heures": { "total": 312 } }</span></div></div>
+        <div class="ma-etape ma-recolle"><div class="gc-ligne"><span class="gc-num">3</span><b>Colle sa réponse ici</b></div><div class="gc-zone"><span>{ "heures": { "total": 312 } }</span></div></div>
+        <div class="ma-etape ma-section"><span class="ma-section-titre"><i></i><i></i></span><span class="ma-section-barres"><i></i><i></i><i></i><i></i></span></div>
+      </div>
     </div>
   </section>
 
@@ -446,9 +659,9 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
         <div class="suite si-lead" id="suite">
           <p class="suite-titre">On reste en contact ?</p>
           <div class="suite-liens">
-            <a class="suite-lien" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
-            <a class="suite-lien" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
-            <a class="suite-lien" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://www.instagram.com/designbyopaline/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg><span class="sr-only">Instagram (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg><span class="sr-only">LinkedIn (nouvel onglet)</span></a>
+            <a class="suite-lien" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span class="sr-only">X (nouvel onglet)</span></a>
           </div>
         </div>
       </div>
@@ -490,7 +703,8 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
     <div class="wrap">
       <h2 class="h2 reveal">Vos questions, des <em>réponses</em></h2>
       <div class="faq-liste reveal">
-        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
+        <details><summary>C'est quoi, le Claude Wrapped 2026 ?</summary><p>Le Claude Wrapped 2026 est un outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager : tes heures, tes projets, tes outils, ton rythme et ton profil. Tu colles un prompt dans Claude, tu déposes ton export claude.ai ou tu lances un script pour Claude Code, puis tu reçois des conseils pour passer au niveau supérieur. Opaline Mustière, product designer, l'a créé en code ouvert sous licence MIT, sans aucun lien avec Anthropic.</p></details>
+        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon Wrapped », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon Wrapped ».</p></details>
         <details><summary>Mon Wrapped se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
@@ -635,7 +849,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     </div>
     <footer class="wd-pied">
       <div class="wd-ligne wd-confid" id="confid"><span class="wd-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span class="sans-lead">Tout reste dans ton navigateur.</span><span class="si-lead">Ton bloc reste dans ton navigateur, et ton résultat ne part que vers ton e-mail.</span><button class="wd-info" type="button" aria-expanded="false" aria-controls="info-confid" aria-label="Plus d'infos sur tes données">i</button></div>
-      <p class="wd-info-texte" id="info-confid" hidden><span class="sans-lead">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class="si-lead">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils et la planche de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.</p>
+      <p class="wd-info-texte" id="info-confid" hidden><span class="sans-lead">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class="si-lead">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils, ton top des messages et la planche de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.</p>
       <button class="btn wd-cta" type="submit">Afficher mon Wrapped</button>
     </footer>
   </form>
@@ -710,7 +924,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <small>Projet personnel d'<a class="foot-lien" href="https://opaline.design">Opaline Mustière<span class="foot-vignette" aria-hidden="true"><img src="img/vignette-opaline.jpg" alt="" width="640" height="400" loading="lazy" decoding="async"></span></a>, en code ouvert sur <a class="foot-lien" href="https://github.com/antidoteforai-netizen/claude-wrapped2026">GitHub<span class="foot-vignette" aria-hidden="true"><img src="img/vignette-github.jpg" alt="" width="640" height="400" loading="lazy" decoding="async"></span></a> et sans lien avec Anthropic, qui édite Claude.</small>
       <ul class="foot-contact" aria-label="Contact et réseaux">
         <li class="foot-mail"><button class="foot-reseau foot-copier" type="button" data-copier="bonjour@opaline.design" data-reseau="email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg><span class="sr-only">Copier l'adresse e-mail</span><span class="foot-adresse">bonjour@opaline.design</span><svg class="i-copie" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5A2 2 0 0 0 13.5 4.5h-7A2 2 0 0 0 4.5 6.5v7a2 2 0 0 0 2 2h2"/></svg><svg class="i-coche" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></button></li>
-        <li><a class="foot-reseau" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" aria-label="Instagram (nouvel onglet)" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></a></li>
+        <li><a class="foot-reseau" href="https://www.instagram.com/designbyopaline/" target="_blank" rel="noopener" aria-label="Instagram (nouvel onglet)" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></a></li>
         <li><a class="foot-reseau" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" aria-label="LinkedIn (nouvel onglet)" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg></a></li>
         <li><a class="foot-reseau" href="https://x.com/opalinedesign" target="_blank" rel="noopener" aria-label="X (nouvel onglet)" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
       </ul>
@@ -719,14 +933,14 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
   </div>
 </footer>
 <!-- les deux raccourcis du coin, chacun avec son infobulle à gauche (survol à la souris et focus au clavier, jamais au toucher) ; « Recommencer mon Wrapped » n'existe qu'avec un Wrapped affiché -->
-<div class="coin" id="coin">
+<nav class="coin" id="coin" aria-label="Raccourcis">
   <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Recommencer mon Wrapped"><span class="coin-bulle" aria-hidden="true">Recommencer mon Wrapped</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Aller en haut"><span class="coin-bulle" aria-hidden="true">Aller en haut</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
-</div>
+</nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=36"></script>
+<script src="i18n.js?v=37"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

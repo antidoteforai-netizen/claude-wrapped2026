@@ -45,11 +45,11 @@ body.vitrine .mesure-only, body.perso [data-ouvrir-creer] { display: none; }
 body.perso .perso-only { display: inline-flex; }
 .sr-only { padding: 0; margin: -1px; white-space: nowrap; border: 0; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; color: inherit; }
-html { scroll-behavior: smooth; scrollbar-color: var(--gris-400) transparent; caret-color: var(--bleu); background: var(--fond, #FFFFFF); transition: background-color .9s ease; }
+html { scroll-behavior: smooth; scrollbar-color: var(--gris-400) transparent; caret-color: var(--bleu); background: var(--fond, #FFFFFF); }
 ::selection { background: var(--jaune); color: var(--encre); }
 main { position: relative; overflow-x: clip; }
 main > section > .wrap { position: relative; z-index: 1; }
-body { font: 400 1rem/1.45 var(--police-grotesque); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; background: var(--fond, #FFFFFF); transition: background-color .9s ease; color: var(--encre); background-image: url("img/grain.png"); background-size: 256px 256px; font-family: var(--police-texte); font-weight: 400; letter-spacing: 0; text-transform: none; }
+body { font: 400 1rem/1.45 var(--police-grotesque); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; background: var(--fond, #FFFFFF); color: var(--encre); background-image: url("img/grain.png"); background-size: 256px 256px; font-family: var(--police-texte); font-weight: 400; letter-spacing: 0; text-transform: none; }
 /* une classe qui pose un display (bouton, formulaire en grille) ne doit jamais rendre visible un élément marqué hidden */
 [hidden] { display: none !important; }
 section[tabindex="-1"]:focus { outline: none; }
@@ -61,6 +61,10 @@ main > section { background-color: transparent; }
 main > section + section { margin-top: 0; padding-top: var(--sp-100); }
 /* chaque section colle quand son bas touche le bas de l'écran (top posé par app.js) et la suivante glisse par-dessus */
 main > section:not(.hero) { z-index: 2; background-color: var(--fond); transition: background-color .9s ease; position: sticky; transform-origin: 50% 30%; }
+/* le fond de la page (html, body) suit sans transition la section du dessus (app.js, fondEtPile), et une section entièrement recouverte ne se peint plus :
+   une tuile pas encore peinte d'une grande section collante, au défilement rapide dans WebKit, laisse alors voir ce fond du même ton au lieu d'une autre
+   section ; !important pour passer devant l'animation d'opacité du hero */
+main > section.couverte { opacity: 0 !important; }
 @supports (animation-timeline: view()) {
   main > section:not(.hero):not(.manifeste) { animation: none; clip-path: none; }
 }
@@ -1879,3 +1883,165 @@ main > section#mot-doux { background: var(--degrade-bleu); padding-block: clamp(
 @media (prefers-reduced-motion: no-preference) {
   .resolutions .row.reveal.in .btn { animation: partage-rebond 1.2s var(--ressort) .35s both; }
 }
+
+/* ---------- retouches du 2026-12-04, après-midi ---------- */
+
+/* « C'est dans ta boîte mail ! » (#boite) : un écran jaune entre le hero et le résultat, montré seulement après un e-mail que le serveur a dit parti ;
+   l'enveloppe s'ouvre, deux cartes en sortent et la pastille arrive, puis les cartes flottent doucement ; tout reste ouvert et immobile sous mouvement réduit */
+main > section#boite { background: var(--degrade-jaune); min-height: 100svh; display: grid; align-content: center; scroll-margin-top: 0; }
+#boite { --pastille-fond: var(--encre); --pastille-texte: var(--jaune); --plein-fond: var(--encre); --plein-texte: var(--jaune); --trait: var(--encre); --gris: var(--gris-fonce); --survol-fond: var(--encre); --survol-texte: var(--jaune); color: var(--encre); }
+.boite-grille { display: grid; justify-items: center; gap: var(--sp-32); text-align: center; }
+.boite-grille .h2 { max-width: 16ch; }
+.boite-visuel { position: relative; width: min(300px, 56vw); }
+@media (max-width: 560px) { .boite-grille { gap: var(--sp-24); } }
+.enveloppe { width: 100%; height: auto; overflow: visible; }
+.env-dos { fill: var(--papier-150); stroke: var(--encre); stroke-width: 3; }
+.env-rabat-ouvert, .env-rabat-ferme { fill: var(--papier-200); stroke: var(--encre); stroke-width: 3; stroke-linejoin: round; transform-box: fill-box; }
+.env-rabat-ouvert { transform-origin: 50% 100%; }
+.env-rabat-ferme { transform-origin: 50% 0%; transform: scaleY(0); }
+.env-face { fill: var(--papier); stroke: var(--encre); stroke-width: 3; stroke-linejoin: round; }
+.env-carte { transform-box: fill-box; transform-origin: 50% 100%; }
+.env-carte rect { stroke: var(--encre); stroke-width: 3; }
+.env-carte path { fill: none; stroke-width: 7; stroke-linecap: round; }
+.env-carte-1 { transform: rotate(-8deg); }
+.env-carte-1 rect { fill: var(--encre); }
+.env-carte-1 path { stroke: var(--jaune); }
+.env-carte-2 { transform: rotate(7deg); }
+.env-carte-2 rect { fill: var(--bleu); }
+.env-carte-2 path { stroke: #fff; }
+.boite-pastille { position: absolute; top: 2%; right: 4%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--bleu); color: #fff; font: 700 1.375rem/1 var(--police-grotesque); box-shadow: 0 0 0 4px var(--jaune-haut); }
+.boite-suite svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.boite-grille .boite-suite { white-space: normal; min-height: 56px; padding: 14px 28px; text-align: center; font: 700 1.0625rem/1.3 var(--police-texte); }
+@keyframes env-ferme-part { from { transform: scaleY(1); } 40%, to { transform: scaleY(0); } }
+@keyframes env-rabat-vient { 0%, 35% { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes env-carte-sort { from { transform: translateY(78%) rotate(0deg); opacity: 0; } 30% { opacity: 1; } }
+@keyframes env-pastille { from { scale: 0; } to { scale: 1; } }
+@keyframes env-flotte { from { translate: 0 0; } to { translate: 0 -5px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .boite-visuel.in .env-rabat-ferme { animation: env-ferme-part var(--d-600) var(--courbe) both; }
+  .boite-visuel.in .env-rabat-ouvert { animation: env-rabat-vient var(--d-900) var(--courbe) both; }
+  .boite-visuel.in .env-carte-1 { animation: env-carte-sort var(--d-900) var(--ressort) .55s both, env-flotte 3.2s ease-in-out 1.6s infinite alternate; }
+  .boite-visuel.in .env-carte-2 { animation: env-carte-sort var(--d-900) var(--ressort) .7s both, env-flotte 3.6s ease-in-out 1.8s infinite alternate-reverse; }
+  .boite-visuel.in .boite-pastille { animation: env-pastille var(--d-600) var(--ressort) 1.2s both; }
+  .boite-suite:hover svg { translate: 0 3px; transition: translate var(--d-350) var(--courbe); }
+}
+
+/* « Et l'an prochain ? » : le titre blanc se pose sur le bleu foncé du haut du dégradé (7,2:1), au lieu du bleu vif où le grain le faisait frôler 4,5:1 */
+main > section#conclusion { background: linear-gradient(180deg, var(--bleu-fonce) 0%, var(--bleu) 100%); }
+
+/* Claude qui parle, dans les cartes et sous « Tout ce que tu as branché » : sa pastille, puis une bulle pleine dont la queue pointe vers elle. Le fond de la bulle
+   se calcule sur celui de la carte (--carte-fond) pour garder plus de 4,5:1 au texte, et tout reste en aplats pour sortir pareil dans l'export PNG et PDF */
+.card { --carte-fond: var(--creme); --bulle: color-mix(in srgb, var(--encre) 7%, var(--carte-fond)); text-align: start; }
+.card.jaune, .card.cactus { --carte-fond: var(--jaune); --bulle: color-mix(in srgb, var(--encre) 9%, var(--jaune)); }
+.card.sky { --carte-fond: var(--ciel); }
+.card.dark, .card.mineral { --carte-fond: var(--nuit); --bulle: color-mix(in srgb, #fff 11%, var(--nuit)); }
+.card.clay { --carte-fond: var(--bleu); --bulle: color-mix(in srgb, var(--nuit) 24%, var(--bleu)); }
+.blague { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--sp-8); }
+.card .blague { margin: 0; padding: 0; border: 0; border-radius: 0; font: 400 .8125rem/1.35 var(--police-texte); }
+.blague-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: currentColor; }
+.blague-avatar svg { width: 16px; height: 16px; color: var(--carte-fond); }
+.blague-bulle { position: relative; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--bulle); text-wrap: pretty; }
+.blague-bulle::before { content: ""; position: absolute; left: -6px; bottom: 0; width: 12px; height: 12px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.blague-page { --carte-fond: var(--bleu); --bulle: color-mix(in srgb, var(--nuit) 24%, var(--bleu)); margin: var(--sp-24) 0 0; max-width: 46ch; padding: 0; border: 0; border-radius: 0; font: 400 .9375rem/1.45 var(--police-texte); }
+.blague-page .blague-avatar { width: 34px; height: 34px; }
+.blague-page .blague-avatar svg { width: 20px; height: 20px; }
+.blague-page .blague-bulle { padding: 10px 16px; border-radius: 16px 16px 16px 4px; }
+
+/* le rail des cartes, sur ordinateur : la flèche « précédente » tombait sur le texte de la carte courante ; le rail démarre une flèche plus loin,
+   si bien que les flèches ne recouvrent plus que le bord des cartes voisines */
+@media (min-width: 961px) {
+  .slider { --bord: calc(var(--marge) + var(--gouttiere) + 12px + 44px); }
+}
+
+/* « Ton Wrapped se trompe ? » : l'encadré « Astuce », un bloc papier sur le bleu avec sa pastille jaune posée sur le bord, qui porte les gestes pour corriger */
+#trompe .astuce { position: relative; margin-top: var(--sp-16); padding: var(--sp-48) var(--sp-24) var(--sp-24); border-radius: var(--br-24); background: var(--papier); color: var(--encre); --anneau: var(--encre); }
+.astuce-tag { position: absolute; top: 0; left: var(--sp-24); translate: 0 -50%; rotate: -2.5deg; display: inline-flex; align-items: center; gap: var(--sp-8); margin: 0; padding: 9px 18px 9px 14px; border-radius: 999px; background: var(--jaune); color: var(--encre); font: 700 1rem/1 var(--police-texte); }
+.astuce-tag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#trompe .astuce .trompe-liste li { background: var(--papier-150); color: var(--encre); }
+#trompe .astuce .trompe-liste li::before { background: var(--encre); color: var(--jaune); }
+@media (max-width: 560px) {
+  #trompe .astuce { padding: var(--sp-48) var(--sp-16) var(--sp-16); }
+  #trompe .astuce .trompe-liste li { padding: var(--sp-12) var(--sp-16); }
+}
+
+/* « Des sections attendent tes chiffres » : le contenu à gauche, et à droite le geste de la section en boucle lente (le prompt copié, Claude qui répond,
+   la réponse recollée, la section qui apparaît), dans les objets de « Comment créer ton Wrapped ? » ; sous mouvement réduit, les quatre temps restent
+   posés l'un sous l'autre, et sur un écran étroit le panneau disparaît, la liste suffit */
+.manques-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: var(--sp-48) var(--sp-64); align-items: center; }
+.manques-anim { position: relative; aspect-ratio: 4 / 5; border-radius: var(--br-24); overflow: hidden; font-size: 13px; background: radial-gradient(rgb(255 255 255 / .2) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--degrade-bleu); }
+.ma-etape { position: absolute; left: 9%; right: 9%; top: 50%; display: grid; gap: .7em; padding: .9em; border-radius: 16px; background: var(--creme); color: var(--encre); box-shadow: 0 22px 36px -22px rgb(21 29 43 / .55); translate: 0 -50%; }
+.ma-etape.ma-claude { background: transparent; box-shadow: none; padding: 0; }
+.ma-claude .gc-bulle { box-shadow: 0 18px 30px -20px rgb(21 29 43 / .55); }
+.ma-section { gap: .9em; padding: 1.1em; background: var(--degrade-jaune); }
+.ma-section-titre { display: flex; align-items: center; gap: .5em; }
+.ma-section-titre i { display: block; height: 1.1em; border-radius: 999px; background: var(--encre); }
+.ma-section-titre i:first-child { width: 46%; }
+.ma-section-titre i:last-child { width: 26%; background: var(--bleu); }
+.ma-section-barres { display: flex; align-items: end; gap: .5em; height: 6.5em; }
+.ma-section-barres i { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--encre); transform-origin: 50% 100%; }
+.ma-section-barres i:nth-child(1) { height: 45%; }
+.ma-section-barres i:nth-child(2) { height: 80%; background: var(--bleu); }
+.ma-section-barres i:nth-child(3) { height: 60%; }
+.ma-section-barres i:nth-child(4) { height: 95%; background: var(--bleu); }
+@keyframes ma-temps { 0% { opacity: 0; translate: 0 calc(-50% + 14px); } 4%, 21% { opacity: 1; translate: 0 -50%; } 25%, 100% { opacity: 0; translate: 0 calc(-50% - 14px); } }
+@keyframes ma-appuie { 0%, 6% { scale: 1; } 9% { scale: .92; } 13%, 100% { scale: 1; } }
+@keyframes ma-monte { 0%, 78% { transform: scaleY(0); } 86%, 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ma-etape { animation: ma-temps 12s var(--courbe) infinite both; }
+  .ma-claude { animation-delay: 3s; }
+  .ma-recolle { animation-delay: 6s; }
+  .ma-section { animation-delay: 9s; }
+  .ma-copier { animation: ma-appuie 12s ease-out infinite; }
+  .ma-section-barres i { animation: ma-monte 12s var(--ressort) infinite both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manques-anim { aspect-ratio: auto; display: grid; gap: var(--sp-12); padding: var(--sp-16); }
+  .ma-etape { position: static; translate: none; }
+}
+@media (max-width: 860px) {
+  .manques-grille { grid-template-columns: minmax(0, 1fr); }
+  .manques-anim { display: none; }
+}
+
+/* « 2 projets publiés sur 6 ouverts » : un ton par statut, le même pour le segment de la barre et la pastille de sa colonne ; les statuts qui avancent
+   sont pleins (publié en encre et jaune, comme la pastille du titre, en cours en bleu), ceux qui dorment sont clairs et cerclés d'encre pour rester
+   visibles sur le jaune, et chaque colonne est un bloc papier */
+#aboutis .t-publie { background: var(--encre); color: var(--jaune); }
+#aboutis .t-encours { background: var(--bleu); color: #fff; }
+#aboutis .t-pause { background: var(--papier); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre); }
+#aboutis .t-archive { background: var(--ciel-fonce); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre); }
+#aboutis .t-idees { background: var(--jaune-doux); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre); }
+#aboutis .t-autre { background: var(--papier-200); color: var(--encre); box-shadow: inset 0 0 0 2px var(--encre); }
+#aboutis .mix { gap: 4px; }
+#aboutis .mix div { font: 700 .9375rem var(--police-grotesque); }
+#aboutis .cat, #aboutis .cat.lacune { background: var(--papier); color: var(--encre); }
+#aboutis .cat.lacune .cat-txt p, #aboutis .cat-txt p { color: var(--gris-fonce); }
+
+/* « On reste en contact ? » : trois pastilles rondes à l'icône seule, comme celles du partage, cerclées d'encre sur le papier ; le nom reste lu (sr-only) */
+.suite-liens { gap: var(--sp-12); }
+.suite-liens .suite-lien { width: 56px; height: 56px; min-height: 56px; padding: 0; justify-content: center; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--encre); text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+.suite-liens .suite-lien:hover { background: var(--encre); color: var(--papier); text-decoration: none; }
+.suite-liens svg { width: 26px; height: 26px; }
+.suite-liens svg.logo-x { width: 22px; height: 22px; }
+
+/* le manifeste respire (retouche 15) : plus d'air au-dessus du texte et entre le texte et l'éventail, sans toucher à la bande bleue ni à l'empilement */
+main > section#manifeste { padding-top: calc(var(--section-y) + var(--sp-48)); }
+#manifeste .vitrine-cadre { margin-top: calc(var(--sp-100) + clamp(var(--sp-24), 4vw, var(--sp-64))); }
+/* le compteur des Wrapped générés : en bas de la bande bleue, sous l'éventail, sans rien décaler (position absolue), petit et en blanc adouci */
+#manifeste .generes { position: absolute; left: 0; right: 0; bottom: clamp(12px, 2.2vw, 30px); z-index: 2; margin: 0; padding-inline: var(--page-x); text-align: center; font: 500 .875rem/1.4 var(--police-texte); color: rgb(255 255 255 / .88); opacity: 0; transition: opacity var(--d-600) var(--courbe); pointer-events: none; }
+#manifeste .generes.on { opacity: 1; }
+
+/* « Mon top message » : « 1. », le message, puis son nombre d'envois à droite, sur la même ligne, le premier en grand */
+.top-messages li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; }
+.top-messages .favori-rang { font: 600 1rem/1 var(--police-grotesque); letter-spacing: 0; opacity: .75; }
+.top-messages li.hl .favori-rang { font-size: 1.25rem; }
+.top-messages .favori-n { grid-column: 3; margin: 0; white-space: nowrap; font: 500 .8125rem/1 var(--police-texte); opacity: .85; }
+/* la jauge du contexte quand le script a mesuré son remplissage moyen : elle s'arrête à ce chiffre et se remplit une fois quand la carte arrive, sans compaction */
+.jauge.mesuree .jauge-barre i { width: calc(var(--plein, 1) * 100%); }
+@keyframes jauge-remplit { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  #slider .card.vue .jauge.mesuree .jauge-barre i { animation: jauge-remplit 1.6s var(--courbe-freinee) both; }
+}
+/* « Ce que tu fais le moins bien » : le premier pas dans un aplat, celui de la bulle de Claude, à pleine opacité pour garder 4,5:1 */
+.card .s.premier-pas { max-width: none; padding: 10px 12px; border-radius: var(--br-12); background: var(--bulle); opacity: 1; }
+.card .s.premier-pas b { font-weight: 700; }

@@ -1,7 +1,8 @@
 "use strict";
 /* La langue du Claude Wrapped 2026, en français ou en anglais, avec le même sélecteur « FR EN » que le portfolio (opaline.design) :
    - le choix vit dans localStorage sous la clé du portfolio (reco-lang), si bien qu'il suit la personne d'un site à l'autre sur opaline.design,
-     avec un repli sur la langue du navigateur, et ?lang=en ou ?lang=fr dans l'adresse l'emporte pour partager un lien ;
+     et sinon la page s'ouvre en français, quelle que soit la langue du navigateur (décision d'Opaline du 2026-12-04), alors que ?lang=en
+     ou ?lang=fr dans l'adresse l'emporte pour partager un lien ;
    - ce fichier passe avant app.js : il traduit le texte fixe de la page (texte, attributs, balises meta) et donne à app.js la fonction $t,
      qui rend l'anglais d'une phrase française par sa clé (comme le useT du portfolio) et retombe sur le français quand la clé manque ;
    - changer de langue recharge la page, parce que tout le Wrapped se dessine au chargement d'après le bloc.
@@ -14,7 +15,8 @@
       if (q === "en" || q === "fr") return q;
       const s = localStorage.getItem(CLE);
       if (s === "en" || s === "fr") return s;
-      return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+      /* le français par défaut : un navigateur en anglais sans ?lang ni choix gardé voit la page en français, et le sélecteur reste à portée */
+      return "fr";
     } catch { return "fr"; }
   })();
   document.documentElement.lang = LANG;
@@ -139,7 +141,7 @@
     "Bien reçu, et tu viens de me faire sourire !": "Got it, and you just made me smile!",
     "Vos questions, des <em>réponses</em>": "Your questions, <em>answered</em>",
     "Où vont mes données ?": "Where does my data go?",
-    "La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class=\"si-lead\"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped.</span><span class=\"si-lead\"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class=\"lien\" type=\"button\" data-confidentialite=\"\">confidentialité</button>.</span>": "The page doesn't send your Wrapped anywhere: the block you paste stays in your browser's local storage, and “Delete my Wrapped” removes it in one click. The prompt itself gets pasted into your usual Claude, under the same rules as your other conversations.<span class=\"si-lead\"> There's no account to create, and Umami counts visits and steps without cookies and without ever seeing your Wrapped.</span><span class=\"si-lead\"> The one exception is the email you leave to see your Wrapped, which goes into my Brevo list with your dated consent choices, along with your key numbers, your tip topics and a contact sheet of your cards so I can send you your results; the one you leave with a kind note goes in too so I can reply, and if you tick the study box, a few numbers from your Wrapped go along, without your name or your projects. It's all laid out in the <button class=\"lien\" type=\"button\" data-confidentialite=\"\">privacy</button> panel.</span>",
+    "La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class=\"si-lead\"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class=\"si-lead\"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et de la planche de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class=\"lien\" type=\"button\" data-confidentialite=\"\">confidentialité</button>.</span>": "The page doesn't send your Wrapped anywhere: the block you paste stays in your browser's local storage, and “Delete my Wrapped” removes it in one click. The prompt itself gets pasted into your usual Claude, under the same rules as your other conversations.<span class=\"si-lead\"> There's no account to create, and Umami counts visits and steps without cookies and without ever seeing your Wrapped, while two counters keep only a total, one for site shares and one for Wrapped created.</span><span class=\"si-lead\"> The one exception is the email you leave to see your Wrapped, which goes into my Brevo list with your dated consent choices, along with your key numbers, your tip topics, your top messages and a contact sheet of your cards so I can send you your results; the one you leave with a kind note goes in too so I can reply, and if you tick the study box, a few numbers from your Wrapped go along, without your name or your projects. It's all laid out in the <button class=\"lien\" type=\"button\" data-confidentialite=\"\">privacy</button> panel.</span>",
     "Il faut un abonnement Claude ?": "Do I need a Claude subscription?",
     "Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.": "No, the prompt works on a free claude.ai account, and all you need is to be able to paste text and copy the answer.",
     "Où je colle le prompt ?": "Where do I paste the prompt?",
@@ -190,7 +192,7 @@
     "Le dépôt sur GitHub<span class=\"sr-only\"> (nouvel onglet)</span>": "The repository on GitHub<span class=\"sr-only\"> (new tab)</span>",
     "Tout reste dans ton navigateur.": "Everything stays in your browser.",
     "Ton bloc reste dans ton navigateur, et ton résultat ne part que vers ton e-mail.": "Your block stays in your browser, and your results only go to your inbox.",
-    "<span class=\"sans-lead\">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class=\"si-lead\">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils et la planche de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.": "<span class=\"sans-lead\">Your block is kept in your browser's local storage and sent nowhere.</span><span class=\"si-lead\">Your block is kept in your browser's local storage, and only your key numbers, your tip topics and a contact sheet of your cards leave it, to reach you by email.</span> This independent project has no connection with Anthropic, the maker of Claude.",
+    "<span class=\"sans-lead\">Ton bloc est gardé dans le stockage local de ton navigateur et n'est envoyé nulle part.</span><span class=\"si-lead\">Ton bloc est gardé dans le stockage local de ton navigateur, et seuls tes chiffres clés, tes sujets de conseils, ton top des messages et la planche de tes cartes partent, pour t'arriver par e-mail.</span> Ce projet indépendant n'a aucun lien avec Anthropic, qui édite Claude.": "<span class=\"sans-lead\">Your block is kept in your browser's local storage and sent nowhere.</span><span class=\"si-lead\">Your block is kept in your browser's local storage, and only your key numbers, your tip topics, your top messages and a contact sheet of your cards leave it, to reach you by email.</span> This independent project has no connection with Anthropic, the maker of Claude.",
     "Ton Wrapped est prêt !": "Your Wrapped is ready!",
     "Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.": "Leave your email: you'll get your cards and tailored tips to take your Claude skills to the next level.",
     "Ton e-mail": "Your email",
@@ -246,7 +248,30 @@
     "X (nouvel onglet)": "X (new tab)",
     "Recommencer mon Wrapped": "Replay my Wrapped",
     "Aller en haut": "Back to top",
-    "Fais ton Claude Wrapped 2026, le récapitulatif de ton année avec Claude, et reçois des conseils pour passer au niveau supérieur. Gratuit, sans aucun lien avec Anthropic.": "Make your Claude Wrapped 2026, the recap of your year with Claude, and get tips to take it to the next level. Free, and not affiliated with Anthropic.",
+    /* les cartes du 2026-12-04 : tokens brûlés, top des messages, point fort et point faible */
+    "Mon top message": "My top messages",
+    "J'ai brûlé": "I burned",
+    "de tokens.": "tokens.",
+    "dont {n} relus depuis mon cache.": "including {n} re-read from my cache.",
+    "remplie à {x} % en moyenne": "{x}% full on average",
+    "Ce que tu fais le mieux": "What you do best",
+    "Ce que tu fais le moins bien": "What you do least well",
+    "ton point fort": "your strong suit",
+    "ta marge de progrès": "your room to grow",
+    "{n} {unite}, ta famille la plus active.": "{n} {unite}, your most active family.",
+    "Seulement {n} {unite}, alors c'est là que tu as le plus à gagner.": "Only {n} {unite}, so that's where you have the most to gain.",
+    "Tu n'y as pas encore touché, alors c'est là que tu as le plus à gagner.": "You haven't touched it yet, so that's where you have the most to gain.",
+    "Le premier pas :": "First step:",
+    /* retouches du 2026-12-04 (après-midi) : la section « C'est dans ta boîte mail ! », l'astuce, le compteur des générés, les raccourcis, la FAQ et les messages revus */
+    "C'est dans ta <em>boîte&nbsp;mail</em>&nbsp;!": "It's in your <em>inbox</em>!",
+    "Découvre ton résultat dès maintenant": "See your results right now",
+    "Astuce": "Tip",
+    "Déjà {n} Claude Wrapped 2026 générés !": "Already {n} Claude Wrapped 2026 created!",
+    "Raccourcis": "Shortcuts",
+    "en_US": "fr_FR",
+    "C'est quoi, le Claude Wrapped 2026 ?": "What is Claude Wrapped 2026?",
+    "Le Claude Wrapped 2026 est un outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager : tes heures, tes projets, tes outils, ton rythme et ton profil. Tu colles un prompt dans Claude, tu déposes ton export claude.ai ou tu lances un script pour Claude Code, puis tu reçois des conseils pour passer au niveau supérieur. Opaline Mustière, product designer, l'a créé en code ouvert sous licence MIT, sans aucun lien avec Anthropic.": "Claude Wrapped 2026 is a free tool that recaps your year with Claude as shareable cards: your hours, your projects, your tools, your rhythm and your profile. You paste a prompt into Claude, drop in your claude.ai export or run a script for Claude Code, then you get tips to take it to the next level. Opaline Mustière, product designer, built it as open source under the MIT license, with no link to Anthropic.",
+    "Fais ton Claude Wrapped 2026, ton année avec Claude en cartes à partager, et reçois des conseils pour progresser. Gratuit, sans lien avec Anthropic.": "Make your Claude Wrapped 2026, your year with Claude in shareable cards, and get tips to level up. Free, and not affiliated with Anthropic.",
     "fr_FR": "en_US",
     "Claude Wrapped 2026 : ton année avec Claude": "Claude Wrapped 2026: your year with Claude",
     "Fais ton Claude Wrapped 2026 et reçois les conseils qui te feront passer au niveau supérieur.": "Make your Claude Wrapped 2026 and get the tips that will take you to the next level.",
@@ -262,7 +287,7 @@
     "Ce morceau complète un Wrapped déjà affiché, alors colle d'abord le bloc complet que Claude t'a rendu au début.": "This piece completes a Wrapped that's already showing, so first paste the full block Claude gave you at the start.",
     "Rien de grave, ce fichier ne s'ouvre simplement pas comme un export claude.ai : prends le zip reçu par e-mail après « Exporter les données », ou le fichier conversations.json qu'il contient.": "No big deal, this file doesn't look like a claude.ai export: use the zip you got by email after “Export data”, or the conversations.json file inside it.",
     "Rien de grave, ce zip ne contient pas tes conversations : prends celui que Claude t'a envoyé par e-mail après « Exporter les données ».": "No big deal, this zip doesn't hold your conversations: use the one Claude emailed you after “Export data”.",
-    "Rien de grave, je ne trouve aucun message daté dans ce fichier, et le prompt de l'onglet « Le prompt » marche dans n'importe quel Claude.": "No big deal, I can't find any dated messages in this file, and the prompt in the “The prompt” tab works in any Claude.",
+    "Rien de grave, je ne trouve aucun message daté dans ce fichier, alors prends plutôt l'onglet « Le prompt », qui marche dans n'importe quel Claude.": "No big deal, I can't find any dated messages in this file, so use the “The prompt” tab instead, which works in any Claude.",
     "Rien de grave, ton navigateur ne sait pas ouvrir ce zip : dézippe-le d'un double clic, puis dépose le fichier conversations.json qu'il contient.": "No big deal, your browser can't open this zip: unzip it with a double-click, then drop in the conversations.json file it holds.",
     "Pour passer au niveau supérieur": "Take it to the next level",
     "conseils : trois à cinq objets { sujet, pourquoi }, où sujet est pris tel quel dans cette liste ({liste}) et pourquoi dit en une phrase, en me tutoyant, pourquoi ce sujet m'aiderait d'après ce que je n'ai pas encore exploré, sans aucune adresse web": "conseils: three to five { sujet, pourquoi } objects, where sujet is copied exactly from this list ({liste}) and pourquoi says in one sentence, addressing me as you, why that topic would help me based on what I haven't explored yet, with no web address",
@@ -352,10 +377,10 @@
     "Mon Claude Wrapped 2026": "My Claude Wrapped 2026",
     "Mon année avec Claude, en cartes. Fais la tienne ici : {url}": "My year with Claude, in cards. Make yours here: {url}",
     "Ta carte est partie, et si on te répond avec la sienne, comparez vos titres.": "Your card is on its way, and if they reply with theirs, compare your titles.",
-    "Lien copié : ton ami verra un exemple pour créer le sien, alors envoie-lui aussi ta carte.": "Link copied: your friend will see an example to make their own, so send them your card too.",
+    "Lien copié ! Il ouvre le site et pas ton Wrapped, alors joins ta carte en image pour qu'on la voie.": "Link copied! It opens the site, not your Wrapped, so attach your card as an image for them to see it.",
     "Ton navigateur a bloqué la copie, alors copie cette adresse : {url}": "Your browser blocked the copy, so copy this address: {url}",
     "Copier le lien": "Copy the link",
-    "Choisis au moins une réponse, même une seule.": "Pick at least one answer, just one is fine.",
+    "Coche au moins une réponse avant d'envoyer, et le reste est facultatif.": "Pick at least one answer before sending, and the rest is optional.",
     "Envoi…": "Sending…",
     "Merci, tes réponses m'aident à choisir la prochaine ressource.": "Thanks, your answers help me pick the next resource.",
     "L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant.": "It didn't go through, but your answers are still here: try again in a moment.",
@@ -368,7 +393,7 @@
     "Copié : colle-le dans une nouvelle conversation, puis recolle ici le bloc que Claude te rend.": "Copied: paste it into a new conversation, then paste the block Claude gives you back here.",
     "Le prompt arrive…": "The prompt is on its way…",
     "Le prompt ne s'est pas chargé, sûrement une connexion qui a calé : réessaie dans un instant, ou prends le prompt du plan B dans l'aide, qui fait le même travail.": "The prompt didn't load, probably a connection hiccup: try again in a moment, or use the plan B prompt in the help section, which does the same job.",
-    "Le prompt est copié et n'attend plus que Claude.": "The prompt is copied and just waiting for Claude.",
+    "Prompt copié : colle-le dans une nouvelle conversation avec Claude, puis reviens coller sa réponse ici.": "Prompt copied: paste it into a new conversation with Claude, then come back and paste its answer here.",
     "Ton navigateur a bloqué la copie, alors le prompt est sélectionné juste en dessous : copie-le avec ton clavier.": "Your browser blocked the copy, so the prompt is selected just below: copy it with your keyboard.",
     "Le prompt, à copier": "The prompt, to copy",
     "(sans titre)": "(untitled)",
@@ -392,7 +417,7 @@
     "Colle d'abord la réponse de Claude juste au-dessus, et ton Wrapped s'affiche aussitôt.": "First paste Claude's answer just above, and your Wrapped shows up right away.",
     "Bien reçu, ton Wrapped se met à jour…": "Got it, your Wrapped is updating…",
     "Bien reçu, ton année arrive…": "Got it, your year is on its way…",
-    "Ton bloc est prêt, il est dans /tmp/wrap.json : il a été copié pour toi, colle-le ici avec Cmd+V, ou importe le fichier.": "Your block is ready in /tmp/wrap.json: it's been copied for you, so paste it here with Cmd+V, or import the file.",
+    "Tu as collé la sortie du terminal, alors que ton bloc t'attend dans /tmp/wrap.json : recopie-le avec la commande ci-dessous, ou importe le fichier.": "You pasted the terminal output, but your block is waiting in /tmp/wrap.json: copy it again with the command below, or import the file.",
     "Copier la commande": "Copy the command",
     "Copié : colle-la dans ton terminal, puis reviens coller ton bloc ici.": "Copied: paste it into your terminal, then come back and paste your block here.",
     "Tes cartes sont prêtes !": "Your cards are ready!",
@@ -402,13 +427,12 @@
     "Je prépare tes cartes…": "Getting your cards ready…",
     "Un instant…": "One moment…",
     "L'envoi n'a pas abouti, réessaie dans un instant.": "It didn't go through, try again in a moment.",
-    ", et un autre e-mail t'attend pour confirmer ton adresse.": ", and another email is waiting for you to confirm your address.",
-    "Tes cartes et tes conseils arrivent dans ta boîte{fin}": "Your cards and tips are on their way to your inbox{fin}",
-    "Bien reçu, et ton Wrapped s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci{fin}": "Got it, and your Wrapped opens here with all your tips, even if the email doesn't go out this time{fin}",
+    "Un deuxième e-mail t'attend aussi, alors clique sur son lien pour confirmer ton adresse.": "A second email is waiting for you too, so click its link to confirm your address.",
+    "Ton adresse est bien notée, mais l'e-mail n'a pas pu partir cette fois-ci : ton Wrapped et tous tes conseils t'attendent ici.": "Your address is saved, but the email couldn't go out this time: your Wrapped and all your tips are right here.",
     "Ton année arrive…": "Your year is on its way…",
     "Ton Wrapped s'affiche quand même…": "Your Wrapped is showing anyway…",
-    "Tes cartes et tes conseils arrivent dans ta boîte, et tes cartes sont déjà dans tes téléchargements.": "Your cards and tips are on their way to your inbox, and your cards are already in your downloads.",
-    "Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page.": "Your cards are in your downloads, and your tips are waiting further up your page.",
+    "Tes cartes sont dans tes téléchargements, et elles arrivent aussi dans ta boîte mail avec tes conseils.": "Your cards are in your downloads, and they're also on their way to your inbox with your tips.",
+    "Tes cartes sont dans tes téléchargements, et comme l'e-mail n'a pas pu partir, tes conseils t'attendent plus haut sur ta page.": "Your cards are in your downloads, and since the email couldn't go out, your tips are waiting further up your page.",
     "Source et limite": "Source and limits",
     "Voici mon « Claude Wrapped 2026 » mesuré dans mon navigateur à partir de mon export claude.ai (bloc JSON ci-dessous). Les sections {sections} manquent. Complète-les à partir de ce que tu sais de moi et de nos échanges, sans inventer de chiffre : ce que tu estimes, écris-le comme une estimation dans un champ « limite », et ce que tu ne sais pas, omets-le. Garde intactes les sections déjà mesurées. Rends-moi UN SEUL bloc JSON complet, au même schéma (clés manquantes : {cles}).": "Here is my “Claude Wrapped 2026”, measured in my browser from my claude.ai export (JSON block below). The {sections} sections are missing. Fill them in from what you know about me and our conversations, without making up any number: write what you estimate as an estimate in a “limite” field, and leave out what you don't know. Keep the sections that are already measured as they are. Give me back ONE complete JSON block, with the same schema (missing keys: {cles}).",
     "Tout compléter": "Fill in everything",
@@ -478,8 +502,8 @@
     "Rien de grave, le bloc est presque bon mais un caractère le gêne : écris à Claude « redonne le bloc en entier », puis recolle sa réponse ici.": "No big deal, the block is almost right but one character trips it up: write “give me the whole block again” to Claude, then paste its answer back here.",
     "Rien de grave, ce bloc n'est pas celui du Wrapped, il vient sûrement d'une autre réponse : recopie celle que Claude t'a donnée juste après le prompt du Wrapped, puis recolle-la ici.": "No big deal, this isn't the Wrapped's block, it probably comes from another answer: copy the one Claude gave you right after the Wrapped prompt, then paste it back here.",
     "Rien de grave, ton bloc est bien arrivé mais il est presque vide : Claude n'a pas retrouvé assez de souvenirs de ton année. Relance le prompt là où tu parles le plus à Claude, avec la mémoire activée, puis recolle sa réponse ici.": "No big deal, your block made it here but it's almost empty: Claude didn't find enough memories of your year. Run the prompt again where you talk to Claude the most, with memory turned on, then paste its answer back here.",
-    "Ton Wrapped est prêt avec {n} sections sur {total}, et la dernière, tu pourras l'ajouter ensuite.": "Your Wrapped is ready with {n} sections out of {total}, and you can add the last one later.",
-    "Ton Wrapped est prêt avec {n} sections sur {total}, et les {m} autres, tu pourras les ajouter ensuite.": "Your Wrapped is ready with {n} sections out of {total}, and you can add the other {m} later.",
+    "Ton Wrapped est prêt avec {n} sections sur {total}, et la dernière t'attend plus bas avec son prompt.": "Your Wrapped is ready with {n} sections out of {total}, and the last one is waiting further down with its prompt.",
+    "Ton Wrapped est prêt avec {n} sections sur {total}, et les {m} autres t'attendent plus bas avec leurs prompts.": "Your Wrapped is ready with {n} sections out of {total}, and the other {m} are waiting further down with their prompts.",
     "Ton e-mail, pour recevoir ton résultat": "Your email, to receive your results",
     "Il me faut ton e-mail pour t'envoyer ton résultat.": "I need your email to send you your results.",
     "Ton e-mail contient un espace : retire-le, et c'est bon.": "Your email has a space in it: remove it and you're all set.",
@@ -489,8 +513,8 @@
     "Il manque la fin de ton adresse après l'arobase, comme gmail.com ou orange.fr.": "The end of your address is missing after the @, like gmail.com or outlook.com.",
     "Tu voulais dire {mail} ?": "Did you mean {mail}?",
     "Oui, corriger": "Yes, fix it",
-    "La boîte aux lettres ne répond pas, ton Wrapped s'affiche quand même et on réessaiera au téléchargement.": "Our mail server isn't responding, so your Wrapped shows up anyway and we'll try again when you download.",
-    "La boîte aux lettres ne répond pas, tes cartes se téléchargent quand même et on réessaiera au prochain téléchargement.": "Our mail server isn't responding, so your cards download anyway and we'll try again on your next download.",
+    "L'envoi n'a pas abouti, alors ton Wrapped s'ouvre quand même ici, et je te redemanderai ton e-mail au moment de télécharger tes cartes.": "The email didn't go through, so your Wrapped opens here anyway, and I'll ask for your email again when you download your cards.",
+    "L'envoi n'a pas abouti, alors tes cartes se téléchargent quand même, et je te redemanderai ton e-mail au prochain téléchargement.": "The email didn't go through, so your cards download anyway, and I'll ask for your email again on your next download.",
     "Ton <em>résultat</em>": "Your <em>results</em>",
     "Copier l'adresse e-mail": "Copy the email address",
     "Adresse copiée !": "Address copied!",
@@ -1069,7 +1093,7 @@
   });
   Object.assign(TABLES.MANQUES, {
     "favoris": ["Your favorite messages", "messages_favoris.top (texte: a message of three words or fewer, in lowercase; n: how many times it was sent), five at most, and messages_favoris.source"],
-    "contexte": ["Your re-read context", "contexte.relus_milliards (tokens read from the cache, in billions), contexte.fichier (name of the most-read file, no path), contexte.source"],
+    "contexte": ["Your context", "contexte.brules_milliards (all tokens consumed, in billions), contexte.relus_milliards (tokens read from the cache, in billions), contexte.remplissage_moyen (share of the context window filled at the end of a session, in %, on average), contexte.compactions (automatic compactions), contexte.fichier (name of the most-read file, no path), contexte.source"],
     "personnage": ["Your character of the year", "personnage.titre (The Rubber Stamp, The Perfectionist, The Detective, The Diplomat or The Volcano), personnage.raison (one sentence with its number), personnage.source, captures.n (images pasted into my messages)"]
   });
   TABLES.BLAGUES.relus = [
@@ -1137,7 +1161,6 @@
   /* les balises meta et le titre de l'onglet, côté client : la description, og et twitter */
   document.querySelectorAll("meta[content]").forEach((m) => { const v = norme(m.getAttribute("content")); if (Object.hasOwn(EN, v)) m.setAttribute("content", EN[v]); });
   if (Object.hasOwn(EN, norme(document.title))) document.title = EN[norme(document.title)];
-  const ogUrl = document.querySelector('meta[property="og:url"]'); if (ogUrl) ogUrl.setAttribute("content", ogUrl.getAttribute("content") + "?lang=en");
 
   /* les commandes passent --lang en au script, le plan B lit le prompt anglais */
   const commandes = document.getElementById("commandes");
