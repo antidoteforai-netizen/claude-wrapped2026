@@ -900,30 +900,9 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   else $("#periode").textContent = parExport ? $t("Ton année{quand}, mesurée dans ton navigateur à partir de ton export.", { quand }) : sh === "compté" ? $t("Ton année{quand}, comptée par {qui}.", { quand, qui: /claude code/i.test(txt(D.interface)) ? $t("Claude Code sur ta machine") : "Claude" }) : sh === "estimé" ? $t("Claude a estimé ton année{quand} à partir de ce qu'il sait de toi.", { quand: quand ? "," + quand + "," : "" }) : $t("Ton année{quand}.", { quand });
   /* hors Wrapped collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
   if (!stock) { $("#nav-cartes").textContent = $t("Les cartes"); const voir = $('.hero a.mesure-only[href="#heures"]'); if (voir && !vitrine) voir.textContent = $t("Voir l'année d'Opaline ↓"); }
-  /* « ton Wrapped se trompe ? » ne sert qu'à qui a collé son Wrapped, et il se nourrit du bloc : d'où vient le Wrapped, ce que Claude voyait,
-     ce qu'il a compté, estimé ou pas trouvé (les champs source), et ce qu'il dit lui-même ne pas avoir pu mesurer (manques) */
+  /* « ton Wrapped se trompe ? » ne sert qu'à qui a collé son Wrapped ; son bilan s'écrit plus bas, une fois toutes les sections dessinées, à côté de la liste des sections manquantes */
   if (stock && $("#trompe")) {
     $("#trompe").hidden = false;
-    /* l'interface écrite par le prompt français (« application ») ou anglais (« app », « Claude Code in the terminal ») */
-    const OU = EN ? { "claude.ai": "claude.ai", application: "the app", app: "the app", "claude code au terminal": "Claude Code in the terminal", "claude code in the terminal": "Claude Code in the terminal", "claude code dans vs code": "Claude Code in VS Code", "claude code in vs code": "Claude Code in VS Code", "claude code": "Claude Code" }
-      : { "claude.ai": "claude.ai", application: "l'application", app: "l'application", "claude code au terminal": "Claude Code au terminal", "claude code in the terminal": "Claude Code au terminal", "claude code dans vs code": "Claude Code dans VS Code", "claude code in vs code": "Claude Code dans VS Code", "claude code": "Claude Code" };
-    const NOMS = EN ? { heures: "your hours", projets: "your projects", mois: "your months", rythme: "your rhythm", calendrier: "your days", profil: "your profile", aboutis: "your published projects", recus: "your thank-yous", ecriture: "your words", modeles: "your favorite model", skills: "your skills", connexions: "your connections", messages_favoris: "your favorite messages", contexte: "your re-read context", captures: "your pasted images", personnage: "your character" }
-      : { heures: "tes heures", projets: "tes projets", mois: "tes mois", rythme: "ton rythme", calendrier: "tes jours", profil: "ton profil", aboutis: "tes projets publiés", recus: "tes mercis", ecriture: "tes mots", modeles: "ton modèle préféré", skills: "tes skills", connexions: "tes branchements", messages_favoris: "tes messages favoris", contexte: "ton contexte relu", captures: "tes images collées", personnage: "ton personnage" };
-    const par = { compté: [], estimé: [], absent: [] };
-    Object.keys(NOMS).forEach((k) => { const st = statut(D[k]); if (st) par[st].push(NOMS[k]); });
-    const et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} ${EN ? "and" : "et"} ${l[l.length - 1]}` : l[0]);
-    const lignes = [];
-    if (parExport) lignes.push($t("Ton Wrapped vient de ton export claude.ai, qui donne les dates de tous tes messages."));
-    else if (D.interface) { const ou = OU[txt(D.interface).trim().toLowerCase()] || txt(D.interface); lignes.push(EN ? `Your Wrapped was made from ${ou}${D.voit ? `, where Claude could see ${txt(D.voit)}` : ""}.` : `Ton Wrapped a été fait depuis ${ou}${D.voit ? `, où Claude voyait ${txt(D.voit)}` : ""}.`); }
-    if (EN) {
-      const faits = [par.compté.length && `counted ${et(par.compté)}`, par.estimé.length && `estimated ${et(par.estimé)}`].filter(Boolean);
-      if (faits.length) lignes.push(`${parExport ? "The page" : "Claude"} ${faits.join(parExport ? ", and Claude " : ", and it ")}${par.absent.length ? `, while ${et(par.absent)} ${par.absent.length > 1 ? "are" : "is"} missing` : ""}.`);
-    } else {
-      const faits = [par.compté.length && `compté ${et(par.compté)}`, par.estimé.length && `estimé ${et(par.estimé)}`].filter(Boolean);
-      if (faits.length) lignes.push(`${parExport ? "La page a" : "Claude a"} ${faits.join(parExport ? ", et Claude a " : ", et il a ")}${par.absent.length ? `, alors que ${et(par.absent)} ${par.absent.length > 1 ? "manquent" : "manque"}` : ""}.`);
-    }
-    const manquesD = Array.isArray(D.manques) ? D.manques.filter((m) => m != null && String(m).trim()).map(String) : [];
-    if (lignes.length || manquesD.length) $("#trompe .lede").insertAdjacentHTML("afterend", `<div class="trompe-bilan reveal">${lignes.length ? `<p>${lignes.map(esc).join(" ")}</p>` : ""}${manquesD.length ? `<p>${$t("Ce qu'il n'a pas pu mesurer :")}</p><ul>${manquesD.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}</div>`);
   }
 
   let h = D.heures || {}, est = null, HH = 0, p = D.profil || {}, P = D.projets || {}, M = [], A = null, R = D.rythme || {}, T = null;
@@ -2257,6 +2236,31 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   document.querySelectorAll("p.note[id^=note-]").forEach((n) => { const d = document.createElement("details"); d.className = "note reveal"; d.innerHTML = `<summary>${$t("Source et limite")}</summary><div>${n.innerHTML}</div>`; n.replaceWith(d); });
   /* sections masquées faute de données : un prompt à copier par section, pour la compléter dans Claude et recoller le bloc */
   const ids = manques.filter((id) => MANQUES[id]);
+  /* le bilan de « Ton Wrapped se trompe ? » (retour d'Opaline du 2026-12-04, trop long sur téléphone) : une seule phrase écrite par la page, qui dit d'où vient
+     le Wrapped et combien de ses parties Claude a estimées, puis ce qui manque en mots courts, tirés des sections masquées, des parties marquées « absent »
+     et des cartes du récit restées vides ; la prose de Claude (voit, limite_generale, manques) n'y est jamais recopiée */
+  if (stock && $("#trompe") && !$("#trompe .trompe-bilan")) {
+    const OU = EN ? { "claude.ai": "claude.ai", application: "the app", app: "the app", "claude code au terminal": "Claude Code", "claude code in the terminal": "Claude Code", "claude code dans vs code": "Claude Code", "claude code in vs code": "Claude Code", "claude code": "Claude Code" }
+      : { "claude.ai": "claude.ai", application: "l'application", app: "l'application", "claude code au terminal": "Claude Code", "claude code in the terminal": "Claude Code", "claude code dans vs code": "Claude Code", "claude code in vs code": "Claude Code", "claude code": "Claude Code" };
+    const PARTIES = ["heures", "projets", "mois", "rythme", "calendrier", "profil", "aboutis", "recus", "ecriture", "modeles", "skills", "connexions", "messages_favoris", "contexte", "captures", "personnage"];
+    const estimees = PARTIES.filter((k) => statut(D[k]) === "estimé").length, comptees = PARTIES.filter((k) => statut(D[k]) === "compté").length;
+    const ou = parExport ? $t("ton export claude.ai") : OU[txt(D.interface).trim().toLowerCase()] || "Claude";
+    const phrase = estimees > 1 ? $t("Ton Wrapped vient de {ou}, et {n} de ses parties sont estimées.", { ou, n: estimees })
+      : estimees === 1 ? $t("Ton Wrapped vient de {ou}, et une de ses parties est estimée.", { ou })
+      : comptees ? $t("Ton Wrapped vient de {ou}, et ses chiffres sont comptés.", { ou }) : $t("Ton Wrapped vient de {ou}.", { ou });
+    const COURTS = EN
+      ? { heures: "hours and active days", calendrier: "active days", projets: "projects", mois: "months", rythme: "rhythm", profil: "profile", aboutis: "published projects", outils: "tools", skills: "tools", connexions: "connections", titre: "title of the year", conclusion: "next year", recus: "thank-yous", favoris: "favorite messages", messages_favoris: "favorite messages", contexte: "context", personnage: "character", captures: "pasted images", ecriture: "words written", modeles: "models", premier: "first request", succes: "success", flop: "flop" }
+      : { heures: "heures et jours actifs", calendrier: "jours actifs", projets: "projets", mois: "mois", rythme: "rythme", profil: "profil", aboutis: "projets publiés", outils: "outils", skills: "outils", connexions: "branchements", titre: "titre de l'année", conclusion: "l'an prochain", recus: "mercis", favoris: "messages favoris", messages_favoris: "messages favoris", contexte: "contexte", personnage: "personnage", captures: "images collées", ecriture: "mots écrits", modeles: "modèles", premier: "première demande", succes: "succès", flop: "flop" };
+    const vide = (o, ...k) => !o || typeof o !== "object" || !k.some((x) => txt(o[x]).trim());
+    const cles = [...manques, ...PARTIES.filter((k) => statut(D[k]) === "absent"), ...(vide(D.recus, "merci", "stp", "questions", "jurons") ? ["recus"] : []), ...(vide(D.premier_prompt, "texte") ? ["premier"] : []), ...(vide(D.succes, "texte", "quoi", "projet") ? ["succes"] : []), ...(vide(D.flop, "court", "conseil") ? ["flop"] : [])];
+    let mots = [...new Set(cles.map((k) => COURTS[k]).filter(Boolean))];
+    /* deux paires se disent ensemble, et les jours actifs vont avec les heures quand elles manquent aussi */
+    const unir = (a, b, ab) => { if (mots.includes(a) && mots.includes(b)) mots = mots.filter((m) => m !== b).map((m) => (m === a ? ab : m)); };
+    unir(COURTS.recus, COURTS.favoris, EN ? "thank-yous and favorite messages" : "mercis et messages favoris");
+    unir(COURTS.succes, COURTS.flop, EN ? "success and flop" : "succès et flop");
+    if (mots.includes(COURTS.heures)) mots = mots.filter((m) => m !== COURTS.calendrier);
+    $("#trompe .lede").insertAdjacentHTML("afterend", `<div class="trompe-bilan reveal"><p>${esc(phrase)}</p>${mots.length ? `<p class="trompe-manque">${$t("Ce qui manque :")}</p><ul class="manques-puces">${mots.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}</div>`);
+  }
   if (ids.length && !vitrine) {
     /* les sections qui attendent, en pastilles : leur nom seul, les clés restent dans le prompt */
     $("#manques-liste").innerHTML = ids.map((id) => `<li>${esc(MANQUES[id][0])}</li>`).join("");

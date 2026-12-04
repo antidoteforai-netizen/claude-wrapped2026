@@ -29,7 +29,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
 <!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
 <script type="application/ld+json">
 {
@@ -564,15 +564,14 @@
       <h2 class="h2 reveal" id="trompe-titre">Ton Wrapped se <em>trompe</em>&nbsp;?</h2>
       <div class="trompe-grid">
       <div class="trompe-pourquoi">
-      <p class="lede reveal">Ça arrive, parce que Claude ne voit que ce que son interface lui montre : claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut.</p>
+      <p class="lede reveal">Chaque interface de Claude garde son propre historique et sa propre mémoire, et Claude Code efface ses transcripts après 30 jours par défaut.</p>
       </div>
       <!-- l'encadré « Astuce » : un bloc papier avec sa pastille, qui porte les gestes concrets pour corriger le Wrapped -->
       <div class="astuce reveal">
         <p class="astuce-tag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Astuce</p>
         <ol class="trompe-liste">
-          <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon Wrapped », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
-          <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
-          <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
+          <li>Si tu codes avec Claude, prends l'onglet « Claude Code », et sinon colle le prompt là où ta mémoire est activée.</li>
+          <li>Si un chiffre cloche, dépose ton export claude.ai, qui mesure tes heures, ou corrige le bloc avant de le recoller.</li>
         </ol>
       </div>
       </div>
@@ -1002,8 +1001,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>

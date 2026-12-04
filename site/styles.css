@@ -1577,6 +1577,10 @@ main > section#trompe { background: var(--degrade-bleu); }
 #trompe .trompe-liste li { padding: var(--sp-16) var(--sp-24); border-radius: var(--br-16); background: rgb(16 22 92 / .32); align-items: center; }
 #trompe .trompe-liste li::before { background: var(--jaune); color: var(--encre); }
 #trompe .trompe-bilan { max-width: 56ch; }
+/* le bilan, court (2026-12-04) : sa phrase, puis ce qui manque en pastilles, sur le bleu foncé des gestes pour garder le blanc lisible */
+#trompe .trompe-bilan .trompe-manque { margin-top: var(--sp-12); font-weight: 700; }
+#trompe .trompe-bilan .manques-puces { margin: var(--sp-8) 0 0; padding: 0; }
+#trompe .trompe-bilan .manques-puces li { background: rgb(16 22 92 / .32); color: #fff; }
 @media (max-width: 900px) {
   .trompe-grid { grid-template-columns: 1fr; }
 }
