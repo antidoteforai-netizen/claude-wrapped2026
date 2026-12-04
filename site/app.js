@@ -337,7 +337,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   /* « du 2 juillet au 2 décembre 2026 », mais « de mars à décembre 2026 » et « d'avril à juin » */
   const depuis = (x) => (/^\d/.test(x) ? `du ${x}` : /^[aeiouyéèh]/i.test(x) ? `d'${x}` : `de ${x}`), jusqua = (x) => (/^\d/.test(x) ? `au ${x}` : `à ${x}`);
   const quand = du ? ` ${depuis(du)} ${jusqua(au)}` : lib !== "cette année" ? ` ${lib}` : "";
-  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes-titre").innerHTML = "ton année en <em>treize</em> cartes"; document.title = "Wrap Claude 2026 : ton année avec Claude en cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes").hidden = true; $("#story").setAttribute("href", "#exemple"); $("#story").setAttribute("aria-label", "Voir l'exemple"); document.title = "Wrap Claude 2026 : ton année avec Claude en cartes à partager"; }
   else $("#periode").textContent = parExport ? `Ton année${quand}, mesurée dans ton navigateur à partir de ton export.` : sh === "compté" ? `Ton année${quand}, comptée par ${/claude code/i.test(txt(D.interface)) ? "Claude Code sur ta machine" : "Claude"}.` : sh === "estimé" ? `Claude a estimé ton année${quand ? "," + quand + "," : ""} à partir de ce qu'il sait de toi.` : `Ton année${quand}.`;
   /* hors wrap collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
   if (!stock) { $("#nav-cartes").textContent = "Les cartes"; const voir = $('.hero a.mesure-only[href="#heures"]'); if (voir && !vitrine) voir.textContent = "Voir l'année d'Opaline ↓"; }
@@ -569,29 +569,60 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
-  /* le titre compte les cartes vraiment rendues, puisque chacune dépend des données collées */
-  const NB = ["", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
-  $("#cartes-titre").innerHTML = `ton année en <em>${NB[cards.length] || cards.length}</em> carte${cards.length > 1 ? "s" : ""}`;
   const slider = $("#slider");
   slider.innerHTML = cards.map((k, i) => `<article class="card ${k.cls}" role="group" aria-roledescription="carte" aria-label="Carte ${i + 1} sur ${cards.length}">${hd()}${k.body}${ft(k.cat)}</article>`).join("");
   /* quiz */
   slider.querySelectorAll(".quiz").forEach((q) => q.addEventListener("click", (e) => { const b = e.target.closest(".qbtn"); if (!b || q.dataset.done) return; q.dataset.done = "1"; const ok = +b.dataset.v === +q.dataset.bonne; q.querySelectorAll(".qbtn").forEach((x) => { x.disabled = true; if (+x.dataset.v === +q.dataset.bonne) x.classList.add("ok"); }); q.nextElementSibling.textContent = ok ? Q.bravo : Q.rate; }));
-  /* frappe du premier prompt, segments de progression, lecture automatique */
+  /* frappe du premier prompt quand on arrive sur sa carte ; plus de lecture automatique, c'est le défilement qui fait avancer les cartes */
   const typeIn = slider.querySelector(".type-in");
   const typer = () => { if (!typeIn || typeIn.dataset.done) return; typeIn.dataset.done = "1"; const t = typeIn.dataset.text; if (reduce) { typeIn.textContent = t; return; } let i = 0; const tick = () => { typeIn.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, 28); }; tick(); };
-  const segs = $("#segs");
-  segs.innerHTML = cards.map((_, i) => `<span class="seg" aria-hidden="true"><i></i></span>`).join("");
-  const dots = $("#dots"), items = [...slider.children];
-  dots.innerHTML = items.map((_, i) => `<button type="button" role="tab" aria-selected="${i === 0}" aria-label="Carte ${i + 1}"></button>`).join("");
+  const dots = $("#dots"), items = [...slider.children], barrePlein = $("#barre-plein"), barreCompte = $("#barre-compte");
+  dots.innerHTML = items.map((_, i) => `<button type="button" role="tab" aria-selected="${i === 0}" aria-label="Carte ${i + 1} sur ${items.length}"><span></span></button>`).join("");
   /* L'index est l'état de référence : un appui pendant un défilement en cours ne se perd pas */
   let idx = 0, timer = 0;
-  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); segs.querySelectorAll(".seg").forEach((sg, j) => sg.className = `seg ${j < idx ? "done" : j === idx ? "now" : ""}`); if (idx === 1) typer(); };
-  /* Le défilement piloté est un ressort sur scrollLeft : il part toujours de la position affichée, hérite de la vitesse en cours,
-     et se laisse reprendre à tout instant (une flèche, un point ou la souris pendant le mouvement ne font que changer la cible). */
+  /* la barre du slider : un trait continu qui suit la progression, des points cliquables et le numéro de la carte */
+  const majBarre = (p) => { if (barrePlein) barrePlein.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`; };
+  const paint = () => { items.forEach((c, j) => { if (j === idx) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); dots.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", j === idx)); if (barreCompte) barreCompte.textContent = `${idx + 1} / ${items.length}`; if (idx === 1) typer(); };
+  /* positions mesurées à l'écran, si bien que le zoom des cartes (défilement vertical) ne fausse rien */
+  const leftOf = (i) => items[i].getBoundingClientRect().left - items[0].getBoundingClientRect().left;
   const padL = () => parseFloat(getComputedStyle(slider).paddingLeft);
-  const leftOf = (i) => items[i].offsetLeft - slider.offsetLeft - padL();
   const maxScroll = () => slider.scrollWidth - slider.clientWidth;
-  const nearest = (x) => { x = Math.max(0, Math.min(maxScroll(), x)); let best = 0, d = 1e9; items.forEach((_, i) => { const e = Math.abs(leftOf(i) - x); if (e < d) { d = e; best = i; } }); return best; };
+  const nearest = (x, max = maxScroll()) => { x = Math.max(0, Math.min(max, x)); let best = 0, d = 1e9; items.forEach((_, i) => { const e = Math.abs(Math.min(max, leftOf(i)) - x); if (e < d) { d = e; best = i; } }); return best; };
+
+  /* Défilement vertical des cartes : quand la section arrive, le défilement de la page fait glisser le rail de cartes à l'horizontale, puis reprend
+     normalement après la dernière. La piste fait 100vh plus la course du rail ; la scène, collée en haut, garde le titre, le rail et l'export dans un
+     seul écran (les cartes se mettent à l'échelle par zoom). Sous mouvement réduit et sur un écran tactile étroit, le slider natif revient. */
+  const scene = $("#cartes"), piste = $("#cartes-piste");
+  const modeDefile = () => !!piste && !scene.hidden && !reduce && !(matchMedia("(pointer: coarse)").matches && innerWidth < 700);
+  let defile = false, course = 0, rafD = 0;
+  const courseRail = () => { const n = items.length - 1, cs = getComputedStyle(slider); const visible = slider.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.max(0, items[n].getBoundingClientRect().right - items[0].getBoundingClientRect().left - visible); };
+  const debutPiste = () => { const m = document.querySelector("main"); m.classList.add("sans-pile"); const t = piste.getBoundingClientRect().top + scrollY; m.classList.remove("sans-pile"); return t; };
+  const suitDefile = () => {
+    rafD = 0; if (!defile) return;
+    const p = course ? Math.max(0, Math.min(1, -piste.getBoundingClientRect().top / course)) : 0, x = p * course;
+    slider.style.translate = `${(-x).toFixed(1)}px 0`;
+    majBarre(p);
+    const i = x >= course - 2 ? items.length - 1 : nearest(x, course); if (i !== idx) { idx = i; paint(); }
+  };
+  const calerDefile = () => {
+    defile = modeDefile();
+    scene.classList.toggle("defile", defile);
+    if (!defile) { slider.style.translate = ""; piste && (piste.style.height = ""); scene.style.removeProperty("--z"); return; }
+    /* la hauteur des cartes : tout ce qui n'est pas carte tient d'abord, les cartes prennent le reste de l'écran (entre 55 % et 100 % de leur taille) */
+    scene.style.setProperty("--z", "1");
+    const sc = scene.querySelector(".cartes-scene"), hCarte = items[0].getBoundingClientRect().height;
+    sc.style.height = "auto"; const total = sc.offsetHeight; sc.style.height = "";
+    const reste = innerHeight - (total - hCarte);
+    scene.style.setProperty("--z", String(Math.max(0.55, Math.min(1, reste / hCarte)).toFixed(3)));
+    course = courseRail();
+    piste.style.height = `${Math.round(innerHeight + course)}px`;
+    suitDefile();
+  };
+  /* aller à une carte : en défilement vertical, la page descend jusqu'à la position de la carte ; sinon le rail glisse */
+  const allerDefile = (i, doux = true) => { const x = Math.min(course, leftOf(i)), y = Math.round(debutPiste() + x); scrollTo({ top: y, behavior: doux && !reduce && Math.abs(y - scrollY) < innerHeight * 3 ? "smooth" : "auto" }); };
+
+  /* Le défilement piloté du slider natif est un ressort sur scrollLeft : il part toujours de la position affichée, hérite de la vitesse en cours,
+     et se laisse reprendre à tout instant (une flèche, un point ou la souris pendant le mouvement ne font que changer la cible). */
   let anim = null;
   const vitesse = () => (anim ? anim.vel() : 0);
   const stopAnim = () => { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } };
@@ -612,35 +643,33 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     };
     anim = { raf: requestAnimationFrame(tick), vel: () => v };
   };
-  const goTo = (i, v0 = vitesse(), bounce = false) => { idx = Math.max(0, Math.min(items.length - 1, i)); paint(); springTo(leftOf(idx), v0, bounce ? 0.85 : 1, 0.4); };
-  const current = () => { const l = slider.getBoundingClientRect().left + parseFloat(getComputedStyle(slider).paddingLeft); let best = 0, d = 1e9; items.forEach((el, i) => { const x = Math.abs(el.getBoundingClientRect().left - l); if (x < d) { d = x; best = i; } }); return best; };
-  const sync = () => { clearTimeout(timer); timer = setTimeout(() => { const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2; idx = atEnd ? Math.max(idx, current()) : current(); paint(); }, 140); };
+  const goTo = (i, v0 = vitesse(), bounce = false) => {
+    idx = Math.max(0, Math.min(items.length - 1, i)); paint();
+    if (defile) { allerDefile(idx); return; }
+    springTo(leftOf(idx), v0, bounce ? 0.85 : 1, 0.4);
+  };
+  const current = () => nearest(slider.scrollLeft);
+  const sync = () => { if (defile) return; majBarre(maxScroll() ? slider.scrollLeft / maxScroll() : 0); clearTimeout(timer); timer = setTimeout(() => { const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2; idx = atEnd ? Math.max(idx, current()) : current(); paint(); }, 140); };
   slider.addEventListener("scroll", sync, { passive: true });
   $("#prev").addEventListener("click", () => goTo(idx - 1));
   $("#next").addEventListener("click", () => goTo(idx + 1));
   dots.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => goTo(i)));
-  /* lecture automatique : 7 s par carte, pause au survol, au focus, sur le bouton, et jamais si l'animation est réduite */
-  let auto = !reduce, timerAuto = 0;
-  const lecteur = $("#lecture");
-  const arme = () => { clearTimeout(timerAuto); if (!auto) return; timerAuto = setTimeout(() => { if (idx < items.length - 1) { goTo(idx + 1); arme(); } else { auto = false; lecteur.textContent = "Rejouer"; lecteur.setAttribute("aria-pressed", "false"); } }, 7000); };
-  const majLecteur = () => { lecteur.textContent = auto ? "Pause" : "Lecture"; lecteur.setAttribute("aria-pressed", String(auto)); segs.classList.toggle("paused", !auto); };
-  lecteur.addEventListener("click", () => { if (!auto && idx === items.length - 1) goTo(0); auto = !auto; majLecteur(); arme(); });
-  slider.addEventListener("pointerenter", () => clearTimeout(timerAuto)); slider.addEventListener("pointerleave", arme);
-  slider.addEventListener("focusin", () => clearTimeout(timerAuto)); slider.addEventListener("focusout", arme);
-  const ioSlider = new IntersectionObserver((en) => { if (en[0].isIntersecting) { majLecteur(); arme(); } else clearTimeout(timerAuto); }, { threshold: 0.4 });
-  ioSlider.observe(slider);
-  if (reduce) { lecteur.hidden = true; }
   slider.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); goTo(idx + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); goTo(idx - 1); } if (e.key === "Home") { e.preventDefault(); goTo(0); } if (e.key === "End") { e.preventDefault(); goTo(items.length - 1); } });
+  if (piste) {
+    addEventListener("scroll", () => { if (defile && !rafD) rafD = requestAnimationFrame(suitDefile); }, { passive: true });
+    let rafR = 0; const recale = () => { if (!rafR) rafR = requestAnimationFrame(() => { rafR = 0; calerDefile(); }); };
+    addEventListener("resize", recale); addEventListener("load", recale); document.fonts && document.fonts.ready.then(recale);
+    calerDefile();
+  }
 
-  /* Glisser à la souris : le doigt et les cartes bougent ensemble, l'élan est projeté pour choisir la carte d'arrivée,
+  /* Glisser à la souris (slider natif seulement) : le doigt et les cartes bougent ensemble, l'élan est projeté pour choisir la carte d'arrivée,
      puis le ressort reprend à la vitesse du lâcher. Au doigt et au trackpad, c'est la physique native du défilement qui joue. */
   let drag = null;
   const rubber = (over, dim = 400, c = 0.55) => (over * dim * c) / (dim + c * over);
   slider.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (defile || e.pointerType !== "mouse" || e.button !== 0) return;
     const v0 = vitesse(); stopAnim();
     drag = { id: e.pointerId, x0: e.clientX, s0: slider.scrollLeft, v0, hist: [[performance.now(), e.clientX]], moved: false };
-    clearTimeout(timerAuto);
   });
   slider.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -655,13 +684,13 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const finDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    if (!d.moved) { arme(); return; }
+    if (!d.moved) return;
     const [t0, x0] = d.hist[0], [t1, x1] = d.hist[d.hist.length - 1];
     const v = t1 > t0 ? -(x1 - x0) / ((t1 - t0) / 1000) : 0;
     if (slider.style.transform) { const from = slider.style.transform; slider.style.transform = ""; if (!reduce) slider.animate([{ transform: from }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }); }
     const projection = slider.scrollLeft + ((v / 1000) * 0.998) / (1 - 0.998);
     idx = nearest(projection); paint();
-    springTo(leftOf(idx), v, Math.abs(v) > 300 ? 0.85 : 1, 0.4, arme);
+    springTo(leftOf(idx), v, Math.abs(v) > 300 ? 0.85 : 1, 0.4);
   };
   slider.addEventListener("pointerup", finDrag);
   slider.addEventListener("pointercancel", finDrag);
@@ -674,7 +703,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const asData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   async function cssPourExport() {
     if (exportCss) return exportCss;
-    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-400.woff2", "400", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-700.woff2", "700", "normal"], ["Geist Mono", "fonts/geist-mono.woff2", "100 900", "normal"]];
+    const polices = [["Overused Grotesk", "fonts/overused-grotesk-vf.woff2", "300 900", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-400.woff2", "400", "normal"], ["Apfel Grotezk", "fonts/apfel-grotezk-700.woff2", "700", "normal"]];
     const faces = await Promise.all(polices.map(async ([f, u, w, st]) => `@font-face{font-family:"${f}";src:url(${await asData(await (await fetch(u)).blob())}) format("woff2");font-weight:${w};font-style:${st}}`));
     const feuille = (await (await fetch(document.querySelector('link[rel="stylesheet"][href^="styles.css"]').getAttribute("href"))).text()).replace(/@font-face\s*\{[^}]*\}/g, "");
     exportCss = faces.join("") + feuille;
@@ -825,12 +854,13 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
      Le bloc est au bas de la section des cartes, qui colle puis se fait recouvrir : on défile juste assez pour que son bas soit à l'écran, puis le focus va au bouton */
   const resume = Math.max(0, items.findIndex((c) => c.classList.contains("final")));
   const montrerExport = () => {
+    if (defile) { allerDefile(idx); const b = $("#exporter"); if (b) b.focus({ preventScroll: true }); return; }
     const zone = $("#telecharger"), m = document.querySelector("main");
     m.classList.add("sans-pile"); const r = zone.getBoundingClientRect(), haut = r.top + scrollY, bas = r.bottom + scrollY; m.classList.remove("sans-pile");
     const y = bas - haut > innerHeight - nav.offsetHeight - 80 ? haut - nav.offsetHeight - 16 : Math.max(0, bas + 32 - innerHeight);
     scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
-    const cible = [$("#exporter"), $("#dl-email")].find((b) => b && b.offsetParent);
-    if (cible) cible.focus({ preventScroll: true });
+    const cible = $("#exporter");
+    if (cible && cible.offsetParent) cible.focus({ preventScroll: true });
   };
   document.querySelectorAll("[data-partager-hero]").forEach((a) => a.addEventListener("click", async (e) => {
     e.preventDefault();
@@ -850,7 +880,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
   const story = $("#story");
   if (story) {
     const choix = cards.slice(1).filter((k) => !/<button|class="[^"]*\bterm\b/.test(k.body)).slice(0, 6), DUREE = 2600;
-    story.innerHTML = `<span class="story-barres" aria-hidden="true">${choix.map(() => "<i></i>").join("")}</span><span class="story-pile" inert>${choix.map((k) => `<div class="card ${k.cls}">${k.body.replace(/\sid="[^"]*"/g, "")}</div>`).join("")}</span>`;
+    story.innerHTML = `<span class="story-barres" aria-hidden="true">${choix.map(() => "<i></i>").join("")}</span><span class="story-pile" inert>${choix.map((k) => `<div class="card ${k.cls}">${hd()}${k.body.replace(/\sid="[^"]*"/g, "")}${ft(k.cat)}</div>`).join("")}</span>`;
     story.style.setProperty("--duree", DUREE + "ms");
     const barres = [...story.querySelectorAll(".story-barres i")], pile = [...story.querySelectorAll(".story-pile .card")];
     let n = 0, t = 0;
@@ -1040,27 +1070,20 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     });
   }
 
-  /* lead magnet : le kit contre un e-mail, avec consentement explicite ; la page parle à une fonction serveur (meta lead-endpoint) qui l'envoie à Brevo, la clé ne descend jamais dans le navigateur. Sans point d'entrée configuré, le kit se télécharge directement. */
-  const kitForm = $("#kit-form"), kitOk = $("#kit-ok"), endpoint = leadUrl;
-  if (kitForm) {
-    if (!endpoint) { kitForm.hidden = true; kitOk.hidden = false; }
-    if (localStorage.getItem("wrap-kit")) { kitForm.hidden = true; kitOk.hidden = false; }
-    kitForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const err = $("#kit-erreur"), email = kitForm.email.value.trim(), ok = kitForm.consentement.checked, b = kitForm.querySelector("button[type=submit]");
-      if (b.getAttribute("aria-disabled") === "true") return;
-      if (!RE_MAIL.test(email)) { err.textContent = "Cette adresse ne ressemble pas encore à un e-mail, vérifie le @ et le point."; kitForm.email.focus(); return; }
-      if (!ok) { err.textContent = "Coche la case juste au-dessus du bouton, et le kit est à toi."; kitForm.consentement.focus(); return; }
-      err.textContent = ""; attendre(b, "Envoi…");
-      let r = null, d = {};
-      try { r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, nom: kitForm.nom.value.trim(), consentement: true, site: kitForm.site.value, source: origine(), objet: "kit" }) }); d = await r.json().catch(() => ({})); } catch {}
-      rendreMain(b, "Recevoir le kit");
-      if (r && r.ok && d.ok) { try { localStorage.setItem("wrap-kit", new Date().toISOString()); } catch {} compter("wrap-email", { objet: "kit" }); kitForm.hidden = true; kitOk.hidden = false; kitOk.focus(); return; }
-      /* le message du serveur (adresse refusée, trop d'essais) est écrit pour la personne ; une panne, elle, ne montre jamais sa cause */
-      if (r && (r.status === 400 || r.status === 429)) { err.textContent = messageServeur(d, "L'envoi n'a pas abouti, réessaie dans un instant."); kitForm.email.focus(); return; }
-      err.textContent = "L'envoi n'a pas abouti, mais le kit t'attend quand même : ";
-      const a = document.createElement("a"); a.href = "https://github.com/antidoteforai-netizen/claude-wrapped2026/archive/refs/heads/main.zip"; a.textContent = "télécharger le zip"; err.appendChild(a); err.append(".");
+  /* partage du lien du site (« Partage-le à ton entourage ! ») : la feuille de partage native quand le navigateur l'a, sinon le lien copié avec une confirmation joyeuse ;
+     les liens directs (LinkedIn, X, WhatsApp, e-mail) portent leur propre utm et se comptent aussi */
+  const partageSite = $("#partager-site"), etatSite = $("#partager-site-etat");
+  if (partageSite) {
+    const lienSite = "https://opaline.design/ressources/claudewrapped/?utm_source=partage-site&utm_medium=lien";
+    partageSite.addEventListener("click", async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: "Wrap Claude 2026", text: "Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.", url: lienSite }); etatSite.textContent = "Merci, ton entourage va adorer !"; compter("wrap-partage-site", { geste: "feuille" }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(lienSite); etatSite.textContent = "Lien copié, il n'attend plus que tes amis !"; compter("wrap-partage-site", { geste: "lien" }); }
+      catch { etatSite.textContent = `Ton navigateur a bloqué la copie, alors voici le lien : ${lienSite}`; }
     });
+    document.querySelectorAll("[data-partage-reseau]").forEach((a) => a.addEventListener("click", () => compter("wrap-partage-site", { geste: a.dataset.partageReseau })));
   }
   /* parcours : le collage. La page extrait seule le bloc de ce qui est collé ; en mise à jour, une section seule se range dans le wrap gardé,
      un bloc complet du même wrap le complète, et un autre wrap le remplace et fait oublier l'accord de téléchargement */
@@ -1105,8 +1128,8 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid");
     $("#email-titre").textContent = mode === "wrap" ? "Ton wrap est prêt !" : "Tes cartes sont prêtes !";
     $("#email-bravo").textContent = mode !== "wrap" ? "Laisse ton e-mail une fois pour ce wrap, et tes cartes se téléchargent tout de suite, puis sans rien te redemander."
-      : h ? `Bravo, ton année tient en ${fr(h)} heures avec Claude, et ton wrap t'attend juste derrière avec tes cartes à garder ou à envoyer : laisse ton e-mail pour le découvrir.`
-      : "Bravo, Claude a fait ses devoirs, et ton wrap t'attend juste derrière avec tes cartes à garder ou à envoyer : laisse ton e-mail pour le découvrir.";
+      : h ? `Bravo, ton année tient en ${fr(h)} heures avec Claude ! Laisse ton e-mail pour voir ton wrap, et reçois dans ta boîte ton résultat avec tes conseils pour progresser.`
+      : "Bravo, Claude a fait ses devoirs ! Laisse ton e-mail pour voir ton wrap, et reçois dans ta boîte ton résultat avec tes conseils pour progresser.";
     rendreMain($("#email-envoyer"), mode === "wrap" ? "Voir mon wrap" : "Télécharger mes cartes");
     formColler.hidden = true; ecran.hidden = false;
     if (!dlg.open) dlg.showModal();
@@ -1133,11 +1156,11 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
       if (!recu && ++echecs < 2) { rendreMain(b, libelle); direE("Rien de grave, l'envoi n'a pas abouti : réessaie dans un instant, ton wrap t'attend."); return; }
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
       /* le serveur a envoyé l'e-mail de double confirmation : une ligne joyeuse le dit, le temps de la lire */
-      const joie = recu && rep.confirmation ? "Bien reçu ! Regarde ta boîte mail pour confirmer ton adresse, et pendant ce temps ton année arrive…" : "";
+      const joie = recu ? (rep.confirmation ? "Bien reçu, ton résultat et tes conseils arrivent dans ta boîte : confirme juste ton adresse dans l'e-mail qui t'attend." : "Bien reçu, ton résultat et tes conseils arrivent dans ta boîte.") : "";
       if (porte === "wrap") { enCours(b, recu ? "Ton année arrive…" : "Ton wrap s'affiche quand même…"); if (joie) direE(joie); setTimeout(() => afficherWrap(d, chemin, recu), joie ? 2200 : 0); return; }
       rendreMain(b, libelle); if (recu) garderAccord(stock); else libreSession = true;
       dlg.close(); exporter.focus(); await lancerExport();
-      if (joie) etat("Tes cartes sont dans tes téléchargements, et un e-mail t'attend dans ta boîte pour confirmer ton adresse.");
+      if (joie) etat("Tes cartes sont dans tes téléchargements, et ton résultat avec tes conseils arrive dans ta boîte.");
     });
   }
   /* le panneau confidentialité, ouvert depuis l'écran de l'e-mail ou la FAQ ; il se referme sur l'élément d'où on vient */
@@ -1166,7 +1189,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", engagement: "jaune", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", kit: "jaune", apropos: "papier", faq: "ciel" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partager-site": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
@@ -1179,7 +1202,7 @@ const oublierAccord = () => { try { localStorage.removeItem(ACCORD); } catch {} 
     const cur = document.createElement("div"); cur.className = "curseur"; cur.setAttribute("aria-hidden", "true"); cur.textContent = "glisser ↔"; document.body.appendChild(cur);
     let x = 0, y = 0, tx = 0, ty = 0, rafC = 0;
     const suit = () => { x += (tx - x) * 0.2; y += (ty - y) * 0.2; cur.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`; rafC = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(suit) : 0; };
-    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; const dedans = !!(e.target.closest && e.target.closest("#slider")); if (dedans && !cur.classList.contains("on")) { x = tx; y = ty; } cur.classList.toggle("on", dedans); document.body.classList.toggle("curseur-on", dedans); if (!rafC) rafC = requestAnimationFrame(suit); }, { passive: true });
+    addEventListener("pointermove", (e) => { tx = e.clientX; ty = e.clientY; const dedans = !!(e.target.closest && e.target.closest("#slider")) && !e.target.closest(".defile"); if (dedans && !cur.classList.contains("on")) { x = tx; y = ty; } cur.classList.toggle("on", dedans); document.body.classList.toggle("curseur-on", dedans); if (!rafC) rafC = requestAnimationFrame(suit); }, { passive: true });
   }
   /* le texte se remplit mot à mot au défilement : chaque mot part pâle et prend sa couleur quand le paragraphe traverse l'écran ; rien sous mouvement réduit */
   if (!reduce) {
