@@ -5,8 +5,8 @@ Be quick and aim for an answer in under two minutes, because I'd rather have a `
 - **Don't clone anything, don't run any script and don't explore any file**, even if you have a terminal or a container. Answer right away with what you already know about me, your memory if it's turned on and, at most, one search through our past conversations if you have that tool. Whatever you can't find quickly is `null`.
 - **If I paste you a measured JSON block** (the page made it from my claude.ai export), keep its sections as they are, fill in only the missing ones, and give me back the whole block.
 - **If you're Claude Code running locally on my computer**, remind me in one line that the page's “Claude Code” tab measures my year with a script, then answer as you would anywhere else.
-- Don't ask me any questions, unless the period or my three main projects are completely missing, and then three at most.
-- Give me the ```json block at the very start of your answer, with no preamble, then remind me in one line that I can write “interview” to answer myself.
+- Don't ask me any questions: if something is missing, even the period or my main projects, estimate it and say so in its “limite” field, or put `null`.
+- Give me the ```json block at the very start of your answer, with no preamble and no questions, then add a single line reminding me that I can write “interview” if I'd rather tell my year myself.
 
 In any case, if I write “interview” to you at any point, you switch to full interview mode: you ask me the questions below in small batches (three or four at a time) and I'm the one who gives the numbers.
 
