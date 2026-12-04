@@ -1016,6 +1016,9 @@ body.perso #faq { display: none; }
 .wd-aide[open] > summary::before { content: "–"; }
 .wd-aide > summary:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
 .wd-aide-corps { display: grid; gap: 12px; padding: 4px 0 8px; font-size: .9375rem; line-height: 1.5; }
+/* « Ce que Claude va extraire », sous le résumé du prompt : le même volet replié, sans filet au-dessus, dans la largeur de l'étape */
+.wd-extrait { width: 100%; margin-top: 0; border-top: 0; }
+.wd-extrait .wd-ou span { text-wrap: pretty; }
 .wd-aide-corps p { margin: 0; max-width: 52ch; }
 .wd-aide-corps h3 { margin: 8px 0 0; font: 700 1rem/1.3 var(--police-grotesque); letter-spacing: -.01em; color: var(--encre); }
 .wd-ou { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -1037,6 +1040,8 @@ body.perso #faq { display: none; }
 .wd-choix { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; border: 0; min-width: 0; }
 .wd-choix legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: .9375rem; }
 .wd-choix .kit-consent { align-items: start; min-height: 44px; margin-top: 0; padding: 10px 0; font-size: .9375rem; line-height: 1.45; cursor: pointer; }
+/* la phrase qui rassure sous la case de l'étude, alignée sur le texte de la case (24 px de case et 12 px d'écart) et reliée par aria-describedby */
+.wd-case-aide { margin: -6px 0 4px 36px; font-size: .875rem; line-height: 1.5; color: var(--gris); text-wrap: pretty; }
 .wd-age { margin: 4px 0 0; font-size: .875rem; line-height: 1.5; color: var(--gris); }
 .wd-age .lien { min-height: 44px; font-weight: 700; color: var(--encre); }
 /* le panneau confidentialité, court, par-dessus la boîte */

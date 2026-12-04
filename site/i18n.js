@@ -151,7 +151,7 @@
     "Bien reçu, et tu viens de me faire sourire !": "Got it, and you just made me smile!",
     "Vos questions, des <em>réponses</em>": "Your questions, <em>answered</em>",
     "Où vont mes données ?": "Where does my data go?",
-    "La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class=\"si-lead\"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class=\"si-lead\"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et des images de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class=\"lien\" type=\"button\" data-confidentialite=\"\">confidentialité</button>.</span>": "The page doesn't send your Wrapped anywhere: the block you paste stays in your browser's local storage, and “Delete my Wrapped” removes it in one click. The prompt itself gets pasted into your usual Claude, under the same rules as your other conversations.<span class=\"si-lead\"> There's no account to create, and Umami counts visits and steps without cookies and without ever seeing your Wrapped, while two counters keep only a total, one for site shares and one for Wrapped created.</span><span class=\"si-lead\"> The one exception is the email you leave to see your Wrapped, which goes into my Brevo list with your dated consent choices, along with your key numbers, your tip topics, your top messages and images of your cards so I can send you your results; the one you leave with a kind note goes in too so I can reply, and if you tick the study box, a few numbers from your Wrapped go along, without your name or your projects. It's all laid out in the <button class=\"lien\" type=\"button\" data-confidentialite=\"\">privacy</button> panel.</span>",
+    "Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class=\"si-lead\"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class=\"si-lead\"> Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, et le type et le secteur de tes projets, sans leur nom, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau <button class=\"lien\" type=\"button\" data-confidentialite=\"\">confidentialité</button>.</span>": "Your data is never sold, I promise! The block you paste stays in your browser's local storage, and “Delete my Wrapped” removes it in one click, while the prompt gets pasted into your usual Claude, under the same rules as your other conversations.<span class=\"si-lead\"> There's no account to create, and Umami counts visits and steps without cookies and without ever seeing your Wrapped, while two counters keep only a total, one for site shares and one for Wrapped created.</span><span class=\"si-lead\"> Only what it takes to send you your results leaves with your email: your address and your dated choices go into my Brevo list, while your key numbers, your tip topics, your top messages and the images of your cards are used to write you the email, and the address you leave with a kind note goes in too so I can reply. Only if you tick the study box, your figures are stored with your email and studied anonymously, for this study only: your hours, your rhythm, your models, your profile, the tools taken from a list of well-known tools, and the type and sector of your projects, without their names, any personal data or your conversations. It's all laid out in the <button class=\"lien\" type=\"button\" data-confidentialite=\"\">privacy</button> panel.</span>",
     "Il faut un abonnement Claude ?": "Do I need a Claude subscription?",
     "Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.": "No, the prompt works on a free claude.ai account, and all you need is to be able to paste text and copy the answer.",
     "Où je colle le prompt ?": "Where do I paste the prompt?",
@@ -207,13 +207,15 @@
     "Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.": "Leave your email: you'll get your cards and tailored tips to take your Claude skills to the next level.",
     "Ton e-mail": "Your email",
     "Et si tu veux": "And if you like",
-    "J'autorise à partager mes résultats afin de participer à une étude.": "I agree to share my results to take part in a study.",
+    "J'accepte de partager mes chiffres pour une étude UX et AX sur nos usages de Claude.": "I agree to share my figures for a UX and AX study on how we use Claude.",
+    "Tes résultats sont étudiés de façon anonyme : aucune donnée personnelle ni aucune conversation n'est extraite, et ils ne servent qu'à cette étude, sans jamais être vendus.": "Your results are studied anonymously: no personal data and no conversation is extracted, and they're used for this study only, never sold.",
     "Je veux recevoir les prochaines ressources d'Opaline, dont les résultats de l'étude. Désinscription en un clic.": "I want to get Opaline's upcoming resources, including the study results. Unsubscribe in one click.",
     "Tu confirmes avoir 15 ans ou plus, et ce que je fais de ton e-mail tient en quelques lignes dans <button class=\"lien\" type=\"button\" data-confidentialite=\"\">confidentialité</button>.": "You confirm you're 15 or older, and what I do with your email fits in a few lines under <button class=\"lien\" type=\"button\" data-confidentialite=\"\">privacy</button>.",
     "Recevoir mes cartes et mes conseils": "Get my cards and my tips",
     "Confidentialité": "Privacy",
     "<b>Qui :</b> moi, Opaline Mustière, à <a href=\"mailto:bonjour@opaline.design\">bonjour@opaline.design</a>.": "<b>Who:</b> me, Opaline Mustière, at <a href=\"mailto:bonjour@opaline.design\">bonjour@opaline.design</a>.",
-    "<b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une future étude, sans ton nom, ou mes prochaines ressources, dont les résultats de l'étude.": "<b>What for:</b> unlocking your Wrapped and sending you your results, then, only if you tick the matching box, including you in a future study, without your name, or sending you my upcoming resources, including the study results.",
+    "<b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une étude UX et AX sur nos usages de Claude, ou mes prochaines ressources, dont les résultats de l'étude.": "<b>What for:</b> unlocking your Wrapped and sending you your results, then, only if you tick the matching box, including you in a UX and AX study on how we use Claude, or sending you my upcoming resources, including the study results.",
+    "<b>Pour l'étude :</b> tes chiffres, ton rythme, ton profil, les outils connus que tu utilises et le type et le secteur de tes projets sont rangés avec ton e-mail et étudiés de façon anonyme, sans aucune donnée personnelle ni aucune conversation extraite de ton Wrapped, et ils ne sont jamais vendus.": "<b>For the study:</b> your figures, your rhythm, your profile, the well-known tools you use and the type and sector of your projects are stored with your email and studied anonymously, with no personal data and no conversation taken from your Wrapped, and they're never sold.",
     "Ton résultat et tes cartes partent par e-mail, seulement à l'adresse qui les demande.": "Your results and cards are sent by email, only to the address that asks for them.",
     "<b>Où :</b> chez Brevo, dans l'Union européenne.": "<b>Where:</b> with Brevo, in the European Union.",
     "<b>Combien de temps :</b> le temps de l'étude, 24 mois au plus.": "<b>How long:</b> for the length of the study, 24 months at most.",
@@ -1142,6 +1144,34 @@
     [["{fichier}: I could recite it by heart, and I still read it again.", "mémoire"]],
     [["{fichier}, opened {v} times: I could recite it by heart, and I still read it again.", "mémoire"]]
   ];
+
+  /* « Ce que Claude va extraire » (onglet du prompt), la case de l'étude et sa phrase d'aide (2026-12-04) */
+  Object.assign(EN, {
+    "Ce que Claude va extraire": "What Claude will extract",
+    "Ton temps": "Your time",
+    "Tes heures avec Claude et tes jours actifs.": "Your hours with Claude and your active days.",
+    "Tes mois": "Your months",
+    "Tes trois mois les plus chargés.": "Your three busiest months.",
+    "Tes projets": "Your projects",
+    "Leur nom pour tes cartes, et pour l'étude seulement leur type et leur secteur, jamais leur nom ni aucun détail personnel.": "Their names for your cards, and for the study only their type and sector, never their names or any personal detail.",
+    "Tes outils": "Your tools",
+    "Tes skills, tes agents, tes connecteurs et tes commandes.": "Your skills, agents, connectors and commands.",
+    "Ton rythme": "Your rhythm",
+    "Ton jour et ton heure de pointe, tes heures sur la journée et la semaine, ta plus longue session et ta plus longue série.": "Your peak day and hour, your hours across the day and the week, your longest session and your longest streak.",
+    "Tes modèles": "Your models",
+    "Les modèles de Claude que tu utilises, et la part de chacun.": "The Claude models you use, and the share of each.",
+    "Ta façon de parler": "Your way of talking",
+    "Tes mercis, tes questions, tes jurons, tes messages les plus fréquents et ton personnage de l'année.": "Your thank-yous, questions, swear words, most frequent messages and your character of the year.",
+    "Ton contexte": "Your context",
+    "Les tokens consommés, le remplissage de ta fenêtre de contexte et tes compactions.": "The tokens used, how full your context window gets and your compactions.",
+    "Ton profil": "Your profile",
+    "Tes sept familles d'usage, ton niveau de 1 à 5, ton point fort et ta marge de progrès.": "Your seven usage families, your level from 1 to 5, your strong suit and your room to grow.",
+    "Ton récit": "Your story",
+    "Ta première demande, ton plus gros succès, ton flop et le titre de ton année.": "Your first request, your biggest win, your flop and the title of your year.",
+    "Tes conseils": "Your tips",
+    "Trois à cinq sujets pour passer au niveau supérieur.": "Three to five topics to reach the next level.",
+    "Rien de tout ça ne part pour l'étude si tu ne coches pas sa case au moment de laisser ton e-mail, et même cochée, aucune donnée personnelle ni aucune conversation n'en est extraite.": "None of this goes to the study unless you tick its box when you leave your email, and even then, no personal data and no conversation is extracted from it."
+  });
 
   window.I18N = { LANG, $t, tables: enAnglais ? TABLES : {} };
 

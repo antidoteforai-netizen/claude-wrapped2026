@@ -29,7 +29,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=44">
+<link rel="stylesheet" href="styles.css?v=45">
 <!-- données structurées (WebApplication, FAQPage, BreadcrumbList) : les réponses de la FAQ reprennent mot pour mot le texte visible de la section #faq -->
 <script type="application/ld+json">
 {
@@ -97,7 +97,7 @@
      "name": "Où vont mes données ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations. Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés. Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et des images de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau confidentialité."
+      "text": "Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations. Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés. Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, et le type et le secteur de tes projets, sans leur nom, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau confidentialité."
      }
     },
     {
@@ -601,7 +601,7 @@
               <form class="manques-form" id="manques-form" novalidate>
                 <textarea id="manques-reponse" rows="4" spellcheck="false" autocomplete="off" placeholder="{ &quot;heures&quot;: … }" aria-describedby="manques-erreur"></textarea>
                 <p class="manques-erreur" id="manques-erreur" role="alert"></p>
-                <button class="btn" type="submit">Compléter mon Wrapped</button>
+                <button class="btn outline" type="submit">Compléter mon Wrapped</button>
               </form>
             </div>
           </li>
@@ -726,7 +726,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
       <h2 class="h2 reveal">Vos questions, des <em>réponses</em></h2>
       <div class="faq-liste reveal">
         <details><summary>C'est quoi, le Claude Wrapped 2026 ?</summary><p>Le Claude Wrapped 2026 est un outil gratuit qui fait le récapitulatif de ton année avec Claude en cartes à partager : tes heures, tes projets, tes outils, ton rythme et ton profil. Tu colles un prompt dans Claude, tu déposes ton export claude.ai ou tu lances un script pour Claude Code, puis tu reçois des conseils pour passer au niveau supérieur. Opaline Mustière, product designer, l'a créé en code ouvert sous licence MIT, sans aucun lien avec Anthropic.</p></details>
-        <details><summary>Où vont mes données ?</summary><p>La page n'envoie ton Wrapped nulle part : le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic. Le prompt, lui, se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class="si-lead"> Seule exception, l'e-mail que tu laisses pour voir ton Wrapped part dans ma liste Brevo avec tes choix datés, accompagné de tes chiffres clés, de tes sujets de conseils, de ton top des messages et des images de tes cartes pour t'envoyer ton résultat, celui que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre, et si tu coches l'étude, quelques chiffres de ton Wrapped partent avec, sans ton nom ni tes projets. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
+        <details><summary>Où vont mes données ?</summary><p>Tes données ne sont pas vendues, je te rassure ! Le bloc que tu colles reste dans le stockage local de ton navigateur, et « Effacer mon Wrapped » le supprime d'un clic, alors que le prompt se colle dans ton Claude habituel, avec les mêmes règles que tes autres conversations.<span class="si-lead"> Il n'y a pas de compte à créer, et Umami compte les visites et les étapes sans cookie et sans jamais voir ton Wrapped, alors que deux compteurs ne gardent qu'un total, celui des partages du site et celui des Wrapped générés.</span><span class="si-lead"> Avec ton e-mail part seulement ce qu'il faut pour t'envoyer ton résultat : ton adresse et tes choix datés entrent dans ma liste Brevo, alors que tes chiffres clés, tes sujets de conseils, ton top des messages et les images de tes cartes servent à t'écrire l'e-mail, et l'adresse que tu laisses avec un mot doux y entre aussi pour que je puisse te répondre. Seulement si tu coches l'étude, tes chiffres sont rangés avec ton e-mail et étudiés de façon anonyme, pour cette étude seulement : tes heures, ton rythme, tes modèles, ton profil, les outils pris dans une liste d'outils connus, et le type et le secteur de tes projets, sans leur nom, ni aucune donnée personnelle, ni tes conversations. Tout est détaillé dans le panneau <button class="lien" type="button" data-confidentialite>confidentialité</button>.</span></p></details>
         <details><summary>Il faut un abonnement Claude ?</summary><p>Non, le prompt marche dans une conversation gratuite sur claude.ai, et il suffit de pouvoir coller un texte et copier la réponse.</p></details>
         <details><summary>Où je colle le prompt ?</summary><p>Là où tu parles le plus à Claude, parce qu'il ne voit que ce que cette interface lui montre. Si tu codes avec lui, prends plutôt l'onglet « Claude Code » de « Je crée mon Wrapped », qui mesure tes sessions pour de vrai. Sinon, colle-le sur claude.ai ou dans l'application, sur ordinateur ou sur mobile, avec la mémoire activée, et il estime ton année à partir de ce qu'il sait de toi. Ensuite, copie toute sa réponse et colle-la dans « Je crée mon Wrapped ».</p></details>
         <details><summary>Mon Wrapped se trompe, c'est normal ?</summary><p>Ça peut arriver, parce que claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut. Si un chiffre cloche, relance le prompt depuis l'autre interface, dépose ton export claude.ai pour mesurer tes heures, ou corrige le bloc avant de le recoller, puisque ce sont tes chiffres.</p></details>
@@ -783,6 +783,26 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
               <span class="wd-etat" id="etat-interview" role="status" aria-live="polite"></span>
               <!-- ce que le prompt demande à Claude, en une phrase tirée du prompt lui-même (retour d'un testeur, 2026-12-04) -->
               <p class="wd-info-texte" id="resume-prompt">Claude y retrouve tes heures, tes projets, tes outils, ton rythme et tes modèles, et tes conversations ne passent jamais par cette page.</p>
+              <!-- ce que le prompt fait relever à Claude, groupe par groupe, et ce qui part pour l'étude (demande d'Opaline du 2026-12-04) -->
+              <details class="wd-aide wd-extrait" id="extrait">
+                <summary>Ce que Claude va extraire</summary>
+                <div class="wd-aide-corps">
+                  <ul class="wd-ou">
+                    <li><b>Ton temps</b><span>Tes heures avec Claude et tes jours actifs.</span></li>
+                    <li><b>Tes mois</b><span>Tes trois mois les plus chargés.</span></li>
+                    <li><b>Tes projets</b><span>Leur nom pour tes cartes, et pour l'étude seulement leur type et leur secteur, jamais leur nom ni aucun détail personnel.</span></li>
+                    <li><b>Tes outils</b><span>Tes skills, tes agents, tes connecteurs et tes commandes.</span></li>
+                    <li><b>Ton rythme</b><span>Ton jour et ton heure de pointe, tes heures sur la journée et la semaine, ta plus longue session et ta plus longue série.</span></li>
+                    <li><b>Tes modèles</b><span>Les modèles de Claude que tu utilises, et la part de chacun.</span></li>
+                    <li><b>Ta façon de parler</b><span>Tes mercis, tes questions, tes jurons, tes messages les plus fréquents et ton personnage de l'année.</span></li>
+                    <li><b>Ton contexte</b><span>Les tokens consommés, le remplissage de ta fenêtre de contexte et tes compactions.</span></li>
+                    <li><b>Ton profil</b><span>Tes sept familles d'usage, ton niveau de 1 à 5, ton point fort et ta marge de progrès.</span></li>
+                    <li><b>Ton récit</b><span>Ta première demande, ton plus gros succès, ton flop et le titre de ton année.</span></li>
+                    <li><b>Tes conseils</b><span>Trois à cinq sujets pour passer au niveau supérieur.</span></li>
+                  </ul>
+                  <p>Rien de tout ça ne part pour l'étude si tu ne coches pas sa case au moment de laisser ton e-mail, et même cochée, aucune donnée personnelle ni aucune conversation n'en est extraite.</p>
+                </div>
+              </details>
             </div>
           </li>
           <li>
@@ -890,7 +910,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <div class="wd-message" id="email-erreur" role="alert"></div>
       <fieldset class="wd-choix">
         <legend>Et si tu veux</legend>
-        <label class="kit-consent"><input type="checkbox" name="etude"><span>J'autorise à partager mes résultats afin de participer à une étude.</span></label>
+        <label class="kit-consent"><input type="checkbox" name="etude" aria-describedby="etude-aide"><span>J'accepte de partager mes chiffres pour une étude UX et AX sur nos usages de Claude.</span></label>
+        <p class="wd-case-aide" id="etude-aide">Tes résultats sont étudiés de façon anonyme : aucune donnée personnelle ni aucune conversation n'est extraite, et ils ne servent qu'à cette étude, sans jamais être vendus.</p>
         <label class="kit-consent"><input type="checkbox" name="ressources"><span>Je veux recevoir les prochaines ressources d'Opaline, dont les résultats de l'étude. Désinscription en un clic.</span></label>
       </fieldset>
       <p class="wd-age" id="email-age">Plus de détails dans les <a href="https://opaline.design/mentions-legales#wrap" target="_blank" rel="noopener">mentions légales</a> sur les principes de confidentialité.</p>
@@ -910,7 +931,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
     </header>
     <div class="wd-corps conf-corps">
       <p><b>Qui :</b> moi, Opaline Mustière, à <a href="mailto:bonjour@opaline.design">bonjour@opaline.design</a>.</p>
-      <p><b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une future étude, sans ton nom, ou mes prochaines ressources, dont les résultats de l'étude.</p>
+      <p><b>Pour quoi :</b> t'ouvrir ton Wrapped et t'envoyer ton résultat, puis, seulement si tu coches leur case, ta participation à une étude UX et AX sur nos usages de Claude, ou mes prochaines ressources, dont les résultats de l'étude.</p>
+      <p><b>Pour l'étude :</b> tes chiffres, ton rythme, ton profil, les outils connus que tu utilises et le type et le secteur de tes projets sont rangés avec ton e-mail et étudiés de façon anonyme, sans aucune donnée personnelle ni aucune conversation extraite de ton Wrapped, et ils ne sont jamais vendus.</p>
       <p class="conf-envoi">Ton résultat et tes cartes partent par e-mail, seulement à l'adresse qui les demande.</p>
       <p><b>Où :</b> chez Brevo, dans l'Union européenne.</p>
       <p><b>Combien de temps :</b> le temps de l'étude, 24 mois au plus.</p>
@@ -963,8 +985,8 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
 </nav>
 <!-- les toasts (retours.js) : une seule pile en bas au centre, qui suit dans la boîte ouverte ; seuls les messages d'état passagers y vont, les erreurs à corriger restent en ligne -->
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
-<script src="i18n.js?v=44"></script>
+<script src="i18n.js?v=45"></script>
 <script src="retours.js?v=36"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>

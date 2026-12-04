@@ -19,7 +19,7 @@ To keep my numbers reliable:
 5. List in `manques` what you couldn't measure, in a few words per item.
 6. Give back a single valid ```json block, with no comments inside, that follows the schema below.
 
-The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips). Everything else, the text I'll read, is written in English.
+The keys of the block stay exactly as they are in the schema, in French, because they're the page's contract, and so do the values that act as identifiers (the `id` of the families and of the `aboutis` categories, the `sujet` of the tips, the `type` and `secteur` of the projects, the weekday keys of `rythme.heures_par_jour`). Everything else, the text I'll read, is written in English.
 
 For the writing, address me as “you”, in English, with a playful, upbeat tone, and I may answer out loud or all in a jumble, so it's up to you to sort it out. Write as little as possible, in full sentences that connect ideas (because, while, so that), with no fragments, slogans, em dashes, all caps, “it's not X, it's Y” constructions, empty compliments or stock phrases. Every sentence carries a fact from my year (a number, a project, a date) with no cause-and-effect link that nothing measures, no field repeats another, and the `limite` fields speak to someone who doesn't know my files. Write for example “Archive them or give them a date” rather than “Archive or date, but pick one”.
 
@@ -27,11 +27,11 @@ The interview questions, in this order:
 
 - The period covered (from … to …) and what I mostly use you for (code, writing, studies, organizing, something else).
 - Roughly how many hours I spent with you over the year, and over how many days. If I don't know, help me estimate (sessions per week × average length) and note that it's an estimate.
-- My three to five main projects or topics, each with a two-word role (“your product”, “your studies”, “your tooling”, “your blog”) and a weight in hours.
+- My three to five main projects or topics, each with a two-word role (“your product”, “your studies”, “your tooling”, “your blog”), a weight in hours, and its type and sector taken from the two lists below.
 - My three busiest months, from most to least.
 - My profile, across seven families that you rate with me from 0 to 100 (the number of “conversations” that belong to each family, roughly): Builder (you produce deliverables: texts, code, visuals), Explorer (you search, compare, read), Connector (you plug in tools, files, integrations), Orchestrator (you hand over whole tasks, you chain subtasks), Planner (you make the plan before acting), Automator (you have routines that run without you), Multitasker (you run several projects at the same time). A family is “active” (`actif: true`) when its score is above 10% of the strongest one, and “inactive” otherwise; a family at 0 also carries `verrouille: true` (the page shows it as “to discover”). The two strongest give the profile title (for example “Builder-Explorer”), and the level goes from 1 to 5 (1, plus one per active family, capped at 5). For each inactive family, write an `enjeu` of two sentences at most, the first explaining the tool through an everyday image and the second giving my number and its period, a `geste` in the imperative that I can do this week, and a `prompt` I can paste to you to start on it. For every family, active or not, add a `description`: one short sentence that speaks to me in a warm, playful tone and says what I actually did in that family according to our conversations ("You hooked Notion and GitHub up to Claude to track your tickets without leaving the chat"), inventing nothing beyond what you see there; leave it empty (`""`) if you have nothing specific, and the page then shows the `outils` list.
 - What I finished and published, what's in progress, on pause, archived.
-- My rhythm: the day of the week and the hour when I work with you the most, my biggest day, my longest session, my longest streak of days.
+- My rhythm: the day of the week and the hour when I work with you the most, how my hours spread across the day and across the week, my biggest day, my longest session, my longest streak of days.
 - The first request of the year that I remember, with its date.
 - My biggest win of the year with you, and my flop (what I dropped).
 - If my year were a project title, which one, and why in two sentences.
@@ -58,6 +58,11 @@ End the block with `conseils`: three to five topics that would help me reach the
 - `worktrees`: worktrees, two projects in parallel
 - `styles-de-sortie`: Claude Code output styles
 - `bonnes-pratiques-claude-code`: Claude Code best practices
+
+Each project in `projets.top5` also carries `type` and `secteur`, copied exactly from these two lists (`autre` if nothing fits, `null` if you don't know), and the block says nothing else about my projects beyond what the schema asks for:
+
+- `type`: `site-web`, `application`, `outil-interne`, `automatisation`, `contenu-ecriture`, `design-visuel`, `data-analyse`, `recherche-veille`, `formation-apprentissage`, `business-admin`, `communication-marketing`, `perso`, `autre`
+- `secteur`: `sante`, `education`, `finance`, `commerce`, `medias-communication`, `tech-logiciel`, `design-creatif`, `service-public`, `associatif`, `industrie`, `culture`, `conseil`, `perso`, `autre`
 
 The schema to give back (replace the examples, keep the keys):
 
@@ -98,8 +103,8 @@ The schema to give back (replace the examples, keep the keys):
   },
   "projets": {
     "top5": [
-      { "nom": "My thesis", "role": "your studies", "heures": 60, "jours": 40 },
-      { "nom": "Newsletter", "role": "your product", "heures": 35, "jours": 30 }
+      { "nom": "My thesis", "role": "your studies", "heures": 60, "jours": 40, "type": "contenu-ecriture", "secteur": "education" },
+      { "nom": "Newsletter", "role": "your product", "heures": 35, "jours": 30, "type": "communication-marketing", "secteur": "associatif" }
     ],
     "source": "estimated",
     "limite": "Hours split according to the number of conversations per project."
@@ -128,8 +133,10 @@ The schema to give back (replace the examples, keep the keys):
     "jour_semaine": "Tuesday",
     "heure_pic": { "heure": "9 pm", "note": "in the evening after work" },
     "jour_pic": { "date": "November 12", "heures": null },
-    "plus_longue": { "duree": "3h", "quand": "on November 12" },
+    "plus_longue": { "duree": "3h", "heures": 3, "quand": "on November 12" },
     "serie": { "jours": 9, "sur_jours_actifs": 95 },
+    "heures_par_heure": [0, 0, 0, 0, 0, 0, 0, 1, 4, 6, 8, 7, 4, 5, 8, 9, 8, 7, 6, 10, 17, 19, 15, 6],
+    "heures_par_jour": { "lundi": 22, "mardi": 30, "mercredi": 21, "jeudi": 25, "vendredi": 18, "samedi": 12, "dimanche": 12 },
     "source": "estimated",
     "limite": "Based on the times of the conversations I found."
   },
@@ -165,6 +172,6 @@ The schema to give back (replace the examples, keep the keys):
 }
 ```
 
-A few details on the schema: three optional blocks complete the cards if you know them: `modeles.top` (a list of `nom`, `part` in %), `recus` (`merci`, `stp`, `desole`, `raison`, `questions`, `interruptions`, `jurons`) and `ecriture` (`mots_claude`, `mots_toi`, `lignes`), to be left at `null` rather than estimated at random; `messages_favoris.top` gives at most five messages of three words or fewer that I send you most often, in lowercase and without final punctuation, with `n` the number of times I sent each; `contexte.brules_milliards` (all the tokens you consumed, input, output and cache included, in billions), `contexte.relus_milliards` (the ones you re-read from your cache, in billions), `contexte.remplissage_moyen` (the share of your context window filled at the end of a session, in %, on average), `contexte.compactions` (your automatic compactions) and `contexte.fichier` (the name of the file you read most, without its path) stay `null` outside Claude Code, and the page draws “What you do best” and “What you do least well” from the families in `profil.types`, so they have no field of their own; `captures.n` counts the images I pasted into my messages; `personnage.titre` is one of these titles, copied exactly, based on what dominates my messages: “The Rubber Stamp” (yes, ok, go ahead), “The Perfectionist” (fix it, redo), “The Detective” (questions), “The Diplomat” (thanks, please) or “The Volcano” (swearing), and `personnage.raison` gives in one sentence the number that justifies it; these four blocks carry `source` like the others; if you know my tools, `skills.top`, `agents.top` and `connexions.mcp`, `connexions.outils`, `connexions.cli` are lists of `nom`, `n` (the number of calls) and `desc`, which says for each tool what it does, in eight words at most (“reads and edits your Figma designs”); anything I couldn't tell you stays `null` or is left out (the `jours` per project or per month, the title's `fiche`, `serie`, `jour_pic`), because the page adapts; `calendrier.jours_actifs` is a list of dates in `YYYY-MM-DD` format that you leave empty if you can't find them (the card then shows only the number of days); `quiz.choix` holds three numbers, the right answer is the total hours, and the other two are half and double of it, rounded; `premier_prompt.date` is free text (“mid-March 2026” works); `flop.n` is the number of projects left on pause; the `prompt` fields are texts I'll paste to you later, so write them as a real, complete request; `niveau_5` is the sentence that says how to reach the next level.
+A few details on the schema: three optional blocks complete the cards if you know them: `modeles.top` (a list of `nom`, `part` in %), `recus` (`merci`, `stp`, `desole`, `raison`, `questions`, `interruptions`, `jurons`) and `ecriture` (`mots_claude`, `mots_toi`, `lignes`, `fichiers`), to be left at `null` rather than estimated at random; `ecriture.fichiers` (the files you created or edited for me) and `compteurs.commits` (my Git commits this year) stay `null` outside Claude Code; `rythme.heures_par_heure` gives twenty-four numbers, my hours with you at each hour of the day from midnight to 11 pm, `rythme.heures_par_jour` my hours per day of the week with the keys `lundi` to `dimanche`, keeping these French keys, and `rythme.plus_longue.heures` the length of my longest session in hours, so that these three fields add up with the total hours, and you estimate them from the dates and times of our conversations while saying so in `rythme.limite`, or you set them to `null`; `messages_favoris.top` gives at most five messages of three words or fewer that I send you most often, in lowercase and without final punctuation, with `n` the number of times I sent each; `contexte.brules_milliards` (all the tokens you consumed, input, output and cache included, in billions), `contexte.relus_milliards` (the ones you re-read from your cache, in billions), `contexte.remplissage_moyen` (the share of your context window filled at the end of a session, in %, on average), `contexte.compactions` (your automatic compactions) and `contexte.fichier` (the name of the file you read most, without its path) stay `null` outside Claude Code, and the page draws “What you do best” and “What you do least well” from the families in `profil.types`, so they have no field of their own; `captures.n` counts the images I pasted into my messages; `personnage.titre` is one of these titles, copied exactly, based on what dominates my messages: “The Rubber Stamp” (yes, ok, go ahead), “The Perfectionist” (fix it, redo), “The Detective” (questions), “The Diplomat” (thanks, please) or “The Volcano” (swearing), and `personnage.raison` gives in one sentence the number that justifies it; these four blocks carry `source` like the others; if you know my tools, `skills.top`, `agents.top` and `connexions.mcp`, `connexions.outils`, `connexions.cli` are lists of `nom`, `n` (the number of calls) and `desc`, which says for each tool what it does, in eight words at most (“reads and edits your Figma designs”); anything I couldn't tell you stays `null` or is left out (the `jours` per project or per month, the title's `fiche`, `serie`, `jour_pic`), because the page adapts; `calendrier.jours_actifs` is a list of dates in `YYYY-MM-DD` format that you leave empty if you can't find them (the card then shows only the number of days); `quiz.choix` holds three numbers, the right answer is the total hours, and the other two are half and double of it, rounded; `premier_prompt.date` is free text (“mid-March 2026” works); `flop.n` is the number of projects left on pause; the `prompt` fields are texts I'll paste to you later, so write them as a real, complete request; `niveau_5` is the sentence that says how to reach the next level.
 
 Start right away with the block, since you already have everything you need.

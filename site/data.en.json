@@ -1,5 +1,7 @@
 {
   "periode": {
+    "du": "2026-03-02",
+    "au": "2026-12-03",
     "libelle": "March → December 2026"
   },
   "limite_generale": "Numbers recalled from memory and estimated with Claude.",
@@ -104,31 +106,41 @@
         "nom": "Monthly newsletter",
         "role": "your newsletter",
         "heures": 96,
-        "jours": 36
+        "jours": 36,
+        "type": "communication-marketing",
+        "secteur": "associatif"
       },
       {
         "nom": "2025 annual report",
         "role": "your report",
         "heures": 78,
-        "jours": 20
+        "jours": 20,
+        "type": "contenu-ecriture",
+        "secteur": "associatif"
       },
       {
         "nom": "Grant applications",
         "role": "your applications",
         "heures": 62,
-        "jours": 18
+        "jours": 18,
+        "type": "business-admin",
+        "secteur": "associatif"
       },
       {
         "nom": "Weekly planning",
         "role": "your calendar",
         "heures": 46,
-        "jours": 24
+        "jours": 24,
+        "type": "business-admin",
+        "secteur": "associatif"
       },
       {
         "nom": "The nonprofit's Facebook posts",
         "role": "your social media",
         "heures": 30,
-        "jours": 12
+        "jours": 12,
+        "type": "communication-marketing",
+        "secteur": "associatif"
       }
     ],
     "limite": "Hours and days reported per project, roughly split so they add up to the total."
@@ -198,11 +210,47 @@
     },
     "plus_longue": {
       "duree": "4h 30m",
+      "heures": 4.5,
       "quand": "late April, while wrapping up the annual report"
     },
     "serie": {
       "jours": 12,
       "sur_jours_actifs": 164
+    },
+    "heures_par_heure": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      30,
+      52,
+      44,
+      36,
+      10,
+      14,
+      34,
+      30,
+      24,
+      16,
+      6,
+      2,
+      4,
+      4,
+      2,
+      0
+    ],
+    "heures_par_jour": {
+      "lundi": 58,
+      "mardi": 76,
+      "mercredi": 52,
+      "jeudi": 64,
+      "vendredi": 50,
+      "samedi": 8,
+      "dimanche": 4
     },
     "limite": "From memory, approximate dates.",
     "horaire": "mostly in the morning"

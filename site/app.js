@@ -458,12 +458,69 @@ const MOIS_EN = ["january", "february", "march", "april", "may", "june", "july",
 const numeroMois = (s) => { const x = String(s || "").toLowerCase(); return (MOIS_FR.findIndex((m) => x.startsWith(m)) + 1) || (MOIS_EN.findIndex((m) => x.startsWith(m)) + 1); };
 const MOIS_PAGE = EN ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] : MOIS_FR;
 const chiffre = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 10) / 10 : undefined);
-const modeleCourt = (n) => { const p = String(n || "").toLowerCase().replace(/^claude[- ]/, "").split(/[-\s]+/).filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^(opus|sonnet|haiku)$/.test(x)); const v = p.filter((x) => /^\d{1,2}(\.\d)?$/.test(x)).join("."); return fam ? `${fam}${v ? " " + v : ""}` : "autre"; };
+const modeleCourt = (n) => { const p = String(n || "").toLowerCase().replace(/^claude[- ]/, "").split(/[-\s]+/).filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^(opus|sonnet|haiku|fable|mythos)$/.test(x)); const v = p.filter((x) => /^\d{1,2}(\.\d)?$/.test(x)).join("."); return fam ? `${fam}${v ? " " + v : ""}` : "autre"; };
+/* l'étude complète (2026-12-04, liste validée par Opaline) : en plus des chiffres d'avant, des nombres bornés, des identifiants de listes fermées et des
+   listes de nombres, que le serveur (api/lead.js, attributsEtude) revérifie un à un avant de les ranger dans Brevo. Rien de libre ne part : d'un projet,
+   seulement son type et son secteur pris dans deux listes fermées, jamais son nom ; d'un outil, seulement son nom s'il est dans la liste des outils publics
+   connus, sinon « autre », dès ici, pour qu'un outil maison ou le nom d'un client ne quitte même pas le navigateur. Ces quatre listes sont des copies de
+   celles du serveur (TYPES_PROJET, SECTEURS_PROJET, OUTILS_MCP et OUTILS_CLI de api/lead.js), qui fait foi. */
+const TYPES_PROJET = ["site-web", "application", "outil-interne", "automatisation", "contenu-ecriture", "design-visuel", "data-analyse", "recherche-veille", "formation-apprentissage", "business-admin", "communication-marketing", "perso", "autre"];
+const SECTEURS_PROJET = ["sante", "education", "finance", "commerce", "medias-communication", "tech-logiciel", "design-creatif", "service-public", "associatif", "industrie", "culture", "conseil", "perso", "autre"];
+const OUTILS_MCP_CONNUS = ["playwright", "puppeteer", "chrome-devtools", "figma", "github", "gitlab", "notion", "airtable", "slack", "gmail", "google-drive", "google-calendar", "google-docs", "google-sheets", "linear", "jira", "confluence", "atlassian", "asana", "trello", "monday", "clickup", "todoist", "supabase", "firebase", "vercel", "netlify", "cloudflare", "context7", "sentry", "stripe", "shopify", "hubspot", "salesforce", "zapier", "n8n", "canva", "miro", "whimsical", "dropbox", "box", "filesystem", "fetch", "memory", "sequential-thinking", "brave-search", "exa", "firecrawl", "tavily", "perplexity", "postgres", "sqlite", "mongodb", "redis", "docker", "kubernetes", "aws", "azure", "obsidian", "apple-notes", "excalidraw", "webflow", "wordpress", "framer", "discord", "telegram", "youtube", "spotify", "intercom", "zendesk", "posthog", "mixpanel", "higgsfield", "elevenlabs", "replicate", "huggingface", "browserbase", "apify"].sort((a, b) => b.length - a.length);
+const OUTILS_CLI_CONNUS = ["node", "npm", "pnpm", "npx", "yarn", "bun", "deno", "python", "python3", "pip", "pip3", "uv", "poetry", "gh", "git", "vercel", "netlify", "wrangler", "supabase", "firebase", "curl", "wget", "ffmpeg", "imagemagick", "magick", "docker", "kubectl", "terraform", "aws", "gcloud", "az", "cargo", "rustc", "go", "make", "claude", "jq", "sqlite3", "psql", "brew", "ruby", "gem", "bundle", "rails", "php", "composer", "java", "mvn", "gradle", "swift", "xcodebuild", "dotnet", "pytest", "jest", "vitest", "playwright", "tsc", "eslint", "prettier", "rg", "pandoc"];
+const JOURS_ETUDE = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const JOURS_ETUDE_EN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const slugEtude = (v) => String(v).normalize("NFKC").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/* un serveur MCP est reconnu si son nom contient un nom connu (« claude_ai_Google_Drive » donne google-drive), une commande seulement si elle s'écrit pareil */
+const outilEtude = (v, connus, contient) => { const s = slugEtude(txt(v)); return (s && connus.find((c) => s === c || (contient && `-${s}-`.includes(`-${c}-`)))) || "autre"; };
+const dansListe = (v, l) => { const s = slugEtude(txt(v)); return l.includes(s) ? s : undefined; };
+const jourEtude = (v) => { const s = slugEtude(txt(v)), i = JOURS_ETUDE_EN.indexOf(s); return JOURS_ETUDE.includes(s) ? s : i >= 0 ? JOURS_ETUDE[i] : undefined; };
+const nbEtude = (v, dec = 1) => { const n = nombreOu(v); return n == null || n < 0 ? undefined : Math.round(n * 10 ** dec) / 10 ** dec; };
+/* les heures par heure de la journée : un tableau de vingt-quatre valeurs, ou l'objet du script ({ "0": …, "23": … }), une heure absente valant 0 */
+const rythmeHeuresEtude = (x) => {
+  if (!x || typeof x !== "object") return undefined;
+  const brut = Array.isArray(x) ? (x.length === 24 ? x : null) : Object.keys(x).length && Object.keys(x).every((k) => /^\d{1,2}$/.test(k) && +k < 24) ? Array.from({ length: 24 }, (_, h) => (x[h] == null ? 0 : x[h])) : null;
+  const v = brut && brut.map((n) => nbEtude(n));
+  return v && v.every((n) => n !== undefined) && v.some((n) => n > 0) ? v : undefined;
+};
+/* les heures par jour de la semaine : un objet aux noms de jours (français ou anglais), ou sept valeurs du lundi au dimanche */
+const rythmeJoursEtude = (x) => {
+  if (!x || typeof x !== "object") return undefined;
+  const o = {};
+  (Array.isArray(x) ? (x.length === 7 ? x.map((v, i) => [JOURS_ETUDE[i], v]) : []) : Object.entries(x)).forEach(([k, v]) => { const j = jourEtude(k), n = nbEtude(v); if (j && n !== undefined) o[j] = n; });
+  return Object.keys(o).length ? o : undefined;
+};
+/* la plus longue session en heures : le nombre du bloc, sinon sa durée écrite (« 4 h 30 », « 3h 05m », « 45 min ») */
+const sessionMaxEtude = (pl) => {
+  if (!pl || typeof pl !== "object") return undefined;
+  const n = nbEtude(pl.heures);
+  if (n !== undefined) return n;
+  const t = txt(pl.duree), h = t.match(/(\d+(?:[.,]\d+)?)\s*h(?:\D{0,3}?(\d{1,2})(?!\d))?/i), m = t.match(/^\s*(\d{1,3})\s*min/i);
+  return h ? Math.round((parseFloat(h[1].replace(",", ".")) + (h[2] ? +h[2] / 60 : 0)) * 10) / 10 : m ? Math.round((+m[1] / 60) * 10) / 10 : undefined;
+};
+/* l'interface d'où vient le bloc : le chemin de la page quand il la dit (export, Claude Code), sinon le champ interface écrit par Claude ou par le script */
+const interfaceEtude = (d, chemin) => {
+  if (d.source === "export claude.ai") return "export claude.ai";
+  if (chemin === "claude-code") return "claude code";
+  const i = sansAccent(txt(d.interface));
+  return /claude code/.test(i) ? "claude code" : /claude\.ai/.test(i) ? "claude-ai" : /mobile|iphone|android|telephone|phone/.test(i) ? "mobile" : /application|desktop|ordinateur|\bapp\b/.test(i) ? "desktop" : "prompt";
+};
 const donneesEtude = (d, chemin) => {
   const h = d.heures || {}, est = h.estimation && h.estimation.retenue, types = (d.profil && d.profil.types) || [];
   const dom = types.filter((t) => t && t.actif).sort((a, b) => (b.appels || 0) - (a.appels || 0))[0];
   const m0 = ((d.mois && d.mois.classement) || [])[0], mod = ((d.modeles && d.modeles.top) || [])[0];
   const listes = [d.skills && d.skills.top, d.agents && d.agents.top, d.connexions && d.connexions.mcp, d.connexions && d.connexions.outils, d.connexions && d.connexions.cli].filter(Array.isArray);
+  const R = d.rythme || {}, K = d.calendrier || {}, RC = d.recus || {}, CX = d.contexte || {}, Cp = d.compteurs || {}, EC = d.ecriture || {}, CN = d.connexions || {}, P = d.projets || {}, A = aboutisDe(d);
+  const nCat = (id) => { const c = A && A.categories.find((x) => x.id === id); return c ? c.n : undefined; };
+  const rh = rythmeHeuresEtude(R.heures_par_heure), hp = heureNum(R.heure_pic && typeof R.heure_pic === "object" ? R.heure_pic.heure : R.heure_pic);
+  const fo = forcesDe(d), idF = (t) => (t ? idFamille(txt(t.id)) || idFamille(txt(t.nom)) || undefined : undefined), brules = tokensBrules(d);
+  /* le premier et le dernier mois : ceux de la période, sinon ceux du calendrier des jours actifs */
+  const joursCal = Array.isArray(K.jours_actifs) ? K.jours_actifs.map((j) => txt(j).slice(0, 7)).filter((j) => /^\d{4}-\d{2}$/.test(j)).sort() : [];
+  const moisDe = (v) => (/^\d{4}-\d{2}/.test(txt(v)) ? txt(v).slice(0, 7) : undefined);
+  const familles = {};
+  types.forEach((t) => { const id = t && (idFamille(txt(t.id)) || idFamille(txt(t.nom))), n = t && nbEtude(t.appels, 0); if (id && n !== undefined) familles[id] = n; });
+  const projets = (Array.isArray(P.top5) ? P.top5 : []).slice(0, 5).map((p) => ({ type: p ? dansListe(p.type, TYPES_PROJET) : undefined, secteur: p ? dansListe(p.secteur, SECTEURS_PROJET) : undefined }));
+  const unique = (l) => [...new Set(l)];
   const out = {
     heures: chiffre(est || h.total),
     projets: chiffre(d.aboutis && typeof d.aboutis.total === "number" ? d.aboutis.total : d.projets && Array.isArray(d.projets.top5) ? d.projets.top5.length : undefined),
@@ -472,10 +529,39 @@ const donneesEtude = (d, chemin) => {
     modele: mod ? modeleCourt(mod.nom) : undefined,
     part_modele: mod ? chiffre(mod.part) : undefined,
     outils: listes.length ? listes.reduce((n, l) => n + l.length, 0) : undefined,
-    interface: d.source === "export claude.ai" ? "export claude.ai" : chemin === "claude-code" ? "claude code" : "prompt",
-    source: est || /estim/i.test(`${h.methode || ""} ${d.limite_generale || ""}`) ? "estime" : "compte"
+    interface: interfaceEtude(d, chemin),
+    source: est || /estim/i.test(`${h.methode || ""} ${d.limite_generale || ""}`) ? "estime" : "compte",
+    jours_actifs: nbEtude(h.jours_actifs != null ? h.jours_actifs : K.n, 0),
+    niveau: d.profil ? entierBorne(d.profil.niveau, 1, 5) || undefined : undefined,
+    tokens_md: brules != null ? Math.round(brules * 100) / 100 : undefined,
+    contexte_pct: nbEtude(CX.remplissage_moyen, 0),
+    compactions: nbEtude(CX.compactions, 0),
+    publies: nCat("publie"), en_cours: nCat("en-cours"), en_pause: nCat("pause"),
+    mcp: nbEtude(CN.serveurs_mcp, 0) !== undefined ? nbEtude(CN.serveurs_mcp, 0) : Array.isArray(CN.mcp) ? CN.mcp.length : undefined,
+    serie: nbEtude(K.serie_max != null ? K.serie_max : R.serie && R.serie.jours, 0),
+    heure_pic: hp >= 0 && hp <= 23 ? hp : rh ? rh.indexOf(Math.max(...rh)) : undefined,
+    mercis: nbEtude(RC.merci, 0), stp: nbEtude(RC.stp, 0), questions: nbEtude(RC.questions, 0), jurons: nbEtude(RC.jurons, 0),
+    images: nbEtude(typeof d.captures === "number" ? d.captures : d.captures && d.captures.n, 0),
+    session_max_h: sessionMaxEtude(R.plus_longue),
+    commits: nbEtude(Cp.commits, 0),
+    fichiers: nbEtude(EC.fichiers != null ? EC.fichiers : Cp.fichiers_ecrits, 0),
+    part_outillage: nbEtude(P.part_atelier, 0),
+    jour_semaine: jourEtude(R.jour_semaine),
+    personnage: idPersonnage(d.personnage) || undefined,
+    point_fort: idF(fo.fort), point_faible: idF(fo.faible),
+    premier_mois: moisDe(d.periode && d.periode.du) || joursCal[0],
+    dernier_mois: moisDe(d.periode && d.periode.au) || joursCal[joursCal.length - 1],
+    modeles: ((d.modeles && d.modeles.top) || []).slice(0, 5).filter((m) => m && m.nom).map((m) => ({ modele: modeleCourt(m.nom), part: nbEtude(m.part, 0) })).filter((m) => m.part !== undefined),
+    mois_detail: ((d.mois && d.mois.classement) || []).slice(0, 3).map((m) => m && { mois: numeroMois(m.mois), heures: nbEtude(m.heures), tokens_md: nbEtude(m.tokens_milliards, 2), jours: nbEtude(m.jours, 0) }).filter((m) => m && m.mois),
+    familles: Object.keys(familles).length ? familles : undefined,
+    outils_mcp: Array.isArray(CN.mcp) ? unique(CN.mcp.slice(0, 30).map((x) => outilEtude(x && x.nom, OUTILS_MCP_CONNUS, true))) : undefined,
+    outils_cli: Array.isArray(CN.cli) ? unique(CN.cli.slice(0, 30).map((x) => outilEtude(x && x.nom, OUTILS_CLI_CONNUS, false))) : undefined,
+    rythme_heures: rh,
+    rythme_jours: rythmeJoursEtude(R.heures_par_jour),
+    conseils: conseilsDe(d).map((c) => c.sujet),
+    projets_detail: projets.some((p) => p.type || p.secteur) ? projets : undefined
   };
-  Object.keys(out).forEach((k) => out[k] === undefined && delete out[k]);
+  Object.keys(out).forEach((k) => (out[k] === undefined || (Array.isArray(out[k]) && !out[k].length)) && delete out[k]);
   return out;
 };
 /* l'accord de téléchargement est lié au Wrapped : son identité (période et heures) est gardée avec lui ; un autre Wrapped collé, ou l'effacement, le fait oublier */
@@ -1761,7 +1847,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       heures: { source: "compté", total: r1(total), jours_actifs: jours.length, conversations: conv.length, messages: M.filter((m) => m.humain).length, limite: $t("Une séance d'un seul message compte cinq minutes.") },
       projets: { source: "compté", top5: top, limite: $t("Conversations classées par nombre de messages, et heures réparties au prorata.") },
       mois: { source: "compté", classement: Object.entries(parMois).sort((x, y) => y[1] - x[1]).map(([m, v], i) => ({ rang: i + 1, mois: `${MOIS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, heures: r1(v), jours: joursMois[m] })), limite: $t("Heures mesurées par mois d'après les dates des messages.") },
-      rythme: { source: "compté", jour_semaine: JOURS[dow], heure_pic: { heure: EN ? etiquetteHeure(heurePic) : `${heurePic} h`, note: $t("avec {n} h cumulées", { n: fr(parHeure[heurePic], 1) }) }, jour_pic: { date: fmt(jourPic), heures: r1(parJour[jourPic]) }, plus_longue: { duree: duree >= 1 ? `${r1(duree)}${EN ? "h" : " h"}` : `${Math.round(duree * 60)} min`, quand: EN ? `on ${fmt(cle(longue[0]))}` : `le ${fmt(cle(longue[0]))}` }, serie: { jours: best, sur_jours_actifs: jours.length }, limite: $t("Heures locales de ton appareil.") },
+      rythme: { source: "compté", jour_semaine: JOURS[dow], heure_pic: { heure: EN ? etiquetteHeure(heurePic) : `${heurePic} h`, note: $t("avec {n} h cumulées", { n: fr(parHeure[heurePic], 1) }) }, jour_pic: { date: fmt(jourPic), heures: r1(parJour[jourPic]) }, plus_longue: { duree: duree >= 1 ? `${r1(duree)}${EN ? "h" : " h"}` : `${Math.round(duree * 60)} min`, heures: r1(duree), quand: EN ? `on ${fmt(cle(longue[0]))}` : `le ${fmt(cle(longue[0]))}` }, serie: { jours: best, sur_jours_actifs: jours.length }, heures_par_heure: parHeure.map(r1), heures_par_jour: Object.fromEntries(JOURS_ETUDE.map((j, i) => [j, r1(parDow[(i + 1) % 7])])), limite: $t("Heures locales de ton appareil.") },
       calendrier: { source: "compté", n: jours.length, serie_max: best, jours_actifs: jours },
       premier_prompt: premier ? { date: EN ? `${fmt(cle(premier.t))}, ${annee}` : `${fmt(cle(premier.t))} ${annee}`, texte: premier.texte.trim().split("\n")[0].slice(0, 160) } : undefined,
       quiz: { choix: [Math.round(h / 2), h, h * 2], bonne: h, bravo: $t("Dans le mille."), rate: $t("Raté, c'était {n} h.", { n: h }) }
@@ -1779,10 +1865,13 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
         let conv; try { conv = JSON.parse(texte); } catch { throw new Error("illisible"); }
         if (!Array.isArray(conv)) throw new Error("illisible");
         const d = mesurerExport(conv); Object.keys(d).forEach((k) => d[k] === undefined && delete d[k]);
-        /* un export importé est un nouveau Wrapped : l'accord du précédent s'efface */
-        oublierAccord(); localStorage.setItem(CLE, JSON.stringify(d)); sessionStorage.setItem("wrap-neuf", "import");
         enCours(etatExport, $t("Bien lu, ton année arrive…")); Ret.son("collage");
-        setTimeout(() => { location.hash = "#debut"; location.reload(); }, reduce ? 0 : 450);
+        /* un export importé est un nouveau Wrapped, qui suit le même parcours que le prompt et Claude Code (2026-12-04) : sur opaline.design, l'écran
+           « Ton Wrapped est prêt ! » d'abord, avec les mêmes cases et le même repli si le serveur ne répond pas ; sans serveur, le Wrapped s'affiche
+           aussitôt, et dans les deux cas afficherWrap efface l'accord du Wrapped précédent quand il n'y en a pas de nouveau */
+        if (!leadUrl) { setTimeout(() => afficherWrap(d, "import", false), reduce ? 0 : 450); return; }
+        attente = { d, chemin: "import" };
+        setTimeout(() => { etatExport.textContent = ""; fichier.value = ""; ouvrirEcranEmail("wrap"); }, reduce ? 0 : 450);
       } catch (x) {
         /* parcours : aucune cause technique à l'écran ; une raison inconnue est traitée comme un fichier qui ne se lit pas */
         const code = AIDE_IMPORT[x && x.message] ? x.message : "illisible";
@@ -2008,7 +2097,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       direEmail(null);
       const d = porte === "wrap" ? attente.d : stock, chemin = porte === "wrap" ? attente.chemin : "collage";
       /* deux cases (retouche du 2026-12-04) : l'étude, puis les ressources d'Opaline, dont les résultats de l'étude ; la seconde vaut aussi pour « resultats »,
-         si bien que le serveur garde la même forme de corps */
+         si bien que le serveur garde la même forme de corps ; consent_version passe à 2026-12-04.3 avec le libellé « J'accepte de partager mes chiffres
+         pour une étude UX et AX sur nos usages de Claude » et sa phrase d'aide, pour que chaque accord rangé dans Brevo dise quel texte la personne a lu */
       const choix = { consentement: ecran.elements.ressources.checked, etude: ecran.elements.etude.checked, resultats: ecran.elements.ressources.checked };
       const libelle = b.textContent; attendre(b, $t("Je prépare tes cartes…"));
       /* les cartes partent avec l'e-mail, une image par carte ; si leur fabrication échoue ou dépasse le budget, l'envoi part sans elles */
@@ -2016,7 +2106,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       if (cartes) resultat.cartes = { liste: cartes };
       attendre(b, $t("Un instant…"));
       let r = null, rep = {};
-      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.2", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
+      try { r = await fetch(leadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, objet: "wrap", ...choix, consent_version: "2026-12-04.3", langue: I18N.LANG, source: origine(), site: ecran.elements.site.value, etude_data: choix.etude ? donneesEtude(d, chemin) : undefined, resultat }) }); rep = await r.json().catch(() => ({})); } catch {}
       const recu = !!(r && r.ok && rep.ok), envoye = recu && rep.envoye === true;
       if (r && (r.status === 400 || r.status === 429)) { rendreMain(b, libelle); direEmail({ m: messageServeur(rep, $t("L'envoi n'a pas abouti, réessaie dans un instant.")) }, true); return; }
       /* le serveur ne répond pas : la personne le lit sous le champ, son Wrapped s'affiche quand même, et l'e-mail lui sera redemandé au téléchargement */
