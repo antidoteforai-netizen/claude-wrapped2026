@@ -24,8 +24,8 @@ const marquerExternes = (racine = document) => racine.querySelectorAll('a[href^=
   const nomA = a.getAttribute("aria-label"), dit = /nouvel onglet|new tab/i;
   if (nomA) { if (!dit.test(nomA)) a.setAttribute("aria-label", `${nomA} ${$t("(nouvel onglet)")}`); }
   else if (![...a.querySelectorAll(".sr-only")].some((x) => dit.test(x.textContent))) a.insertAdjacentHTML("beforeend", `<span class="sr-only"> ${esc($t("(nouvel onglet)"))}</span>`);
-  /* les pastilles des réseaux du pied de page gardent leur seul logo : « (nouvel onglet) » reste dans leur nom pour les lecteurs d'écran */
-  if (!a.querySelector(".ico-externe") && !a.closest(".foot-contact")) { const ref = a.querySelector(".sr-only, .foot-vignette"); if (ref) ref.insertAdjacentHTML("beforebegin", FLECHE_EXTERNE); else a.insertAdjacentHTML("beforeend", FLECHE_EXTERNE); }
+  /* les pastilles des réseaux du pied de page et du partage gardent leur seul logo : « (nouvel onglet) » reste dans leur nom pour les lecteurs d'écran */
+  if (!a.querySelector(".ico-externe") && !a.closest(".foot-contact, .partage-reseaux")) { const ref = a.querySelector(".sr-only, .foot-vignette"); if (ref) ref.insertAdjacentHTML("beforebegin", FLECHE_EXTERNE); else a.insertAdjacentHTML("beforeend", FLECHE_EXTERNE); }
 });
 marquerExternes();
 /* le bouton qui copie l'adresse du pied de page : l'icône devient une coche avec un petit pop, un toast le dit (et le son, s'ils jouent), puis tout revient
@@ -1827,7 +1827,7 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", monter: "nuit", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "bleu", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "bleu", apropos: "papier", faq: "ciel", resolutions: "jaune" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", monter: "nuit", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "bleu", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "bleu", apropos: "papier", "mot-doux": "bleu", faq: "ciel", resolutions: "jaune" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
@@ -2218,7 +2218,7 @@ void main(){
     envoyer.removeAttribute("aria-disabled"); form.removeAttribute("aria-busy"); envoyer.textContent = LIBELLE;
     if (r && r.ok && d.ok) {
       $m("#mot-merci-texte").textContent = email ? $t("Je le lis tranquillement et je te réponds très vite, promis.") : $t("Je le lis tranquillement, et merci d'avoir pris le temps de me l'écrire.");
-      question.hidden = true; ouvrir.hidden = true; form.hidden = true; merci.hidden = false; merci.focus();
+      if (question) question.hidden = true; ouvrir.hidden = true; form.hidden = true; merci.hidden = false; merci.focus();
       compter("wrap-mot", { email: email ? "oui" : "non" });
       return;
     }

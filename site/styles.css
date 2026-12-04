@@ -111,7 +111,7 @@ details.note > div { margin-top: var(--sp-12); line-height: 1.55; }
 .display, .h2 { text-wrap: balance; hyphens: manual; font-style: normal; font-size: clamp(3rem, 5.56vw, 5rem); max-width: none; font-family: "Overused Grotesk", sans-serif; text-transform: none; font-weight: 600; letter-spacing: -.055em; line-height: .92; }
 .note summary { min-height: 44px; letter-spacing: -.02em; text-transform: none; }
 .k { font-family: var(--police-texte); font-weight: 500; letter-spacing: -.02em; font-size: .75rem; line-height: 1.3; text-transform: none; }
-.h2 em .m { overflow: visible; }
+.h2 em .m, .m:has(em) { overflow: visible; }
 .display em, .h2 em { font-style: normal; font-family: inherit; font-weight: inherit; font-size: 1em; display: inline-block; padding: .02em .2em .1em; margin: 0 .04em; border-radius: .34em; transform: rotate(-2.5deg); line-height: 1; letter-spacing: -.04em; color: var(--pastille-texte, var(--encre)); background: var(--pastille-fond, var(--jaune)); }
 .lede { font-family: var(--police-texte); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 1.0625rem; line-height: 1.45; max-width: 44ch; }
 .note b { color: var(--texte-fort, var(--encre)); font-weight: 700; }
@@ -1717,9 +1717,6 @@ svg.logo-x { fill: currentColor; stroke: none; }
 .resolutions { color: var(--encre); overflow: clip; }
 .resolutions-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: clamp(40px, 6vw, 96px); }
 .resolutions .h2 { max-width: 14ch; }
-.resolutions-points { list-style: none; margin: var(--sp-32) 0 0; padding: 0; display: grid; gap: var(--sp-12); max-width: 42ch; font: 400 1.0625rem/1.45 var(--police-texte); }
-.resolutions-points li { display: flex; align-items: baseline; gap: 12px; }
-.resolutions-points li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--encre); translate: 0 -1px; }
 .resolutions .row { margin-top: var(--sp-32); }
 .resolutions .btn { min-height: 56px; padding-inline: 32px; font-size: 1.0625rem; }
 .resolutions-note { justify-self: center; width: min(100%, 22rem); padding: 28px 28px 32px; border-radius: 20px; background: var(--papier); color: var(--encre); box-shadow: 0 0 0 1.5px var(--encre), 0 40px 60px -36px rgb(21 29 43 / .55); rotate: 3deg; }
@@ -1824,4 +1821,61 @@ body:not(.perso) #rejouer { display: none; }
 /* au téléphone, le titre de #monter qui nomme un niveau long (« Chef d'orchestre », d'un seul tenant dans sa pastille) tient dans l'écran */
 @media (max-width: 480px) {
   #monter .h2 { font-size: 2.5rem; }
+}
+
+/* au survol, les boutons montent de 2 ou 3 px : leur zone de survol déborde un peu dessous, sinon un pointeur posé sur leur bord bas
+   sort et rentre en boucle et le survol clignote */
+.btn { position: relative; }
+.btn::after { content: ""; position: absolute; inset: -2px -2px -8px; border-radius: inherit; }
+
+/* le partage, aéré : le titre et ses boutons à gauche, l'aperçu du lien tel que l'entourage le recevra à droite ; une colonne centrée sur téléphone */
+main > section#partage-entourage { padding-block: clamp(112px, 12vw, 176px); }
+.partage-site-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(48px, 7vw, 112px); }
+.partage-site .h2 { text-align: left; max-width: 12ch; }
+.partage-site-actions { align-items: flex-start; justify-content: flex-start; gap: var(--sp-24); margin-top: var(--sp-48); }
+.partage-site-etat { text-align: left; }
+.partage-reseaux { justify-content: flex-start; gap: var(--sp-12); }
+.partage-reseaux .lien-action { width: 56px; height: 56px; min-width: 56px; padding: 0; justify-content: center; border-radius: 999px; text-decoration: none; box-shadow: inset 0 0 0 2px var(--encre); transition: background-color .2s ease, color .2s ease; }
+.partage-reseaux .lien-action:hover { background: var(--encre); color: var(--jaune); text-decoration: none; }
+.partage-reseaux .ico { width: 26px; height: 26px; }
+.partage-reseaux .ico.logo-x { width: 22px; height: 22px; }
+.lien-apercu { justify-self: center; width: min(100%, 30rem); padding: 12px 12px 20px; border-radius: 20px; background: var(--papier); color: var(--encre); box-shadow: 0 0 0 1.5px var(--encre), 0 40px 60px -36px rgb(21 29 43 / .55); rotate: 2.5deg; }
+.lien-apercu img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.lien-apercu-titre { margin: 16px 8px 0; font: 700 1.125rem/1.2 var(--police-grotesque); letter-spacing: -.02em; }
+.lien-apercu-url { margin: 4px 8px 0; font: 400 .875rem/1.3 var(--police-texte); color: var(--gris-fonce); }
+@media (max-width: 860px) {
+  .partage-site-grid { grid-template-columns: minmax(0, 1fr); }
+  .partage-site .h2 { text-align: center; margin-inline: auto; }
+  .partage-site-actions { align-items: center; }
+  .partage-reseaux { justify-content: center; }
+  .partage-site-etat { text-align: center; }
+  .lien-apercu { width: min(100%, 24rem); rotate: 1.5deg; }
+}
+
+/* le mot doux : sa propre section sur le bleu, le titre à gauche et une carte postale à droite qui déplie le formulaire ; une colonne sur téléphone */
+main > section#mot-doux { background: var(--degrade-bleu); padding-block: clamp(104px, 11vw, 160px); }
+#mot-doux { --anneau: #fff; --gris: #fff; --survol-fond: #fff; --survol-texte: var(--encre); color: #fff; }
+#mot-doux .h2 { color: #fff; max-width: 13ch; }
+#mot-doux .lede { margin-top: var(--sp-24); max-width: 40ch; color: #fff; }
+.mot-doux-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 96px); }
+#mot-doux .mot { position: relative; justify-self: center; justify-items: start; gap: var(--sp-16); width: 100%; max-width: 30rem; margin: 0; padding: 40px 32px 32px; box-sizing: border-box; border-radius: 20px; background: var(--papier); color: var(--encre); --anneau: var(--encre); --gris: var(--gris-fonce); box-shadow: 0 40px 60px -36px rgb(16 19 27 / .6); rotate: -2deg; }
+.mot-timbre { position: absolute; top: -20px; right: 24px; width: 64px; height: 64px; padding: 16px; box-sizing: border-box; border-radius: 8px; background: var(--jaune); outline: 2px dashed var(--encre); outline-offset: -6px; rotate: 6deg; fill: var(--papier); stroke: var(--encre); stroke-width: 1.6; stroke-linejoin: round; }
+.mot-lignes { display: grid; gap: 30px; width: 100%; padding: 8px 0 12px; }
+.mot-lignes i { display: block; height: 1px; background: rgb(21 29 43 / .18); }
+.mot-lignes i:last-child { width: 62%; }
+#mot-doux .mot:has(.mot-form:not([hidden])) .mot-lignes, #mot-doux .mot:has(.mot-merci:not([hidden])) .mot-lignes { display: none; }
+#mot-doux .mot-form textarea, #mot-doux .mot-form input[type="email"] { background: #fff; }
+@media (max-width: 860px) {
+  .mot-doux-grid { grid-template-columns: minmax(0, 1fr); }
+  #mot-doux .mot { rotate: -1deg; padding: 36px 22px 26px; }
+  .mot-timbre { width: 56px; height: 56px; padding: 14px; top: -18px; right: 18px; }
+}
+
+/* le bouton de fin, mis en avant : plus grand, une flèche qui avance au survol et un petit rebond à l'arrivée */
+.resolutions .row { margin-top: var(--sp-48); }
+.resolutions .btn { gap: 12px; min-height: 64px; padding-inline: 36px 30px; font-size: 1.1875rem; box-shadow: 0 18px 32px -18px rgb(21 29 43 / .7); }
+.resolutions .btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--d-350) var(--courbe); }
+.resolutions .btn:hover svg { translate: 4px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .resolutions .row.reveal.in .btn { animation: partage-rebond 1.2s var(--ressort) .35s both; }
 }

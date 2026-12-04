@@ -125,6 +125,13 @@
     "On reste en contact ?": "Want to stay in touch?",
     "Un mot, un commentaire à me faire ?": "Got a thought or a comment for me?",
     "Je te laisse un mot doux": "Leave me a kind note",
+    "WhatsApp (nouvel onglet)": "WhatsApp (new tab)",
+    "Plus de détails dans les <a href=\"https://opaline.design/mentions-legales#wrap\" target=\"_blank\" rel=\"noopener\">mentions légales</a> sur les principes de confidentialité.": "More details in the <a href=\"https://opaline.design/mentions-legales#wrap\" target=\"_blank\" rel=\"noopener\">legal notice</a>, under the privacy principles.",
+    "Plus de détails dans les": "More details in the",
+    "mentions légales": "legal notice",
+    "sur les principes de confidentialité.": ", under the privacy principles.",
+    "Un mot, un <em>commentaire</em> à me faire ?": "Got a thought or a <em>comment</em> for me?",
+    "Une erreur dans ton Wrapped ou une idée pour la suite : je lis chaque message, et je te réponds si tu laisses ton e-mail.": "Spotted a mistake in your Wrapped, or have an idea for what comes next? I read every message, and I'll reply if you leave your email.",
     "Ton mot": "Your note",
     "Ton e-mail <span class=\"opt\">si tu veux que je te réponde</span>": "Your email <span class=\"opt\">if you'd like a reply</span>",
     "J'accepte aussi qu'Opaline garde mon e-mail chez Brevo pour m'envoyer ses prochaines ressources, et un mot à <a href=\"mailto:bonjour@opaline.design\">bonjour@opaline.design</a> suffit pour le retirer.": "I also agree to let Opaline store my email with Brevo to send me her upcoming resources, and a note to <a href=\"mailto:bonjour@opaline.design\">bonjour@opaline.design</a> is all it takes to remove it.",
@@ -1141,5 +1148,6 @@
 
   /* les liens vers opaline.design ouvrent la version anglaise */
   document.querySelectorAll('a[href="https://opaline.design"]').forEach((a) => { a.href = "https://opaline.design/?lang=en"; });
+  document.querySelectorAll("img[data-src-en]").forEach((i) => { i.src = i.dataset.srcEn; });
   document.querySelectorAll('a[href^="https://opaline.design/mentions-legales"]').forEach((a) => { a.href = "https://opaline.design/mentions-legales?lang=en#wrap"; });
 })();
