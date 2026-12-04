@@ -31,9 +31,57 @@ const LOGOS = {
   automatise: S(`<path d="M42 8a24 24 0 1 0 14 30A19 19 0 0 1 42 8z" fill="${clay}"/><path d="M50 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`),
   parallele: S(`<path d="M10 54V30c0-6 6-10 12-10h20c6 0 12 4 12 10v24" stroke-dasharray="3 6"/><path d="M22 54V10M42 54V10" stroke-dasharray="3 6"/>`)
 };
+/* Emblèmes des sept familles, dessinés ici aux couleurs de la page (bleu, jaune, encre, papier, ciel) : un par famille, pour l'image du profil et les pastilles de #monter */
+const PAP = "#F7F5F2", BLEU = "#4A5EF2", CIEL = "#D4DBFF";
+const E = (corps) => `<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><rect x="6" y="6" width="188" height="188" rx="48" fill="${BLEU}"/>${corps}</svg>`;
+const dents = (cx, cy, r, n, w, h, fill) => Array.from({ length: n }, (_, i) => `<rect x="${cx - w / 2}" y="${cy - r - h + 4}" width="${w}" height="${h}" rx="4" fill="${fill}" transform="rotate(${(360 / n) * i} ${cx} ${cy})"/>`).join("");
+const EMBLEMES = {
+  /* trois blocs posés l'un sur l'autre, et l'étincelle du chantier qui avance */
+  batisseur: E(`<rect x="38" y="128" width="124" height="36" rx="8" fill="${ink}"/><rect x="54" y="90" width="92" height="34" rx="8" fill="${PAP}"/><rect x="74" y="54" width="52" height="32" rx="8" fill="${clay}"/><path d="M152 40l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="${clay}"/><path d="M60 107h24M106 107h24M56 146h30M114 146h30" stroke="${BLEU}" stroke-width="5" stroke-linecap="round"/>`),
+  /* une boussole, l'aiguille jaune vers le nord */
+  explorateur: E(`<circle cx="100" cy="100" r="64" fill="${PAP}"/><circle cx="100" cy="100" r="50" fill="none" stroke="${CIEL}" stroke-width="5"/><path d="M100 36v14M100 150v14M36 100h14M150 100h14" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><path d="M100 54l14 46h-28z" fill="${clay}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M100 146l14-46h-28z" fill="${ink}"/><circle cx="100" cy="100" r="8" fill="${BLEU}" stroke="${PAP}" stroke-width="3"/>`),
+  /* une prise branchée, le câble qui part vers les outils */
+  connecte: E(`<path d="M100 136c0 30-46 22-52 44" fill="none" stroke="${ink}" stroke-width="12" stroke-linecap="round"/><rect x="80" y="46" width="12" height="34" rx="6" fill="${PAP}"/><rect x="108" y="46" width="12" height="34" rx="6" fill="${PAP}"/><rect x="62" y="74" width="76" height="66" rx="18" fill="${clay}"/><circle cx="100" cy="107" r="9" fill="${ink}"/><path d="M48 52a26 26 0 0 1 14-16M152 52a26 26 0 0 0-14-16" fill="none" stroke="${PAP}" stroke-width="6" stroke-linecap="round"/>`),
+  /* un chef d'orchestre au centre, et les agents qu'il distribue autour */
+  orchestrateur: E(`<path d="M100 100L100 44M100 100L153 83M100 100L133 146M100 100L67 146M100 100L47 83" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="44" r="15" fill="${PAP}"/><circle cx="153" cy="83" r="15" fill="${PAP}"/><circle cx="133" cy="146" r="15" fill="${PAP}"/><circle cx="67" cy="146" r="15" fill="${PAP}"/><circle cx="47" cy="83" r="15" fill="${PAP}"/><circle cx="100" cy="100" r="26" fill="${clay}" stroke="${ink}" stroke-width="5"/>`),
+  /* le plan sur sa planche, deux étapes cochées et la suivante à faire */
+  planificateur: E(`<rect x="50" y="42" width="100" height="126" rx="14" fill="${PAP}"/><rect x="76" y="30" width="48" height="24" rx="8" fill="${ink}"/><rect x="66" y="72" width="20" height="20" rx="5" fill="${clay}"/><path d="M70 82l5 5 8-10" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="104" width="20" height="20" rx="5" fill="${clay}"/><path d="M70 114l5 5 8-10" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="136" width="20" height="20" rx="5" fill="none" stroke="${BLEU}" stroke-width="4"/><path d="M96 82h38M96 114h30M96 146h38" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`),
+  /* un engrenage qui tourne tout seul dans sa boucle */
+  automatise: E(`<path d="M150 70a58 58 0 1 1-20-24" fill="none" stroke="${clay}" stroke-width="10" stroke-linecap="round"/><path d="M122 30l14 18-22 6" fill="none" stroke="${clay}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>${dents(100, 104, 34, 8, 16, 16, PAP)}<circle cx="100" cy="104" r="34" fill="${PAP}"/><circle cx="100" cy="104" r="13" fill="${ink}"/>`),
+  /* deux pistes qui avancent côte à côte et se rejoignent */
+  parallele: E(`<rect x="52" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="112" y="34" width="36" height="132" rx="18" fill="${PAP}"/><rect x="58" y="84" width="24" height="76" rx="12" fill="${clay}"/><rect x="118" y="112" width="24" height="48" rx="12" fill="${clay}"/><circle cx="70" cy="72" r="9" fill="${ink}"/><circle cx="130" cy="100" r="9" fill="${ink}"/><path d="M70 176c0-8 60-8 60 0" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`)
+};
+/* coche et croix des familles, en SVG : la famille active, ou pas encore */
+const COCHE = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>`;
+const CROIX = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>`;
+/* la médaille qui félicite, à côté du niveau */
+const MEDAILLE = `<svg class="medaille" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M15 4h8l5 14h-8zM33 4h-8l-5 14h8z" fill="${BLEU}"/><circle cx="24" cy="30" r="14" fill="${clay}" stroke="${ink}" stroke-width="2.5"/><path d="M24 22l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="${ink}"/></svg>`;
 /* chargeur « Steps » de loading.dev (licence MIT, © 2026 Jakub Krehel ; mention complète dans styles.css), posé à côté du texte d'état pendant un travail long ; le texte, lui, reste lu par aria-live */
 const CHARGEUR = `<svg class="chargeur" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${[1, 7, 13, 19].map((x, i) => `<rect x="${x}" y="9" width="4" height="6" rx="1.25" style="--pas:${i}"/>`).join("")}</svg>`;
 const enCours = (el, texte) => { el.innerHTML = `<span class="en-cours">${CHARGEUR}<span>${esc(texte)}</span></span>`; };
+/* Un petit écrivain PDF, sans bibliothèque : une page par image JPEG (un XObject Image en /DCTDecode posé en pleine page par son flux de contenu),
+   puis la table xref et le trailer. jpegs : tableaux d'octets, tous de largeur lp et de hauteur hp pixels ; wPt × hPt : la taille de page en points. */
+const pdfDe = (jpegs, lp, hp, wPt, hPt) => {
+  const te = new TextEncoder(), morceaux = [], offsets = [];
+  let taille = 0;
+  const ecrire = (x) => { const b = typeof x === "string" ? te.encode(x) : x; morceaux.push(b); taille += b.length; };
+  const n = jpegs.length, idPage = (i) => 3 + i * 3, total = 2 + n * 3;
+  const objet = (id, corps) => { offsets[id] = taille; ecrire(`${id} 0 obj\n`); corps(); ecrire("\nendobj\n"); };
+  const f = (v) => (Math.round(v * 100) / 100).toString();
+  ecrire("%PDF-1.4\n"); ecrire(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  objet(1, () => ecrire("<< /Type /Catalog /Pages 2 0 R >>"));
+  objet(2, () => ecrire(`<< /Type /Pages /Kids [${jpegs.map((_, i) => `${idPage(i)} 0 R`).join(" ")}] /Count ${n} >>`));
+  jpegs.forEach((j, i) => {
+    const pg = idPage(i), contenu = `q ${f(wPt)} 0 0 ${f(hPt)} 0 0 cm /Im${i} Do Q`;
+    objet(pg, () => ecrire(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(wPt)} ${f(hPt)}] /Resources << /XObject << /Im${i} ${pg + 2} 0 R >> >> /Contents ${pg + 1} 0 R >>`));
+    objet(pg + 1, () => ecrire(`<< /Length ${contenu.length} >>\nstream\n${contenu}\nendstream`));
+    objet(pg + 2, () => { ecrire(`<< /Type /XObject /Subtype /Image /Width ${lp} /Height ${hp} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); ecrire(j); ecrire("\nendstream"); });
+  });
+  const xref = taille;
+  ecrire(`xref\n0 ${total + 1}\n0000000000 65535 f \n${Array.from({ length: total }, (_, k) => `${String(offsets[k + 1]).padStart(10, "0")} 00000 n \n`).join("")}`);
+  ecrire(`trailer\n<< /Size ${total + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(morceaux, { type: "application/pdf" });
+};
 const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12)" fill="currentColor"><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(60)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(120)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(180)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(240)"/><rect x="3" y="-2.2" width="7" height="4.4" rx="2.2" transform="rotate(300)"/></g></svg>`;
 
 /* Révélations et compteurs */
@@ -79,7 +127,7 @@ function parallax() {
 }
 
 /* Bouton « copier le prompt » : un seul gabarit, un seul écouteur délégué pour toute la page */
-const copyBtn = (prompt, nom, label = "Copier le prompt", cls = "") => prompt ? `<span class="copie"><button class="btn copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
+const copyBtn = (prompt, nom, label = "Copier le prompt", cls = "") => prompt ? `<span class="copie"><button class="btn outline copier-prompt ${cls}" type="button" data-prompt="${esc(prompt)}" data-nom="${esc(nom)}" data-label="${esc(label)}"><span class="pts" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">${label}</span></button><span class="etat" role="status" aria-live="polite"></span></span>` : "";
 /* Bouton « copier le prompt » : le balayage traverse la pilule, le libellé se fond en « Copié » puis revient après 1,8 s ; la confirmation reste dans le bouton */
 const fondu = (b, texte) => new Promise((res) => { const l = b.querySelector(".lbl"); if (reduce) { l.textContent = texte; return res(); } b.classList.add("fondu"); setTimeout(() => { l.textContent = texte; b.classList.remove("fondu"); res(); }, 350); });
 document.addEventListener("click", async (e) => {
@@ -118,10 +166,24 @@ const descOutil = (x, mcp) => {
   if (mcp) { const n = k.replace(/[_-]+/g, " "); const t = ["playwright", "figma", "github", "notion", "airtable", "slack", "gmail", "google drive", "linear", "supabase", "vercel", "context7"].find((m) => n.includes(m)); if (t) return DESC[t]; }
   return "";
 };
-/* Liste classée avec trait proportionnel, et sous chaque nom la ligne grise qui dit ce que fait l'outil */
+/* petites icônes au trait pour les titres des listes et les cases du rythme */
+const I = (corps) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${corps}</svg>`;
+const ICONES = {
+  mcp: I(`<path d="M9 3v5M15 3v5"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v3"/>`),
+  outil: I(`<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>`),
+  terminal: I(`<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 10l3 2.5L7 15M12.5 15.5H17"/>`),
+  skill: I(`<path d="M12 3l2.2 5.3L19.5 9l-4 3.7 1.1 5.6L12 15.6l-4.6 2.7 1.1-5.6-4-3.7 5.3-.7z"/>`),
+  agent: I(`<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.2a4.5 4.5 0 0 1 5 4.8"/>`),
+  compteur: I(`<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>`),
+  jour: I(`<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6"/>`),
+  heure: I(`<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>`),
+  longue: I(`<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/>`),
+  serie: I(`<path d="M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.7 3-5.6 3.6-9.5 2.3 1.4 3.4 3.6 3.4 5.8 1-.8 1.6-2 1.8-3.2 2.4 1.8 4.2 4.3 4.2 6.9 0 3.4-2.6 6-6.5 6z"/>`)
+};
+/* Liste classée avec trait proportionnel, et sous chaque nom la ligne grise qui dit ce que fait l'outil ; le titre porte son icône et le total des appels */
 const list = (titre, icon, arr, mcp = false) => {
-  const max = Math.max(...arr.map((x) => x.n));
-  return `<div class="list"><h3>${titre}</h3><ol>${arr.map((x) => { const d = descOutil(x, mcp); return `<li><span class="nom"><span>${esc(x.nom)}</span>${d ? `<small class="desc">${esc(d)}</small>` : ""}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`; }).join("")}</ol></div>`;
+  const max = Math.max(...arr.map((x) => x.n)), somme = arr.reduce((t, x) => t + (+x.n || 0), 0);
+  return `<div class="list"><h3>${ICONES[icon] ? `<span class="list-ico">${ICONES[icon]}</span>` : ""}<span class="list-titre">${titre}</span><small class="list-total">${fr(somme)} ${somme > 1 ? "appels" : "appel"}</small></h3><ol>${arr.map((x) => { const d = descOutil(x, mcp); return `<li><span class="nom"><span>${esc(x.nom)}</span>${d ? `<small class="desc">${esc(d)}</small>` : ""}</span><b>${fr(x.n)}</b><span class="trace" aria-hidden="true" style="--w:${(x.n / max).toFixed(3)}"><i></i></span></li>`; }).join("")}</ol></div>`;
 };
 
 /* Source des données : le wrap collé par la personne (gardé dans son navigateur seulement), sinon l'exemple data.json */
@@ -399,7 +461,7 @@ function cartesDe(D) {
   const K = D.calendrier, Q = D.quiz, F = D.flop, PP = D.premier_prompt, MO = D.modeles, RC = D.recus, EC = D.ecriture;
   /* « claude-sonnet-5-5 » devient « Sonnet 5.5 », « claude-3-5-sonnet-20241022 » devient « Sonnet 3.5 » */
   const nomModele = (n) => { const p = String(n).replace(/^claude-/, "").split("-").filter((x) => !/^\d{8}$/.test(x)); const fam = p.find((x) => /^[a-z]+$/.test(x)); const v = p.filter((x) => /^\d{1,2}$/.test(x)).join("."); return fam ? `${fam[0].toUpperCase()}${fam.slice(1)}${v ? " " + v : ""}` : String(n); };
-  const hd = () => `<header><span>wrap claude 2026</span>${MARK}</header>`;
+  const hd = () => `<header><span>Wrap Claude 2026</span>${MARK}</header>`;
   const ft = (cat) => `<footer><span>${esc(txt(D.periode && D.periode.libelle))}</span><span>${esc(cat)}</span></footer>`;
   const bars = (arr, cls = "") => { const mx = Math.max(...arr.map((a) => a[1])); return `<div class="bars ${cls}" aria-hidden="true">${arr.map(([l, v, hl]) => `<div class="bar-col ${hl ? "hl" : ""}"><i style="--h:${Math.max(0.02, v / mx).toFixed(3)}"></i><span>${esc(l)}</span></div>`).join("")}</div>`; };
   const calendrier = () => {
@@ -418,7 +480,7 @@ function cartesDe(D) {
   const shape = (k) => `<span class="shape ${k}" aria-hidden="true"></span>`;
   const besoin = (ok, msg) => { if (!ok) throw new Error(msg); };
   const defs = [
-    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">wrap<br>claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
+    () => ({ cat: "le début", cls: "clay", body: `<div class="body"><p class="num" style="font-size:clamp(3.2rem,10vw,4.8rem)">Wrap<br>Claude<br>2026</p><p class="s">On regarde ton année ?</p></div>${shape("ring")}` }),
     () => (besoin(PP && PP.texte && PP.date, "premier prompt"), { cat: "ta première trace", cls: "dark", body: `<div class="body"><p class="t">Ta première demande retrouvée date ${((d) => (/^\d/.test(d) ? `du ${d}` : /^mi-/.test(d) ? `de la ${d}` : `de ${d}`))(esc(PP.date.split(",")[0]))}.</p><div class="term" aria-label="Premier prompt"><span class="dots"><i></i><i></i><i></i></span><p><span class="ps">&gt;</span> <span class="type-in" data-text="${esc(PP.texte)}"></span><span class="cur"></span></p></div></div>` }),
     () => (besoin(Q && Q.choix && Q.bonne != null, "quiz"), { cat: "petit jeu", cls: "sky", body: `<div class="body"><p class="t">Devine tes heures avec Claude.</p><div class="quiz" data-bonne="${Q.bonne}">${Q.choix.map((c) => `<button type="button" class="qbtn" data-v="${c}">${fr(c, c % 1 ? 1 : 0)}</button>`).join("")}</div><p class="s qres" role="status" aria-live="polite"></p></div>${shape("ring")}` }),
     () => (besoin(HH, "heures"), { cat: "le temps passé", cls: "peach", body: `<div class="body"><p class="t">Tu as passé</p><p class="num">${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}</p><p class="t">heures avec Claude.</p>${est ? `<p class="s">${fr(h.total, 1)} h mesurées, le reste estimé.</p>` : ""}${dit(blague("heures", HH, { v: `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)}` }))}</div>${shape("disc")}` }),
@@ -438,7 +500,7 @@ function cartesDe(D) {
     () => (besoin(R.jour_semaine && hp && hph, "rythme"), { cat: "ton rythme", cls: "cactus", body: `<div class="body"><p class="t">Le ${esc(R.jour_semaine)} vers ${esc(hp.heure)}, c'est ton créneau.</p>${bars(hph, "hours")}${dit(blague("pic", hp.heure))}</div>` }),
     () => (besoin(F && F.n != null, "flop"), { cat: "ton flop", cls: "peach", body: `<div class="body"><p class="num">${F.n}</p><p class="t">${esc(F.court || (F.n > 1 ? "projets en pause." : "projet en pause."))}</p><p class="s">${esc(F.conseil || (F.n > 1 ? "Archive-les ou donne-leur une date." : "Archive-le ou donne-lui une date."))}</p>${dit(blague("pause", F.n))}</div>${shape("ring")}` }),
     () => (besoin(P.part_atelier != null && P.part_portfolio != null, "parts"), { cat: "l'atelier et le produit", cls: "sky", body: `<div class="body"><p class="num" style="font-size:5rem">${P.part_atelier}<small>%</small></p><p class="t">de tes tokens pour l'atelier, ${P.part_portfolio} % pour le produit.</p></div>${shape("disc")}` }),
-    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">ton année avec claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
+    () => ({ cat: "le résumé", cls: "dark final", body: `<div class="body"><p class="t">Ton année avec Claude</p><div class="mini">${HH ? `<div><b>${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h</b><span>avec Claude</span></div>` : ""}${h.tokens_milliards != null ? `<div><b>${fr(h.tokens_milliards, 1)} Md</b><span>tokens</span></div>` : ""}${K && K.n ? `<div><b>${K.n}</b><span>jours actifs</span></div>` : ""}${A ? `<div><b>${A.categories[0].n}</b><span>publiés</span></div>` : ""}${top.nom ? `<div><b>${esc(top.nom)}</b><span>n° 1</span></div>` : ""}${p.niveau ? `<div><b>${p.niveau}/${p.sur || 5}</b><span>${esc(p.titre.toLowerCase())}</span></div>` : ""}</div></div>` })
   ];
   const cards = defs.map((f) => { try { return f(); } catch (e) { console.warn("carte sautée :", e.message); return null; } }).filter(Boolean);
   return { cards, hd, ft };
@@ -450,6 +512,8 @@ function cartesDe(D) {
   /* vitrine : des données marquées « exemple » et aucun wrap collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
   document.body.classList.toggle("vitrine", vitrine);
+  /* trois modes, une rangée de deux boutons chacun : perso (un wrap collé), vitrine (l'exemple qui vend l'outil), mesure (l'année d'Opaline, sans wrap collé) */
+  document.body.classList.toggle("mesure", !vitrine && !stock);
   /* la ligne du hero ne dit « comptée » que si la source des heures le dit (ou si l'export claude.ai les a mesurées dans le navigateur),
      « estimée » si Claude l'a écrit, et rien de plus quand le bloc ne le précise pas */
   const parExport = D.source === "export claude.ai", sh = parExport ? "compté" : statut(D.heures);
@@ -457,7 +521,7 @@ function cartesDe(D) {
   /* « du 2 juillet au 2 décembre 2026 », mais « de mars à décembre 2026 » et « d'avril à juin » */
   const depuis = (x) => (/^\d/.test(x) ? `du ${x}` : /^[aeiouyéèh]/i.test(x) ? `d'${x}` : `de ${x}`), jusqua = (x) => (/^\d/.test(x) ? `au ${x}` : `à ${x}`);
   const quand = du ? ` ${depuis(du)} ${jusqua(au)}` : lib !== "cette année" ? ` ${lib}` : "";
-  if (vitrine) { $("#h1").innerHTML = "ton année<br>avec <em>claude</em>"; $("#periode").hidden = true; $("#cartes").hidden = true; $("#story").setAttribute("href", "#exemple"); $("#story").setAttribute("aria-label", "Voir l'exemple"); document.title = "Wrap Claude 2026 : ton année avec Claude en cartes à partager"; }
+  if (vitrine) { $("#h1").innerHTML = "Ton année<br>avec <em>Claude</em>"; $("#periode").hidden = true; $("#cartes").hidden = true; $("#story").setAttribute("href", "#exemple"); $("#story").setAttribute("aria-label", "Voir l'exemple"); document.title = "Wrap Claude 2026 : ton année avec Claude en cartes à partager"; }
   else $("#periode").textContent = parExport ? `Ton année${quand}, mesurée dans ton navigateur à partir de ton export.` : sh === "compté" ? `Ton année${quand}, comptée par ${/claude code/i.test(txt(D.interface)) ? "Claude Code sur ta machine" : "Claude"}.` : sh === "estimé" ? `Claude a estimé ton année${quand ? "," + quand + "," : ""} à partir de ce qu'il sait de toi.` : `Ton année${quand}.`;
   /* hors wrap collé, les cartes du bandeau ne sont pas celles du visiteur ; sur l'exemple d'Opaline, le bouton du hero dit à qui est l'année */
   if (!stock) { $("#nav-cartes").textContent = "Les cartes"; const voir = $('.hero a.mesure-only[href="#heures"]'); if (voir && !vitrine) voir.textContent = "Voir l'année d'Opaline ↓"; }
@@ -488,7 +552,28 @@ function cartesDe(D) {
     if (D.source === "export claude.ai") $("#heures .lede").textContent = "avec Claude, d'après les dates de tes messages.";
     if (est) { c.insertAdjacentHTML("beforebegin", "<span class=\"approx\">≈</span>"); $("#heures .lede").textContent = `estimées sur l'année, entre ${fr(h.estimation.basse)} et ${fr(h.estimation.haute)}, dont ${fr(h.total, 1)} mesurées sur les transcripts qui restent.`; }
     /* une valeur à 0 dollar n'est pas une mesure : la case ne s'affiche pas */
-    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars || null, 0, "dollars au prix de l'API, estimés"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
+    /* l'année en jours, à droite du chiffre : les vrais jours actifs du calendrier, mois par mois, sinon la part des jours actifs sur 365 ;
+       le chiffre des jours quitte alors la rangée du dessous, pour ne pas le dire deux fois */
+    const KJ = D.calendrier && Array.isArray(D.calendrier.jours_actifs) ? D.calendrier.jours_actifs.filter((j) => /^\d{4}-\d{2}-\d{2}$/.test(String(j))).sort() : [];
+    const fig = $("#annee-jours");
+    let joursDits = false;
+    if (KJ.length >= 2) {
+      const actifs = new Set(KJ), [a0, m0] = KJ[0].split("-").map(Number), [a1, m1] = KJ[KJ.length - 1].split("-").map(Number), MOISC = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const lignes = []; let k = 0;
+      for (let a = a0, m = m0; (a < a1 || (a === a1 && m <= m1)) && lignes.length < 13; m === 12 ? (a++, m = 1) : m++) {
+        const nb = new Date(a, m, 0).getDate();
+        lignes.push(`<div class="annee-m"><span>${MOISC[m - 1]}</span><div class="annee-j">${Array.from({ length: 31 }, (_, i) => i >= nb ? `<i class="vide"></i>` : actifs.has(`${a}-${String(m).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`) ? `<i class="on" style="--k:${k++}"></i>` : "<i></i>").join("")}</div></div>`);
+      }
+      fig.innerHTML = `<div class="annee-grille">${lignes.join("")}</div><figcaption><b data-count="${KJ.length}">0</b><span>jours avec Claude, un carré par jour</span></figcaption>`;
+      fig.setAttribute("role", "img"); fig.setAttribute("aria-label", `${KJ.length} jours actifs, de ${MOIS_FR[m0 - 1]} à ${MOIS_FR[m1 - 1]} ${a1}`);
+      fig.hidden = false; joursDits = true;
+    } else if (h.jours_actifs != null && h.jours_actifs > 0 && h.jours_actifs <= 366) {
+      const L = 2 * Math.PI * 88;
+      fig.innerHTML = `<svg class="anneau" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="88" class="anneau-piste"/><circle cx="100" cy="100" r="88" class="anneau-plein" style="--l:${L.toFixed(1)};--p:${(h.jours_actifs / 365).toFixed(3)}" transform="rotate(-90 100 100)"/></svg><figcaption><b data-count="${h.jours_actifs}">0</b><span>jours actifs sur 365</span></figcaption>`;
+      fig.classList.add("en-anneau"); fig.setAttribute("role", "img"); fig.setAttribute("aria-label", `${h.jours_actifs} jours actifs sur 365`);
+      fig.hidden = false; joursDits = true;
+    }
+    const stats = [[h.tokens_milliards, 2, "milliards de tokens"], [joursDits ? null : h.jours_actifs, 0, "jours actifs"], [h.conversations, 0, "conversations"], [h.messages, 0, "messages envoyés"], [h.valeur_api_dollars || null, 0, "dollars au prix de l'API, estimés"], [D.compteurs && D.compteurs.commits, 0, "commits depuis janvier"]].filter((s) => s[0] != null);
     $("#stats-heures").innerHTML = stats.map(([n, d, l]) => `<div class="stat"><b data-count="${n}" data-dec="${d}">0</b><span>${l}</span></div>`).join("");
     /* la méthode ne se répète pas quand une limite parle déjà des pauses */
     $("#note-heures").innerHTML = `${phrases(D.limite_generale, h.limite, h.methode && !/pause/i.test(txt(h.limite) + txt(D.limite_generale)) ? h.methode : "", est && h.estimation.methode, est && h.estimation.limite)}${copyBtn(h.prompt, "Garder tes transcripts", "Copier le prompt qui garde tes transcripts", "sm")}`;
@@ -502,26 +587,44 @@ function cartesDe(D) {
   /* le second profil n'apparaît que s'il n'est pas déjà dans le titre */
   const second = p.second && !p.titre.toLowerCase().includes(p.second.toLowerCase()) && p.second !== "aucun" ? p.second : "";
   if (p.niveau == null) $("#profil-niveau").hidden = true;
-  else $("#profil-niveau").innerHTML = Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("") + `<span>niveau ${p.niveau} sur ${p.sur || 5}${second ? ` · second profil ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  else $("#profil-niveau").innerHTML = `${p.niveau >= 1 ? MEDAILLE : ""}<span class="level-barres" aria-hidden="true">${Array.from({ length: p.sur || 5 }, (_, i) => `<i class="${i < p.niveau ? "on" : ""}"></i>`).join("")}</span><span>niveau ${p.niveau} sur ${p.sur || 5}${second ? ` · second profil ${esc(second.toLowerCase())}` : ""}${p.badge ? ` · badge ${esc(p.badge.toLowerCase())}` : ""}</span>`;
+  /* l'image du profil : l'emblème de la famille du titre, et celui de la seconde en médaillon quand le titre en nomme deux */
+  const idsTitre = sansAccent(p.titre).split(/\s*-\s*/).filter((x) => Object.hasOwn(EMBLEMES, x));
+  const idsProfil = idsTitre.length ? idsTitre : p.types.filter((t) => t && t.actif && EMBLEMES[t.id]).sort((a, b) => (b.appels || 0) - (a.appels || 0)).map((t) => t.id);
+  if (idsProfil.length) $("#profil-embleme").innerHTML = `<span class="embleme-1">${EMBLEMES[idsProfil[0]]}</span>${idsProfil[1] ? `<span class="embleme-2">${EMBLEMES[idsProfil[1]]}</span>` : ""}`;
+  else $("#profil-embleme").hidden = true;
   /* le script compte des appels d'outils, alors que Claude estime des conversations : l'unité suit la source */
   const unite = p.appels_outils != null ? "appels" : "conversations";
-  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, le chiffre en grand, puis le conseil sur toute la largeur quand la famille est en retrait */
+  /* Une liste classée, du profil le plus actif au pas encore essayé : le logo, le nom, une coche ou une croix, le chiffre en grand, puis le conseil sur toute la largeur
+     quand la famille est en retrait, avec le geste d'abord, l'enjeu ensuite et le prompt à copier */
   $("#types").innerHTML = p.types.map((t, i) => `
-    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}">
+    <li class="type reveal ${t.actif ? "on" : ""} ${t.verrouille ? "locked" : ""} ${t.conseil ? "lacune" : ""}" id="famille-${esc(t.id)}">
       <span class="hz" aria-hidden="true">${LOGOS[t.id] || LOGOS.batisseur}</span>
       <div class="tname"><h3>${esc(t.nom)}</h3><p>${esc(txt(t.outils))}</p></div>
-      <span class="pill">${t.verrouille ? "à découvrir" : t.actif ? "ton profil" : "à explorer"}</span>
+      <span class="statut ${t.actif ? "oui" : "non"}">${t.actif ? COCHE : CROIX}<span class="sr-only">${t.actif ? "famille active dans ton profil" : "famille pas encore active"}</span></span>
       <span class="n">${t.appels != null ? `${fr(t.appels)} <small>${t.appels > 1 ? unite : unite.slice(0, -1)}</small>` : ""}</span>
       ${t.conseil ? `<div class="conseil">
-        <p class="enjeu">${esc(t.conseil.enjeu)}</p>
-        <p class="geste"><b>${esc(t.conseil.geste)}</b></p>
+        ${t.conseil.geste ? `<p class="geste">${esc(t.conseil.geste)}</p>` : ""}
+        ${t.conseil.enjeu ? `<p class="enjeu">${esc(t.conseil.enjeu)}</p>` : ""}
         ${copyBtn(t.conseil.prompt, t.nom)}
       </div>` : ""}
     </li>`).join("");
   $("#note-profil").innerHTML = p.prompts ? `<b>${fr(p.prompts)} prompts pour ${fr(p.appels_outils)} appels d'outils</b>, soit environ ${p.ratio_outils_par_prompt} appels par prompt. ${phrases(p.limite)}` : phrases(p.limite);
   /* la liste « ameliorer » de data.json redit les conseils déjà posés dans chaque famille en retrait : elle n'est plus affichée */
-  if (p.niveau_5) $("#niveau5").textContent = p.niveau_5; else $(".monter").hidden = true;
+  /* « pour monter d'un niveau » : la marche suivante dessinée d'après le niveau, le texte qui arrive mot à mot, et les familles encore en retrait */
+  if (!p.niveau_5 || p.niveau == null || p.niveau >= (p.sur || 5)) { $("#monter").hidden = true; return; }
+  const sur = p.sur || 5, nv = Math.max(0, Math.min(sur, p.niveau)), larg = 560 / sur;
+  const marches = Array.from({ length: sur }, (_, i) => { const hM = 46 + i * 40, x = 20 + i * larg, y = 250 - hM, cls = i < nv ? "faite" : i === nv ? "suivante" : "loin"; return `<g class="marche ${cls}" style="--i:${i}"><rect x="${(x + 4).toFixed(1)}" y="${y}" width="${(larg - 8).toFixed(1)}" height="${hM}" rx="14"/><text x="${(x + larg / 2).toFixed(1)}" y="${y + 40}" text-anchor="middle">${i + 1}</text></g>`; }).join("");
+  const xT = 20 + (nv - 1) * larg + larg / 2, yT = 250 - (46 + (nv - 1) * 40), xS = 20 + nv * larg + larg / 2, yS = 250 - (46 + nv * 40);
+  $("#monter-visuel").innerHTML = `<svg viewBox="0 0 600 300" focusable="false">${marches}${nv >= 1 ? `<g class="toi" style="--x:${xT.toFixed(1)}px;--y:${(yT - 24).toFixed(1)}px"><circle r="18"/><circle r="7" cy="-1"/></g>` : ""}<g class="drapeau" transform="translate(${xS.toFixed(1)} ${(yS - 8).toFixed(1)})"><path d="M0 0V-58"/><path d="M0-58l34 11-34 11z"/></g></svg>`;
+  /* le texte arrive mot à mot : chaque mot dans un masque, décalé de 35 ms */
+  $("#niveau5").innerHTML = txt(p.niveau_5).trim().split(/\s+/).map((w, i) => `<span class="mmot" style="--i:${i}">${esc(w)}</span>`).join(" ");
+  $("#niveau5").classList.add("reveal");
+  const retrait = p.types.filter((t) => t && !t.actif && EMBLEMES[t.id]);
+  if (retrait.length) { $("#monter-familles").innerHTML = retrait.map((t, i) => `<li class="reveal" style="--i:${i}"><span class="mini-emb" aria-hidden="true">${EMBLEMES[t.id]}</span>${esc(t.nom)}</li>`).join(""); $("#monter-familles").hidden = false; $("#monter-familles").setAttribute("aria-label", "Les familles encore en retrait"); }
   });
+
+  if ($("#profil").hidden) $("#monter").hidden = true;
 
   /* projets */
   essaie("projets", () => {
@@ -532,7 +635,7 @@ function cartesDe(D) {
   const max = Math.max(...P.top5.map(poids)) || 1;
   /* après un import claude.ai, les « projets » sont des conversations : le titre le dit */
   const nbMot = ["", "deux", "trois", "quatre", "cinq"][P.top5.length - 1] || P.top5.length;
-  $("#projets .h2").innerHTML = P.top5[0].role === "ta conversation" ? (P.top5.length > 1 ? `Tes ${nbMot} conversations les plus <em>longues</em>` : `Ta conversation la plus <em>longue</em>`) : P.top5.length > 1 ? `Tes ${nbMot} projets les plus <em>nourris</em>` : `Ton projet de <em>l'année</em>`;
+  $("#projets .h2").innerHTML = P.top5[0].role === "ta conversation" ? (P.top5.length > 1 ? `Tes ${nbMot} conversations les plus <em>longues</em>` : `Ta conversation la plus <em>longue</em>`) : P.top5.length > 1 ? `Tes ${nbMot} projets les plus <em>avancés</em>` : `Ton projet de <em>l'année</em>`;
   $("#rank").innerHTML = P.top5.map((x, i) => `
     <li class="reveal" style="--w:${(poids(x) / max).toFixed(3)}">
       <h3>${esc(x.nom)}</h3><span class="v">${poidsTxt(x)}</span>
@@ -547,6 +650,16 @@ function cartesDe(D) {
   const uneColonne = () => { if (!$("#shots").children.length) $(".projets-grid").style.gridTemplateColumns = "1fr"; };
   $("#shots").querySelectorAll("img").forEach((img) => { img.onerror = () => { img.closest("figure").remove(); uneColonne(); }; });
   uneColonne();
+  /* la relance au bout de la grille, tirée des vrais poids : l'écart entre le premier et le dernier projet décide de la phrase */
+  if (P.top5[0].role !== "ta conversation") {
+    const t0 = P.top5[0], tn = P.top5[P.top5.length - 1], ecart = poids(tn) ? poids(t0) / poids(tn) : Infinity;
+    const poidsTxt = (x) => (x.tokens_milliards != null ? `${fr(x.tokens_milliards, 2)} Md de tokens` : x.heures != null ? `${fr(x.heures, x.heures % 1 ? 1 : 0)} h` : "");
+    const relance = P.top5.length === 1 ? `${t0.nom} a tout pris cette année, ${poidsTxt(t0)} : il serait temps de le booster jusqu'à sa sortie !`
+      : ecart >= 3 ? `${t0.nom} a reçu ${poidsTxt(t0)} et ${tn.nom} seulement ${poidsTxt(tn)} : il serait temps de booster tes petits projets !`
+      : ecart >= 1.6 ? `De ${poidsTxt(t0)} pour ${t0.nom} à ${poidsTxt(tn)} pour ${tn.nom}, il reste de la marge : il serait temps de booster ceux qui traînent !`
+      : `Tes ${nbMot} projets avancent au coude-à-coude, de ${poidsTxt(tn)} à ${poidsTxt(t0)} : il serait temps d'en booster un jusqu'au bout !`;
+    if (poidsTxt(t0)) { $("#projets-relance").textContent = relance; $("#projets-relance").hidden = false; }
+  }
   $("#note-projets").innerHTML = `${P.part_atelier != null ? `${P.part_atelier} % de tes tokens vont à l'outillage${P.libelle_atelier ? ` (${esc(P.libelle_atelier)})` : ""} et ${P.part_portfolio} % au produit${P.libelle_produit ? ` (${esc(P.libelle_produit)})` : ""}. ` : ""}${phrases(P.limite)}${copyBtn(P.prompt, "Atelier et livrables", "Copier le prompt qui trie l'atelier", "sm")}`;
   });
 
@@ -572,7 +685,13 @@ function cartesDe(D) {
   $("#aboutis-viz").innerHTML = `
     <div class="mix" role="img" aria-label="${A.categories.map((c) => `${c.n} ${c.nom.toLowerCase()}`).join(", ")}">
       ${A.categories.map((c, i) => `<div style="--p:${(c.n / A.total * 100).toFixed(2)}%;background:${tint[i % tint.length]};color:${tintTexte[i % tint.length]}">${c.n > 1 ? c.n : ""}</div>`).join("")}</div>
-    <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><h3>${c.n}<span><i class="sw" style="background:${tint[i % tint.length]}"></i>${esc(c.nom.toLowerCase())}</span></h3><p>${esc(txt(c.projets))}</p></div>`).join("")}</div>`;
+    <div class="cats">${A.categories.map((c, i) => `<div class="cat ${c.id === "pause" ? "lacune" : ""}"><span class="cat-n" style="background:${tint[i % tint.length]};color:${tintTexte[i % tint.length]}">${c.n}</span><div class="cat-txt"><h3>${esc(cap(c.nom.toLowerCase()))}</h3>${txt(c.projets).trim() ? `<p>${esc(txt(c.projets))}</p>` : ""}</div></div>`).join("")}</div>`;
+  /* la phrase selon le cas, sur les vrais nombres : douze projets ouverts ou plus, c'est l'heure du tri ; cinq ou moins, on continue sur sa lancée ; entre les deux, on garde le cap */
+  const nPause = (A.categories.find((c) => c.id === "pause") || {}).n || 0, nPub = A.categories[0].id === "publie" ? A.categories[0].n : 0;
+  const phraseA = A.total >= 12 ? `OMG, ${A.total} projets ouverts${nPause ? ` dont ${nPause} en pause` : ""} : faire le tri, ce serait pas mal !`
+    : A.total <= 5 ? (nPub ? `${nPub} publié${nPub > 1 ? "s" : ""} sur ${A.total}, c'est une belle lancée : continue comme ça !` : `${A.total} projet${A.total > 1 ? "s" : ""} ouvert${A.total > 1 ? "s" : ""}, de quoi rester concentré : continue sur ta lancée !`)
+    : `${A.total} projets ouverts, c'est encore tenable : garde le cap et ne t'éparpille pas !`;
+  $("#aboutis-relance").textContent = phraseA; $("#aboutis-relance").hidden = false;
   $("#note-aboutis").innerHTML = phrases(A.limite);
   });
 
@@ -580,7 +699,7 @@ function cartesDe(D) {
   essaie("outils", () => {
   const S = D.skills || {}, G = D.agents || {}, Cp = D.compteurs;
   const lignes = Cp ? (Cp.lignes || [["skills installés", Cp.skills], ["cas de garde-fous", Cp.cas_garde_fous], ["actions refusées", Cp.actions_refusees], ["décisions écrites", Cp.decisions], ["nuits de l'agent de nuit", Cp.nuits_agent], ["idées mises de côté", Cp.idees_parking]]).filter((l) => l[1] != null) : [];
-  const blocs = [S.top && S.top.length ? list("Skills", "skill", S.top) : "", G.top && G.top.length ? list("Agents", "agent", G.top) : "", lignes.length ? `<div class="list"><h3>${esc(Cp.titre || "Tes compteurs")}</h3><ol>${lignes.map(([l, n]) => `<li><span>${esc(l)}</span><b>${fr(n)}</b></li>`).join("")}</ol></div>` : ""].filter(Boolean);
+  const blocs = [S.top && S.top.length ? list("Skills", "skill", S.top) : "", G.top && G.top.length ? list("Agents", "agent", G.top) : "", lignes.length ? `<div class="list"><h3><span class="list-ico">${ICONES.compteur}</span><span class="list-titre">${esc(cap(Cp.titre || "Tes compteurs"))}</span></h3><ol>${lignes.map(([l, n]) => `<li><span>${esc(l)}</span><b>${fr(n)}</b></li>`).join("")}</ol></div>` : ""].filter(Boolean);
   if (!blocs.length) throw new Error("pas d'outils");
   $("#cols").innerHTML = blocs.join("");
   /* une source qui redit la précédente ne s'affiche pas deux fois */
@@ -610,7 +729,8 @@ function cartesDe(D) {
   if (R.heure_pic && R.horaire) R.heure_pic.note = `${R.heure_pic.note ? R.heure_pic.note + ", " : ""}${HORAIRE[R.horaire] || R.horaire}`;
   $("#rythme h2").innerHTML = `Tu travailles surtout le <em>${esc(R.jour_semaine)}</em>${R.heure_pic ? `, vers ${esc(R.heure_pic.heure)}` : ""}`;
   const cartes = [R.jour_pic && R.jour_pic.date && ["jour", R.jour_pic.date, `ton plus gros jour${R.jour_pic.heures != null ? `, ${fr(R.jour_pic.heures, R.jour_pic.heures % 1 ? 1 : 0)} h de travail` : ""}`, 1], R.heure_pic && R.heure_pic.heure && ["heure", R.heure_pic.heure, `ton heure la plus chargée${R.heure_pic.note ? `, ${R.heure_pic.note}` : ""}`, 0], R.plus_longue && R.plus_longue.duree && ["longue", R.plus_longue.duree, `ta plus longue session, ${txt(R.plus_longue.quand)}`, 0], R.serie && R.serie.jours != null && ["serie", `${R.serie.jours} jours`, `d'affilée, ta plus longue série${R.serie.sur_jours_actifs ? ` sur ${R.serie.sur_jours_actifs} jours actifs` : ""}`, 0]].filter(Boolean);
-  $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  $("#rgrid").innerHTML = cartes.map(([ic, b, s, hl], i) => `<div class="rcard reveal ${hl ? "hl" : ""}" style="--i:${i}"><span class="rcard-ico">${ICONES[ic] || ""}</span><b>${esc(b)}</b><span class="rcard-txt">${esc(cap(s))}</span></div>`).join("");
+  $("#rgrid").dataset.n = cartes.length;
   $("#note-rythme").innerHTML = `${phrases(R.limite)}${R.jour_record_tokens ? ` Côté tokens, ton jour record est le ${esc(R.jour_record_tokens.date)}${R.jour_record_tokens.dollars ? ` (${fr(R.jour_record_tokens.dollars)} $ estimés)` : ""}.` : ""}`;
   });
 
@@ -632,8 +752,8 @@ function cartesDe(D) {
   const col = (id, ok) => { const el = $("#" + id).closest(".ccl"); if (!ok) el.hidden = true; return ok; };
   const n = [
     col("ccl-place", C.mettre_en_place && C.mettre_en_place.length) && ($("#ccl-place").innerHTML = C.mettre_en_place.map((x) => `<li><div><h4>${esc(x.titre)}</h4><p class="g">${md(txt(x.texte))}</p>${copyBtn(x.prompt, x.titre, "Copier le prompt", "sm")}</div></li>`).join("")),
-    col("ccl-fixes", C.objectifs_fixes && C.objectifs_fixes.length) && ($("#ccl-fixes").innerHTML = C.objectifs_fixes.map((o) => `<li><span class="p">${esc(o.projet)}</span><span class="t">${esc(o.texte)}</span><span class="e">${[o.echeance, o.sert_a ? `sert à : ${o.sert_a}` : ""].filter(Boolean).map(esc).join(" · ")}</span>${copyBtn(o.prompt, o.projet, "Copier le prompt", "sm")}</li>`).join("")),
-    col("ccl-definir", C.objectifs_a_definir && C.objectifs_a_definir.length) && (($("#ccl-note").textContent = txt(C.a_definir_note)), ($("#ccl-definir").innerHTML = C.objectifs_a_definir.map((x) => `<li><span>${esc(x.nom)}</span>${copyBtn(x.prompt, x.nom, "Cadrer", "sm")}</li>`).join(""))),
+    col("ccl-fixes", C.objectifs_fixes && C.objectifs_fixes.length) && ($("#ccl-fixes").innerHTML = C.objectifs_fixes.map((o) => `<li><span class="p">${esc(o.projet)}</span><span class="t">${esc(cap(txt(o.texte)))}</span>${o.echeance ? `<span class="e">Échéance : ${esc(txt(o.echeance).replace(/^\s*échéance\s*:?\s*/i, ""))}</span>` : ""}${o.sert_a ? `<span class="e">Ce que ça t'apporte : ${esc(o.sert_a)}</span>` : ""}${copyBtn(o.prompt, o.projet, "Copier le prompt", "sm")}</li>`).join("")),
+    col("ccl-definir", C.objectifs_a_definir && C.objectifs_a_definir.length) && (($("#ccl-note").textContent = txt(C.a_definir_note)), ($("#ccl-definir").innerHTML = C.objectifs_a_definir.map((x) => `<li><span>${esc(x.nom)}</span>${copyBtn(x.prompt, x.nom, "Copier le prompt", "sm")}</li>`).join(""))),
     col("ccl-reco", C.recommandations && C.recommandations.length) && ($("#ccl-reco").innerHTML = C.recommandations.map((x) => `<li><div><h4>${esc(x.titre)}</h4><p class="g">${md(txt(x.texte))}</p>${copyBtn(x.prompt, x.titre, "Copier le prompt", "sm")}</div></li>`).join(""))
   ].filter(Boolean).length;
   if (!n) throw new Error("conclusion vide");
@@ -793,7 +913,7 @@ function cartesDe(D) {
     exportCss = faces.join("") + feuille;
     return exportCss;
   }
-  async function carteEnPng(card, echelle = SCALE) {
+  async function carteEnPng(card, echelle = SCALE, type = "image/png", qualite) {
     const racine = document.createElementNS(XH, "div");
     racine.setAttribute("xmlns", XH);
     racine.style.cssText = `width:${W}px;height:${H}px;margin:0;font-family:"Overused Grotesk",sans-serif`;
@@ -814,13 +934,12 @@ function cartesDe(D) {
     c.width = Math.round(W * echelle); c.height = Math.round(H * echelle);
     const ctx = c.getContext("2d");
     ctx.scale(echelle, echelle); ctx.drawImage(img, 0, 0);
-    return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), "image/png"));
+    return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), type, qualite));
   }
   const telecharger = (blob, nom) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const nomCarte = (i) => `wrap-claude-2026-${String(i + 1).padStart(2, "0")}.png`;
   /* parcours : jamais de cause technique à l'écran, seulement le geste qui marche à la place */
-  const echec = (e) => { console.warn("export PNG :", e && e.message); etat("L'image n'a pas pu se fabriquer dans ce navigateur, alors choisis « Toutes en PDF » ou ouvre la page dans Chrome."); return false; };
-  window.__carteEnPng = carteEnPng;
+  const echec = (e) => { console.warn("export :", e && e.message); etat("L'image n'a pas pu se fabriquer dans ce navigateur, alors ouvre la page dans Chrome ou dans Safari à jour, et relance."); return false; };
   /* chaque carte fabriquée reste en mémoire le temps de la visite : le partage qui suit un téléchargement part aussitôt, sans refaire l'image,
      ce qui garde la feuille de partage dans le geste de la personne (Safari la refuse sinon) */
   const pretes = new Map(), enFabrication = new Map();
@@ -843,21 +962,29 @@ function cartesDe(D) {
         return true;
       } catch (e) { return echec(e); }
     },
-    /* la boîte d'impression bloque la page : le chargeur s'affiche d'abord, le temps de deux images, puis la boîte s'ouvre */
-    pdf: () => new Promise((res) => {
-      etatCharge("Préparation du PDF…");
-      requestAnimationFrame(() => requestAnimationFrame(() => { window.print(); etat("Dans la boîte d'impression, choisis « Enregistrer au format PDF » et coche les graphismes d'arrière-plan."); res(true); }));
-    }),
-    copier: async () => { $("#copier").click(); return false; }
+    /* un vrai fichier PDF fabriqué dans la page, sans la boîte d'impression : une page par carte, au format exact de la carte, sans marge */
+    pdf: async () => {
+      try {
+        const pages = [];
+        for (let i = 0; i < items.length; i++) { etatCharge(`Page ${i + 1} sur ${items.length}…`); pages.push(new Uint8Array(await (await carteEnPng(items[i], SCALE, "image/jpeg", 0.9)).arrayBuffer())); }
+        etatCharge("Assemblage du PDF…");
+        telecharger(pdfDe(pages, Math.round(W * SCALE), Math.round(H * SCALE), W * 0.75 * SCALE, H * 0.75 * SCALE), "wrap-claude-2026.pdf");
+        etat(`Ton PDF de ${items.length} pages est dans tes téléchargements.`);
+        return true;
+      } catch (e) { return echec(e); }
+    },
+    copier: async () => {
+      const resume = [`Wrap Claude 2026 (${lib})`, HH ? `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""].filter(Boolean).join("\n");
+      try { await navigator.clipboard.writeText(resume); etat("Résumé copié, il n'attend plus que d'être collé."); }
+      catch { etat("Copie impossible dans ce navigateur, alors télécharge plutôt tes cartes en PNG."); }
+      return false;
+    }
   };
-  $("#png-one").addEventListener("click", () => EXPORTS["png-one"]());
-  $("#png-all").addEventListener("click", () => EXPORTS["png-all"]());
-  $("#pdf").addEventListener("click", () => EXPORTS.pdf());
 
   /* export en un geste : les pastilles choisissent le format (les quatorze cartes en PNG par défaut), le bouton plein fait l'action */
   const formats = $(".formats"), exporter = $("#exporter");
   let fmt = "png-all";
-  const libelleFmt = (b) => (b.dataset.fmt === "png-all" ? `Télécharger mes ${items.length} cartes` : b.dataset.label);
+  const libelleFmt = (b) => b.dataset.label;
   const choisirFmt = (b) => { fmt = b.dataset.fmt; exporter.textContent = libelleFmt(b); formats.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-checked", x === b); x.tabIndex = x === b ? 0 : -1; }); };
   choisirFmt(formats.querySelector('[data-fmt="png-all"]'));
   formats.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { choisirFmt(b); b.focus(); } });
@@ -899,7 +1026,7 @@ function cartesDe(D) {
     if (dernierEmail && qForm && !qForm.dataset.fait) qForm.hidden = false;
     if (partageImage) rendre(carteAPartager()).catch(() => {});
   };
-  partagerApres.addEventListener("click", () => partager(carteAPartager(), "apres-telechargement", $("#partage-etat")));
+  partagerApres.addEventListener("click", () => { const go = () => partager(carteAPartager(), "apres-telechargement", $("#partage-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
   const lancerExport = async () => { compter("wrap-export", { format: fmt }); const ok = await EXPORTS[fmt](); if (ok) apresTelechargement(); return ok; };
   /* l'e-mail se donne avant d'afficher le wrap ; le bouton ne le redemande que si ce wrap n'en a pas reçu (serveur en panne, wrap gardé d'avant) */
   exporter.addEventListener("click", () => (porteOuverte() ? lancerExport() : ouvrirEcranEmail("telechargement")));
@@ -933,7 +1060,8 @@ function cartesDe(D) {
       qForm.dataset.fait = "1"; qForm.replaceChildren(merci); merci.focus(); compter("wrap-questions");
     } else etatQ.textContent = messageServeur(r && r.status < 500 ? d : null, "L'envoi n'a pas abouti, mais tes réponses t'attendent ici : réessaie dans un instant.");
   });
-  $("#partager").addEventListener("click", () => partager(idx, "cartes", $("#copie-etat")));
+  /* le partage qui joint l'image d'une carte passe par l'accord e-mail, comme un téléchargement ; le lien seul reste libre */
+  $("#partager").addEventListener("click", () => { const i = idx, go = () => partager(i, "cartes", $("#copie-etat")); if (partageImage && !porteOuverte()) ouvrirEcranEmail("telechargement", go); else go(); });
   /* le raccourci du hero, en mode perso : la feuille de partage avec la carte résumé quand le téléphone sait partager une image, sinon le bloc d'export.
      Le bloc est au bas de la section des cartes, qui colle puis se fait recouvrir : on défile juste assez pour que son bas soit à l'écran, puis le focus va au bouton */
   const resume = Math.max(0, items.findIndex((c) => c.classList.contains("final")));
@@ -948,16 +1076,12 @@ function cartesDe(D) {
   };
   document.querySelectorAll("[data-partager-hero]").forEach((a) => a.addEventListener("click", async (e) => {
     e.preventDefault();
+    if (partageImage && !porteOuverte()) { ouvrirEcranEmail("telechargement", async () => { if ((await partager(resume, "hero", null, false)) === false) montrerExport(); }); return; }
     if (partageImage && (await partager(resume, "hero", null, false)) !== false) return;
     montrerExport();
   }));
   if (stock && partageImage) setTimeout(() => rendre(resume).catch(() => {}), 1500);
 
-  $("#copier").addEventListener("click", async () => {
-    const resume = [`Wrap Claude 2026 (${lib})`, HH ? `${est ? "≈" : ""}${fr(HH, est || !(HH % 1) ? 0 : 1)} h avec Claude${h.tokens_milliards != null ? ` · ${fr(h.tokens_milliards, 1)} Md tokens` : ""}` : "", p.titre ? `${p.titre}, niveau ${p.niveau}/${p.sur || 5}` : "", top.nom ? `Projet n° 1 : ${top.nom}${M[0] ? ` · mois n° 1 : ${M[0].mois}` : ""}` : "", A ? `${A.categories[0].n} projets publiés sur ${A.total}` : "", T ? `« ${T.titre} »` : ""].filter(Boolean).join("\n");
-    try { await navigator.clipboard.writeText(resume); $("#copie-etat").textContent = "Résumé copié."; }
-    catch { $("#copie-etat").textContent = "Copie impossible dans ce navigateur : fais une capture de la carte."; }
-  });
 
   /* hero : une story au format 9:16 qui fait défiler de vraies cartes,
      avec la barre segmentée en haut, s'arrête au survol et reste fixe sous mouvement réduit ; les cartes clonées sont inertes, donc hors du clavier et des lecteurs d'écran */
@@ -980,6 +1104,14 @@ function cartesDe(D) {
     }
   }
 
+  /* les cartes ne s'enregistrent pas comme images depuis la page : ni menu contextuel, ni glisser, ni appui long, seulement sur les cartes (slider, story, éventail,
+     planche des étapes) ; le reste de la page garde son menu et sa sélection, et l'export, qui dessine les cartes lui-même, n'en dépend pas */
+  const CARTES_PROTEGEES = "#slider .card, .story, .story-pile .card, .vitrine-cadre, .eventail, .geste-cartes";
+  const protege = (e) => !!(e.target.closest && e.target.closest(CARTES_PROTEGEES));
+  document.addEventListener("contextmenu", (e) => { if (protege(e)) e.preventDefault(); });
+  document.addEventListener("dragstart", (e) => { if (protege(e)) e.preventDefault(); });
+  const imagesInertes = () => document.querySelectorAll(CARTES_PROTEGEES.split(", ").map((x) => `${x} img`).join(", ")).forEach((im) => { im.draggable = false; });
+  imagesInertes(); setTimeout(imagesInertes, 1500);
   /* titres : chaque mot est posé dans un masque et glisse vers le haut à l'apparition, les mots se suivent de 60 ms ; le h1 part tout de suite, les titres de section quand ils entrent dans l'écran. Rien ne bouge sous mouvement réduit. */
   const masque = (h) => { let im = 0; if (h.querySelector(".m")) return; h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map((l) => l.trim().split(/\s+/).filter(Boolean).map((w) => `<span class="m"><span class="mi" style="--i:${im++}">${w}</span></span>`).join(" ")).join("<br>"); };
   if (!reduce) {
@@ -1239,16 +1371,18 @@ function cartesDe(D) {
      sont dessous. En mode téléchargement, le même écran débloque les cartes d'un wrap qui n'a pas encore reçu d'e-mail. Le serveur en panne deux fois de suite ne bloque personne. */
   let attente = null, porte = "wrap", echecs = 0;
   const ecran = $("#ecran-email"), formColler = $("#coller");
-  const ouvrirEcranEmail = (mode) => {
-    if (!ecran) { if (mode === "telechargement") lancerExport(); return; }
-    porte = mode; echecs = 0;
+  /* suite : ce que l'e-mail débloque (l'export du format choisi par défaut, ou le partage de l'image d'une carte), lancé une fois l'e-mail validé */
+  let suiteEmail = null;
+  const ouvrirEcranEmail = (mode, suite = null) => {
+    if (!ecran) { if (mode === "telechargement") (suite || lancerExport)(); return; }
+    porte = mode; echecs = 0; suiteEmail = suite;
     const d = mode === "wrap" ? attente.d : stock, h = d.heures && ((d.heures.estimation && d.heures.estimation.retenue) || d.heures.total);
     ecran.reset(); $("#email-erreur").replaceChildren(); ecran.elements.email.removeAttribute("aria-invalid");
     $("#email-titre").textContent = mode === "wrap" ? "Ton wrap est prêt !" : "Tes cartes sont prêtes !";
-    $("#email-bravo").textContent = mode !== "wrap" ? "Laisse ton e-mail une fois pour ce wrap, et tes cartes se téléchargent tout de suite, puis sans rien te redemander."
-      : h ? `Bravo, ton année tient en ${fr(h)} heures avec Claude ! Laisse ton e-mail pour voir ton wrap, et reçois dans ta boîte ton résultat avec tes conseils pour progresser.`
-      : "Bravo, Claude a fait ses devoirs ! Laisse ton e-mail pour voir ton wrap, et reçois dans ta boîte ton résultat avec tes conseils pour progresser.";
-    rendreMain($("#email-envoyer"), mode === "wrap" ? "Voir mon wrap" : "Télécharger mes cartes");
+    /* une seule phrase au-dessus du champ : ce que l'e-mail apporte, les cartes et des conseils sur mesure */
+    $("#email-bravo").textContent = h && mode === "wrap" ? `Tes ${fr(h)} heures avec Claude t'attendent, alors laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.`
+      : "Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.";
+    rendreMain($("#email-envoyer"), "Recevoir mes cartes et mes conseils");
     formColler.hidden = true; ecran.hidden = false;
     if (!dlg.open) dlg.showModal();
     $("#email-titre").focus();
@@ -1287,8 +1421,9 @@ function cartesDe(D) {
     }
     return planchePromesse;
   };
-  window.__plancheDe = plancheDe;
-  dlg.addEventListener("close", () => { if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? "Mettre à jour mon wrap" : "Afficher mon wrap"); attente = null; });
+  /* crochets de test, seulement dans la copie sans serveur (sans la meta lead-endpoint), où tout est déjà libre : ailleurs, rien ne contourne l'accord e-mail */
+  if (!leadUrl) { window.__carteEnPng = carteEnPng; window.__plancheDe = plancheDe; }
+  dlg.addEventListener("close", () => { suiteEmail = null; if (ecran) ecran.hidden = true; formColler.hidden = false; rendreMain(cta, dlg.classList.contains("maj") ? "Mettre à jour mon wrap" : "Afficher mon wrap"); attente = null; });
   if (ecran) {
     ecran.querySelector("[data-fermer-creer]").addEventListener("click", () => dlg.close());
     ecran.addEventListener("submit", async (e) => {
@@ -1313,11 +1448,12 @@ function cartesDe(D) {
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
       /* le serveur a envoyé l'e-mail de double confirmation : une ligne joyeuse le dit, le temps de la lire */
       const confirme = rep.confirmation ? ", et un autre e-mail t'attend pour confirmer ton adresse." : ".";
-      const joie = !recu ? "" : envoye ? `Bien reçu, ton résultat et tes conseils arrivent dans ta boîte${confirme}` : `Bien reçu, et ton wrap s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci${confirme}`;
+      const joie = !recu ? "" : envoye ? `Tes cartes et tes conseils arrivent dans ta boîte${confirme}` : `Bien reçu, et ton wrap s'ouvre ici avec tous tes conseils, même si l'e-mail ne part pas cette fois-ci${confirme}`;
       if (porte === "wrap") { enCours(b, recu ? "Ton année arrive…" : "Ton wrap s'affiche quand même…"); if (joie) direE(joie); setTimeout(() => afficherWrap(d, chemin, recu), joie ? 2200 : 0); return; }
       rendreMain(b, libelle); if (recu) garderAccord(stock); else libreSession = true;
-      dlg.close(); exporter.focus(); await lancerExport();
-      if (joie) etat(envoye ? "Tes cartes sont dans tes téléchargements, et ton résultat avec tes conseils arrive dans ta boîte." : "Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page.");
+      const suite = suiteEmail || lancerExport; suiteEmail = null;
+      dlg.close(); exporter.focus(); const ok = await suite();
+      if (joie && suite === lancerExport && ok) etat(envoye ? "Tes cartes et tes conseils arrivent dans ta boîte, et tes cartes sont déjà dans tes téléchargements." : "Tes cartes sont dans tes téléchargements, et tes conseils t'attendent plus haut sur ta page.");
     });
   }
   /* le panneau confidentialité, ouvert depuis l'écran de l'e-mail ou la FAQ ; il se referme sur l'élément d'où on vient */
@@ -1346,14 +1482,12 @@ function cartesDe(D) {
      celle qui occupe le centre de l'écran ; la transition est portée par le CSS, coupée sous mouvement réduit. Le ton dit aussi au bandeau s'il passe en blanc (sombre)
      ou si son bouton plein passe en encre (vif, sur le jaune). */
   const TONS = { bleu: { hex: "#4A5EF2", sombre: true }, papier: { hex: "#F7F5F2" }, ciel: { hex: "#E1E6FF" }, jaune: { hex: "#FFE068", vif: true }, nuit: { hex: "#131720", sombre: true } };
-  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "papier", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "papier", apropos: "papier", faq: "ciel" };
+  const fonds = { debut: "bleu", manifeste: "papier", comment: "ciel", heures: "papier", profil: "ciel", monter: "nuit", projets: "jaune", mois: "nuit", aboutis: "jaune", outils: "ciel", connexions: "bleu", rythme: "jaune", titre: "nuit", conclusion: "bleu", niveau: "ciel", cartes: "nuit", manques: "ciel", "creer-mon-wrap": "bleu", "partage-entourage": "jaune", trompe: "bleu", apropos: "papier", faq: "ciel" };
   const tonDe = (id) => TONS[fonds[id]] || TONS.papier;
   const ioFond = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) document.documentElement.style.setProperty("--fond", tonDe(e.target.id).hex); }), { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("main > section[id]").forEach((s) => ioFond.observe(s));
 
-  /* un sticker dans le profil, avec sa parallaxe au défilement */
-  const prof = $("#profil");
-  if (prof && !reduce) { const f = document.createElement("img"); f.className = "flotte"; f.src = "img/geste-1.jpg"; f.alt = ""; f.width = 180; f.height = 180; f.loading = "lazy"; f.dataset.speed = "-.18"; prof.appendChild(f); }
+  /* l'image du profil est son emblème (profil-embleme), dessiné d'après la famille du titre : l'ancien sticker photo n'a plus lieu d'être */
   /* pastille qui suit le curseur sur le slider : elle dit le geste possible, « glisser », et rattrape la souris avec un léger retard ; seulement au pointeur fin et sans mouvement réduit, le curseur natif revient partout ailleurs */
   if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const cur = document.createElement("div"); cur.className = "curseur"; cur.setAttribute("aria-hidden", "true"); cur.textContent = "glisser ↔"; document.body.appendChild(cur);

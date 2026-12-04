@@ -23,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg transform='translate(12 12)' fill='%23151D2B'%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(60)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(120)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(180)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(240)'/%3E%3Crect x='3' y='-2.2' width='7' height='4.4' rx='2.2' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/overused-grotesk-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/apfel-grotezk-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
@@ -41,16 +41,17 @@
 <main id="contenu">
   <section class="hero" id="debut">
     <a class="story" id="story" href="#cartes" aria-label="Voir les cartes"></a>
-    <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:48%;top:62%;background:#FFE068"></i></div>
+    <div class="pixels" aria-hidden="true"><i data-speed=".18" style="left:7%;top:22%;background:#FFE068"></i><i data-speed="-.12" style="left:26%;top:9%;background:#FFFFFF"></i><i data-speed=".22" style="left:84%;top:14%;background:#FFE068"></i><i data-speed="-.16" style="left:93%;top:38%;background:#FFFFFF"></i><i data-speed=".1" style="left:14%;top:71%;background:#FFE068"></i><i data-speed="-.2" style="left:38%;top:84%;background:#FFFFFF"></i><i data-speed=".14" style="left:72%;top:78%;background:#FFE068"></i><i data-speed=".08" style="left:61%;top:18%;background:#FFFFFF"></i><i data-speed="-.1" style="left:58%;top:93%;background:#FFE068"></i></div>
     <div class="wrap">
-      <h1 class="display" id="h1">ton année<br>avec <em>claude</em></h1>
+      <h1 class="display" id="h1">Ton année<br>avec <em>Claude</em></h1>
       <p class="lede definition">Fais ton Claude Wrap 2026, et reçois les conseils qui te feront passer au niveau supérieur.</p>
+      <p class="lede periode" id="periode"></p>
+      <!-- une seule rangée de deux boutons par mode (perso, vitrine ou mesure) : un plein, un contour -->
       <div class="row">
-        <p class="lede" id="periode"></p>
         <a class="btn mesure-only" href="#heures">Je découvre mon année ↓</a>
         <button class="btn outline mesure-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
+        <a class="btn perso-only" href="#telecharger" data-partager-hero>Partager mes cartes</a>
         <button class="btn outline perso-only" type="button" data-rejouer>Je revis mon année depuis le début</button>
-        <a class="btn outline perso-only" href="#telecharger" data-partager-hero>Partager mes cartes</a>
         <button class="btn vitrine-only" type="button" data-ouvrir-creer>Je crée mon wrap</button>
         <a class="btn outline vitrine-only" href="#exemple">Voir l'exemple d'abord ↓</a>
       </div>
@@ -135,8 +136,13 @@
 
   <section id="heures">
     <div class="wrap">
-      <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
-      <p class="lede reveal" style="margin-top:2rem">avec Claude cette année.</p>
+      <div class="heures-grid">
+        <div class="heures-chiffre">
+          <h2 class="big reveal"><span id="c-heures">0</span><small>h</small></h2>
+          <p class="lede reveal">avec Claude cette année.</p>
+        </div>
+        <figure class="annee reveal" id="annee-jours" hidden></figure>
+      </div>
       <div class="stats reveal" id="stats-heures"></div>
       <p class="note reveal" id="note-heures"></p>
     </div>
@@ -144,25 +150,37 @@
 
   <section class="profil" id="profil">
     <div class="wrap">
-      <h2 class="h2 reveal" id="profil-titre"></h2>
-      <p class="verdict reveal" id="profil-verdict"></p>
-      <div class="level reveal" id="profil-niveau"></div>
+      <div class="profil-tete">
+        <div class="profil-texte">
+          <h2 class="h2 reveal" id="profil-titre"></h2>
+          <p class="verdict reveal" id="profil-verdict"></p>
+          <div class="level reveal" id="profil-niveau"></div>
+        </div>
+        <div class="embleme reveal" id="profil-embleme" aria-hidden="true"></div>
+      </div>
       <ol class="types" id="types"></ol>
       <p class="note reveal" id="note-profil"></p>
-      <div class="monter reveal">
-        <h3 class="h3">Pour monter d'un niveau</h3>
-        <p class="lede" id="niveau5"></p>
-      </div>
+    </div>
+  </section>
+
+  <!-- l'élément central de la page : la marche qui reste à gravir, dessinée d'après le niveau du wrap -->
+  <section class="monter" id="monter" aria-labelledby="monter-titre">
+    <div class="wrap">
+      <div class="monter-visuel reveal" id="monter-visuel" aria-hidden="true"></div>
+      <h2 class="h2 reveal" id="monter-titre">Pour monter d'un <em>niveau</em></h2>
+      <p class="monter-texte" id="niveau5"></p>
+      <ul class="monter-familles" id="monter-familles" hidden></ul>
     </div>
   </section>
 
   <section id="projets">
     <div class="wrap">
-      <h2 class="h2 reveal">Tes projets les plus <em>nourris</em></h2>
+      <h2 class="h2 reveal">Tes projets les plus <em>avancés</em></h2>
       <div class="projets-grid">
         <ol class="rank" id="rank"></ol>
         <div class="shots" id="shots" aria-label="Captures de tes projets"></div>
       </div>
+      <p class="relance reveal" id="projets-relance" hidden></p>
       <p class="note reveal" id="note-projets"></p>
     </div>
   </section>
@@ -179,6 +197,7 @@
     <div class="wrap">
       <h2 class="h2 reveal" id="aboutis-titre"></h2>
       <div class="reveal" id="aboutis-viz"></div>
+      <p class="relance reveal" id="aboutis-relance" hidden></p>
       <p class="note reveal" id="note-aboutis"></p>
     </div>
   </section>
@@ -220,12 +239,12 @@
 
   <section class="conclusion" id="conclusion">
     <div class="wrap">
-      <h2 class="h2 reveal">Et l'an <em>prochain</em> ?</h2>
+      <h2 class="h2 reveal">Et l'an <em>prochain</em>&nbsp;?</h2>
       <div class="ccl-grid">
-        <div class="ccl reveal"><h3 class="h3">À mettre en place</h3><ol class="steps" id="ccl-place"></ol></div>
-        <div class="ccl reveal"><h3 class="h3">Objectifs déjà fixés</h3><ul class="objs" id="ccl-fixes"></ul></div>
-        <div class="ccl reveal"><h3 class="h3">Objectifs à définir</h3><p class="lede" id="ccl-note"></p><ul class="chips" id="ccl-definir"></ul></div>
-        <div class="ccl reveal"><h3 class="h3">Recommandations</h3><ol class="steps" id="ccl-reco"></ol></div>
+        <div class="ccl ccl-large reveal"><h3 class="h3">Les habitudes à prendre</h3><ol class="steps" id="ccl-place"></ol></div>
+        <div class="ccl ccl-objs reveal"><h3 class="h3">Tes objectifs déjà fixés</h3><ul class="objs" id="ccl-fixes"></ul></div>
+        <div class="ccl ccl-definir reveal"><h3 class="h3">Les projets qui attendent un objectif</h3><p class="lede" id="ccl-note"></p><ul class="chips" id="ccl-definir"></ul></div>
+        <div class="ccl ccl-large reveal"><h3 class="h3">Les conseils pour la suite</h3><ol class="steps" id="ccl-reco"></ol></div>
       </div>
       <p class="note reveal" id="note-ccl"></p>
     </div>
@@ -253,18 +272,17 @@
     </div>
     <div class="wrap">
       <div class="barre" id="barre"><span class="barre-piste" aria-hidden="true"><i class="barre-plein" id="barre-plein"></i></span><div class="dots" id="dots" role="tablist" aria-label="Aller à une carte"></div><span class="barre-compte" id="barre-compte" aria-hidden="true"></span></div>
+      <!-- l'export : un sélecteur de format discret, puis un seul bouton plein dont le libellé suit le format, et le partage en contour -->
       <div class="export" id="telecharger">
-        <p class="k" id="export-titre">Télécharge au format souhaité</p>
-        <div class="formats" role="radiogroup" aria-labelledby="export-titre">
-          <button type="button" role="radio" aria-checked="true" data-fmt="png-all" data-label="Télécharger mes cartes" tabindex="0">Toutes en PNG</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Télécharger mes cartes en PDF" tabindex="-1">Toutes en PDF</button>
+        <div class="formats" role="radiogroup" aria-label="Format du téléchargement">
+          <button type="button" role="radio" aria-checked="true" data-fmt="png-all" data-label="Télécharger les cartes en PNG" tabindex="0">PNG</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="pdf" data-label="Télécharger en PDF" tabindex="-1">PDF</button>
           <button type="button" role="radio" aria-checked="false" data-fmt="png-one" data-label="Télécharger cette carte" tabindex="-1">Cette carte</button>
-          <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé" tabindex="-1">Résumé en texte</button>
+          <button type="button" role="radio" aria-checked="false" data-fmt="copier" data-label="Copier le résumé" tabindex="-1">Résumé</button>
         </div>
         <div class="actions">
-          <button class="btn" id="exporter" type="button">Télécharger mes cartes</button>
-          <button class="btn outline" id="partager" type="button">Partager</button>
-          <a class="lien lien-action" href="#debut">Revoir depuis le début ↑</a>
+          <button class="btn" id="exporter" type="button">Télécharger les cartes en PNG</button>
+          <button class="btn outline" id="partager" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"/></svg>Partager</button>
         </div>
         <p class="note" id="copie-etat" role="status" aria-live="polite"></p>
       </div>
@@ -311,20 +329,23 @@
           <div class="actions"><button class="btn outline" type="submit">Envoyer mes réponses</button></div>
           <p class="note" id="questions-etat" role="status" aria-live="polite"></p>
         </form>
-        <span hidden><button id="png-one" type="button"></button><button id="png-all" type="button"></button><button id="pdf" type="button"></button><button id="copier" type="button"></button></span>
       </div>
     </div>
   </section>
 
   <section class="trompe" id="trompe" hidden aria-labelledby="trompe-titre">
     <div class="wrap">
-      <h2 class="h2 reveal" id="trompe-titre">Ton wrap se <em>trompe</em> ?</h2>
+      <h2 class="h2 reveal" id="trompe-titre">Ton wrap se <em>trompe</em>&nbsp;?</h2>
+      <div class="trompe-grid">
+      <div class="trompe-pourquoi">
       <p class="lede reveal">Ça arrive, parce que Claude ne voit que ce que son interface lui montre : claude.ai, l'application sur ordinateur ou sur mobile et Claude Code, dans le terminal ou dans VS Code, n'ont ni le même historique ni la même mémoire, et Claude Code efface ses transcripts au bout de 30 jours par défaut.</p>
+      </div>
       <ol class="trompe-liste reveal">
         <li>Si tu codes avec Claude, prends l'onglet « Claude Code » de « Je crée mon wrap », et sinon colle le prompt sur claude.ai ou dans l'application, avec la mémoire activée.</li>
         <li>Si un chiffre cloche, relance le prompt depuis l'autre interface, ou dépose ton export claude.ai, qui mesure tes heures pour de vrai.</li>
         <li>Tu peux aussi corriger le bloc avant de le recoller, puisque ce sont tes chiffres.</li>
       </ol>
+      </div>
     </div>
   </section>
 
@@ -377,10 +398,10 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <span class="groupe-partage-compte" id="partages-compte" aria-live="polite" hidden></span>
         </div>
         <ul class="partage-reseaux" aria-label="Ou directement sur">
-          <li><a class="lien lien-action" data-partage-reseau="linkedin" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dlinkedin%26utm_medium%3Dpartage">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=Fais%20ton%20Claude%20Wrap%202026%20%3A&amp;url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dx%26utm_medium%3Dpartage">X<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Fais%20ton%20Claude%20Wrap%202026%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dwhatsapp%26utm_medium%3Dpartage">WhatsApp<span class="sr-only"> (nouvel onglet)</span></a></li>
-          <li><a class="lien lien-action" data-partage-reseau="email" href="mailto:?subject=Fais%20ton%20Claude%20Wrap%202026&amp;body=Le%20r%C3%A9capitulatif%20de%20ton%20ann%C3%A9e%20avec%20Claude%2C%20gratuit%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Demail%26utm_medium%3Dpartage">E-mail</a></li>
+          <li><a class="lien lien-action" data-partage-reseau="linkedin" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dlinkedin%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
+          <li><a class="lien lien-action" data-partage-reseau="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=Fais%20ton%20Claude%20Wrap%202026%20%3A&amp;url=https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dx%26utm_medium%3Dpartage"><svg class="ico logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a></li>
+          <li><a class="lien lien-action" data-partage-reseau="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Fais%20ton%20Claude%20Wrap%202026%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Dwhatsapp%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19.5l1.2-3.9A7.8 7.8 0 1 1 8.6 18.4z"/><path d="M9.3 8.8c.2 2.6 2.4 5 5.2 5.7l1-1.1-1.6-.9-.8.6c-1-.5-1.8-1.3-2.3-2.3l.6-.8-.9-1.6z"/></svg>WhatsApp<span class="sr-only"> (nouvel onglet)</span></a></li>
+          <li><a class="lien lien-action" data-partage-reseau="email" href="mailto:?subject=Fais%20ton%20Claude%20Wrap%202026&amp;body=Le%20r%C3%A9capitulatif%20de%20ton%20ann%C3%A9e%20avec%20Claude%2C%20gratuit%20%3A%20https%3A%2F%2Fopaline.design%2Fressources%2Fclaudewrapped%2F%3Futm_source%3Demail%26utm_medium%3Dpartage"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg>E-mail</a></li>
         </ul>
       </div>
       <p class="partage-site-etat" id="partager-site-etat" role="status" aria-live="polite"></p>
@@ -399,7 +420,7 @@ python3 ~/.claude/skills/claude-wrapped2026/scripts/analyse.py --annee 2026</cod
           <div class="suite-liens">
             <a class="btn outline" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>Instagram<span class="sr-only"> (nouvel onglet)</span></a>
             <a class="btn outline" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg>LinkedIn<span class="sr-only"> (nouvel onglet)</span></a>
-            <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
+            <a class="btn outline" href="https://x.com/opalinedesign" target="_blank" rel="noopener" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X<span class="sr-only"> (nouvel onglet)</span></a>
           </div>
           <!-- le mot doux (chantier D) : une question, un bouton qui déplie le champ, un e-mail facultatif ; envoyé à la fonction de la meta lead-endpoint avec objet "mot" -->
           <div class="mot si-lead" id="mot">
@@ -567,7 +588,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <button class="wd-fermer" type="button" data-fermer-creer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="wd-corps">
-      <p class="wd-bravo" id="email-bravo">Bravo, ton wrap t'attend juste derrière, et ton résultat avec tes conseils pour progresser arrive dans ta boîte mail.</p>
+      <p class="wd-bravo" id="email-bravo">Laisse ton e-mail : tu reçois tes cartes et des conseils sur mesure pour passer au niveau supérieur avec Claude.</p>
       <label class="wd-label" for="wrap-email">Ton e-mail</label>
       <input class="wd-champ" id="wrap-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-erreur email-age">
       <div class="wd-message" id="email-erreur" role="alert"></div>
@@ -581,7 +602,7 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
       <input class="sr-only" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Ne pas remplir">
     </div>
     <footer class="wd-pied">
-      <button class="btn wd-cta" id="email-envoyer" type="submit">Voir mon wrap</button>
+      <button class="btn wd-cta" id="email-envoyer" type="submit">Recevoir mes cartes et mes conseils</button>
     </footer>
   </form>
 </dialog>
@@ -604,11 +625,19 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
   </div>
 </dialog>
 
-<dialog class="creer confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
-  <form class="creer-form" method="dialog">
-    <h2 class="h3" id="confirme-titre">On rebat les cartes ?</h2>
-    <p id="confirme-texte">Ton wrap sera effacé de ce navigateur, et tu pourras en coller un nouveau quand tu veux.</p>
-    <div class="actions"><button class="btn outline" type="submit" value="non">Garder mon wrap</button><button class="btn danger" type="submit" value="oui">Effacer</button></div>
+<dialog class="wd confirme" id="confirme" aria-labelledby="confirme-titre" aria-describedby="confirme-texte">
+  <form class="wd-form" method="dialog">
+    <header class="wd-head">
+      <h2 class="wd-titre" id="confirme-titre">On rebat les cartes&nbsp;?</h2>
+      <button class="wd-fermer" type="submit" value="non" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="wd-corps">
+      <p class="confirme-texte" id="confirme-texte">Ton wrap sera effacé de ce navigateur, et tu pourras en coller un nouveau quand tu veux.</p>
+    </div>
+    <footer class="wd-pied confirme-actions">
+      <button class="btn outline" type="submit" value="non">Garder mon wrap</button>
+      <button class="btn danger" type="submit" value="oui">Effacer mon wrap</button>
+    </footer>
   </form>
 </dialog>
 
@@ -626,15 +655,16 @@ python3 /tmp/claude-wrapped2026/scripts/analyse.py --annee 2026 --sortie /tmp/wr
         <li><a class="foot-reseau" href="mailto:bonjour@opaline.design" aria-label="M'écrire à bonjour@opaline.design" data-reseau="email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/></svg><span>bonjour@opaline.design</span></a></li>
         <li><a class="foot-reseau" href="https://www.instagram.com/antidote.ai/" target="_blank" rel="noopener" aria-label="Instagram (nouvel onglet)" data-reseau="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg></a></li>
         <li><a class="foot-reseau" href="https://www.linkedin.com/in/opalinemustiere/" target="_blank" rel="noopener" aria-label="LinkedIn (nouvel onglet)" data-reseau="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 10.5v5M8.5 8v.01M12 15.5v-5M12 13c0-1.5 1-2.5 2.2-2.5s1.8.8 1.8 2.3v2.7"/></svg></a></li>
-        <li><a class="foot-reseau" href="https://x.com/opalinedesign" target="_blank" rel="noopener" aria-label="X (nouvel onglet)" data-reseau="x"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></a></li>
+        <li><a class="foot-reseau" href="https://x.com/opalinedesign" target="_blank" rel="noopener" aria-label="X (nouvel onglet)" data-reseau="x"><svg class="logo-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></li>
       </ul>
     </div>
+    <p class="foot-legal"><a class="foot-lien" href="https://opaline.design/mentions-legales#wrap">Mentions légales et confidentialité</a><span>Sans cookie, sans publicité</span></p>
   </div>
 </footer>
 <div class="coin" id="coin">
   <button class="coin-btn" type="button" id="rejouer" data-rejouer aria-label="Je revis mon année depuis le début, sans effacer mon wrap" title="Revivre mon année depuis le début, mon wrap reste là"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg></button>
   <a class="coin-btn" href="#debut" aria-label="Revenir en haut" title="Revenir en haut"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 </div>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
