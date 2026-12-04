@@ -60,7 +60,9 @@ const utm = (() => { const q = new URLSearchParams(location.search), v = ["utm_s
 const origine = () => [location.hostname || "local", utm].filter(Boolean).join(" · ");
 const genere = sessionStorage.getItem("wrap-neuf"); if (genere) { sessionStorage.removeItem("wrap-neuf"); compter("wrap-genere", { chemin: genere }); }
 /* la section « C'est dans ta boîte mail ! » : seulement au rechargement qui suit un e-mail que le serveur a dit parti (drapeau posé par l'écran de l'e-mail), une seule fois */
-const boiteNeuve = (() => { try { const v = sessionStorage.getItem("wrap-boite"); sessionStorage.removeItem("wrap-boite"); return v === "1"; } catch { return false; } })();
+/* le drapeau de « C'est dans ta boîte mail ! » : « 1 » après un e-mail parti, « doi » quand l'envoi a aussi lancé le double opt-in des ressources */
+const drapeauBoite = (() => { try { const v = sessionStorage.getItem("wrap-boite"); sessionStorage.removeItem("wrap-boite"); return v === "1" || v === "doi" ? v : ""; } catch { return ""; } })();
+const boiteNeuve = !!drapeauBoite;
 
 /* Illustrations SVG dessinées ici : trait de 2,4 à l'encre, jaune pour l'accent (le CSS les repasse en blanc dans leur carré bleu) */
 const ink = "#151D2B", clay = "#FFE068";
@@ -726,7 +728,8 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
   const [du, au] = lib.includes(" → ") ? lib.split(" → ") : [null, null];
   /* vitrine : des données marquées « exemple » et aucun Wrapped collé, la page vend l'outil au lieu de raconter une année */
   const vitrine = !!D.exemple && !stock;
-  if (boiteNeuve && stock && !vitrine && $("#boite")) $("#boite").hidden = false;
+  /* la ligne qui demande de confirmer l'inscription ne vient qu'avec le double opt-in lancé ; celle des spams est toujours là */
+  if (boiteNeuve && stock && !vitrine && $("#boite")) { $("#boite").hidden = false; const c = $("#boite-confirme"); if (c) c.hidden = drapeauBoite !== "doi"; }
   document.body.classList.toggle("vitrine", vitrine);
   /* trois modes, une rangée de deux boutons chacun : perso (un Wrapped collé), vitrine (l'exemple qui vend l'outil), mesure (l'année d'Opaline, sans Wrapped collé) */
   document.body.classList.toggle("mesure", !vitrine && !stock);
@@ -1890,12 +1893,13 @@ const lireExemple = () => fetch("data.json").then((r) => r.json()).then((d) => (
       if (!recu && porte === "wrap") { direEmail({ m: $t("L'envoi n'a pas abouti, alors ton Wrapped s'ouvre quand même ici, et je te redemanderai ton e-mail au moment de télécharger tes cartes."), serveur: true }); enCours(b, $t("Ton Wrapped s'affiche quand même…")); setTimeout(() => afficherWrap(d, chemin, false, "resultat"), 2600); return; }
       if (recu) { dernierEmail = email; try { sessionStorage.setItem("wrap-email-session", email); } catch {} compter("wrap-email", { objet: "wrap", ressources: choix.consentement ? "oui" : "non", etude: choix.etude ? "oui" : "non", resultats: choix.resultats ? "oui" : "non" }); }
       /* ce que dit la page après l'envoi, sans jamais promettre un e-mail qui n'est pas parti : l'e-mail parti ouvre la section « C'est dans ta boîte mail ! »
-         (drapeau wrap-boite, lu au rechargement) ; l'adresse gardée sans envoi le dit dans un toast ; l'e-mail de double confirmation a son propre toast */
+         (drapeau wrap-boite, lu au rechargement, qui vaut « doi » quand le double opt-in est parti, pour que la section demande de confirmer l'inscription) ;
+         l'adresse gardée sans envoi le dit dans un toast, et l'e-mail de double confirmation a son toast seulement quand la section n'est pas là pour le dire */
       const aConfirmer = rep.confirmation ? $t("Un deuxième e-mail t'attend aussi, alors clique sur son lien pour confirmer ton adresse.") : "";
       const garde = recu && !envoye ? $t("Ton adresse est bien notée, mais l'e-mail n'a pas pu partir cette fois-ci : ton Wrapped et tous tes conseils t'attendent ici.") : "";
       if (porte === "wrap") {
         enCours(b, $t("Ton année arrive…"));
-        try { if (envoye) sessionStorage.setItem("wrap-boite", "1"); const t = [garde, aConfirmer].filter(Boolean); if (t.length) sessionStorage.setItem("wrap-toast", JSON.stringify(t)); } catch {}
+        try { if (envoye) sessionStorage.setItem("wrap-boite", rep.confirmation ? "doi" : "1"); const t = [garde, envoye ? "" : aConfirmer].filter(Boolean); if (t.length) sessionStorage.setItem("wrap-toast", JSON.stringify(t)); } catch {}
         setTimeout(() => afficherWrap(d, chemin, recu, envoye ? "boite" : "resultat", envoye), reduce ? 0 : 450); return;
       }
       rendreMain(b, libelle); if (recu) garderAccord(stock, envoye); else { libreSession = true; Ret.toast({ texte: $t("L'envoi n'a pas abouti, alors tes cartes se téléchargent quand même, et je te redemanderai ton e-mail au prochain téléchargement."), etat: "erreur" }); }
