@@ -100,6 +100,9 @@ main.sans-pile > section { position: relative; top: auto !important; }
 @media (hover: none) and (pointer: coarse) and (max-width: 1024px) {
   main > section:not(.hero) { position: relative; top: auto !important; }
   main > section.couverte { opacity: 1 !important; }
+  /* sans empilement, la marge de #monter ouvrait un trou de 128 px sous « Comment créer » où le hero, resté collé en haut, transparaissait en fondu
+     (capture du 2026-12-05) : les sections se touchent, et #monter garde son propre rembourrage */
+  main > section:not(.hero) { margin-top: 0; }
   /* le hero garde la hauteur d'écran mesurée au chargement (app.js, --hero-h), parce qu'un navigateur intégré qui se redimensionne au clavier
      réduisait aussi les unités d'écran et remontait toute la page de près de 300 px */
   html body .hero, html body.vitrine .hero { min-height: var(--hero-h, 100svh); }
